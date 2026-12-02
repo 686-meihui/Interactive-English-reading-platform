@@ -3243,7 +3243,7 @@ const QSTATE = {};
 function loadP() {
   try {
     const j = JSON.parse(localStorage.getItem(PKEY) || '{}');
-    P.done = j.done || {}; P.pos = j.pos || {}; P.rt = j.rt || {}; P.reps = j.reps || {}; P.fb = j.fb || {}; P.best = j.best || {}; P.tw = j.tw || 0; P.days = j.days || {}; P.log = j.log || []; P.gu = j.gu || 0; P.gend = j.gend || 0; P.plan = j.plan || {};
+    P.done = j.done || {}; P.pos = j.pos || {}; P.rt = j.rt || {}; P.reps = j.reps || {}; P.fb = j.fb || {}; P.best = j.best || {}; P.tw = j.tw || 0; P.days = j.days || {}; P.log = j.log || []; P.gu = j.gu || 0; P.gend = j.gend || 0; P.plan = j.plan || {}; P.mb = j.mb || {};
     if (!j.pos && typeof j.i === 'number') P.pos.wwo = j.i;
     if (j.fs) S.fs = j.fs; if (j.auto != null) S.auto = j.auto; if (j.slow != null) S.slow = j.slow; if (j.mode) S.mode = j.mode; if (j.voiceURI) S.voiceURI = j.voiceURI; if (j.bookId) S.bookId = j.bookId; if (typeof j.kb === 'boolean') S.kb = j.kb; if (j.sm) S.sm = j.sm;
   } catch (e) { }
@@ -3251,7 +3251,7 @@ function loadP() {
 function saveP() {
   try {
     if (BOOK && S.view === 'book') P.pos[BOOK.id] = S.i;
-    localStorage.setItem(PKEY, JSON.stringify({ done: P.done, pos: P.pos, rt: P.rt, reps: P.reps, fb: P.fb, best: P.best, tw: P.tw, days: P.days, log: P.log, gu: P.gu, gend: P.gend, plan: P.plan, bookId: S.view === 'book' ? S.bookId : null, fs: S.fs, auto: S.auto, slow: S.slow, kb: S.kb, sm: S.sm, mode: S.mode, voiceURI: S.voiceURI }));
+    localStorage.setItem(PKEY, JSON.stringify({ done: P.done, pos: P.pos, rt: P.rt, reps: P.reps, fb: P.fb, best: P.best, tw: P.tw, days: P.days, log: P.log, gu: P.gu, gend: P.gend, plan: P.plan, mb: P.mb, bookId: S.view === 'book' ? S.bookId : null, fs: S.fs, auto: S.auto, slow: S.slow, kb: S.kb, sm: S.sm, mode: S.mode, voiceURI: S.voiceURI }));
   } catch (e) { }
 }
 
@@ -3862,7 +3862,7 @@ function render(dir = 0) {
 function renderShelf() {
   const sh = $('#shelf');
   sh.innerHTML = `<div class="shelf-in"><h1>靜心小二英文閱讀書櫃</h1><p>選一本書開始。每本書都有課文朗讀、教師手冊和考前練習。</p>
-  ${typeof planBanner === 'function' ? planBanner() : ''}<div class="shelf-grid">${BOOKS.map(bk => { const n = bk.countable.filter(s => P.done[s.pid]).length; return `<button class="bk" data-act="openbook" data-b="${bk.id}"><div class="art">${ART[bk.cover]()}</div><div class="bt"><b>${esc(bk.title)}</b><span class="zh">${esc(bk.zh)}</span><small>${esc(bk.pages)} · ${esc(bk.when)}</small><span class="bp">${starsHtml(n > 0)}<span>${n} / ${bk.countable.length}</span></span></div></button>`; }).join('')}<button class="bk gvbk" data-act="opengv"><div class="art">${ART.coverGv()}</div><div class="bt"><b>文體與視角專項訓練</b><span class="zh">Genre &amp; Point of View</span><small>專項練習 · 搞懂文體與視角</small><span class="bp">${GV_COUNT.filter(s => P.done[s.pid]).length} / ${GV_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openrw"><div class="art">${ART.coverRw()}</div><div class="bt"><b>我的獎盃與遊戲</b><span class="zh">Trophies &amp; Games</span><small>練習日曆 · 換遊戲券玩益智遊戲</small><span class="bp">🏆 ${P.tw || 0} · 🎮 ${rwTickets()} 張</span></div></button><button class="bk gvbk" data-act="openvc"><div class="art">${ART.coverVc()}</div><div class="bt"><b>單字專項訓練</b><span class="zh">Vocabulary</span><small>期末考 Module 3、4 · 單字、字形變化</small><span class="bp">${VC_COUNT.filter(s => P.done[s.pid]).length} / ${VC_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="opengm"><div class="art">${ART.coverGm()}</div><div class="bt"><b>文法專項訓練</b><span class="zh">Grammar</span><small>期末考 · 搭鷹架、精熟、應用</small><span class="bp">${GM_COUNT.filter(s => P.done[s.pid]).length} / ${GM_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openph"><div class="art">${ART.coverPh()}</div><div class="bt"><b>自然拼讀與拼字</b><span class="zh">Phonics & Spelling</span><small>12/10 小考 · 聽寫、字尾、字首</small><span class="bp">${PH_COUNT.filter(s => P.done[s.pid]).length} / ${PH_COUNT.length} ⭐</span></div></button></div></div>`;
+  ${typeof planBanner === 'function' ? planBanner() : ''}<div class="shelf-grid">${BOOKS.map(bk => { const n = bk.countable.filter(s => P.done[s.pid]).length; return `<button class="bk" data-act="openbook" data-b="${bk.id}"><div class="art">${ART[bk.cover]()}</div><div class="bt"><b>${esc(bk.title)}</b><span class="zh">${esc(bk.zh)}</span><small>${esc(bk.pages)} · ${esc(bk.when)}</small><span class="bp">${starsHtml(n > 0)}<span>${n} / ${bk.countable.length}</span></span></div></button>`; }).join('')}<button class="bk gvbk" data-act="opengv"><div class="art">${ART.coverGv()}</div><div class="bt"><b>文體與視角專項訓練</b><span class="zh">Genre &amp; Point of View</span><small>專項練習 · 搞懂文體與視角</small><span class="bp">${GV_COUNT.filter(s => P.done[s.pid]).length} / ${GV_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openrw"><div class="art">${ART.coverRw()}</div><div class="bt"><b>我的獎盃與遊戲</b><span class="zh">Trophies &amp; Games</span><small>練習日曆 · 換遊戲券玩益智遊戲</small><span class="bp">🏆 ${P.tw || 0} · 🎮 ${rwTickets()} 張</span></div></button><button class="bk gvbk" data-act="openvc"><div class="art">${ART.coverVc()}</div><div class="bt"><b>單字專項訓練</b><span class="zh">Vocabulary</span><small>期末考 Module 3、4 · 單字、字形變化</small><span class="bp">${VC_COUNT.filter(s => P.done[s.pid]).length} / ${VC_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="opengm"><div class="art">${ART.coverGm()}</div><div class="bt"><b>文法專項訓練</b><span class="zh">Grammar</span><small>期末考 · 搭鷹架、精熟、應用</small><span class="bp">${GM_COUNT.filter(s => P.done[s.pid]).length} / ${GM_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openph"><div class="art">${ART.coverPh()}</div><div class="bt"><b>自然拼讀與拼字</b><span class="zh">Phonics & Spelling</span><small>12/10 小考 · 聽寫、字尾、字首</small><span class="bp">${PH_COUNT.filter(s => P.done[s.pid]).length} / ${PH_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openmb"><div class="art">${ART.coverMb()}</div><div class="bt"><b>📕 我的錯題本</b><span class="zh">Mistake Book</span><small>文法、拼讀、單字、文體視角 · 自動收集</small><span class="bp">${mbTodo().length ? '還有 ' + mbTodo().length + ' 題要加強' : '目前沒有錯題 🎉'}</span></div></button></div></div>`;
 }
 function showShelf() {
   stopAll(); S.view = 'shelf'; renderShelf();
@@ -4064,6 +4064,7 @@ document.addEventListener('click', async e => {
     case 'openvc': openVc(); break;
     case 'opengm': openGm('gm'); break;
     case 'openph': openGm('ph'); break;
+    case 'openmb': openMb(); break;
     case 'openplan': openGm('plan'); break;
     case 'openrw': openRw(); break;
     case 'tile': { const q = sp.q, st = QSTATE[q.pid]; if (st.done) break; const i = +t.dataset.t; if (st.placed.includes(i)) break; st.placed.push(i); st.wrong = false; speakQuick(q.tiles[i]); checkTiles(sp); break; }
@@ -4648,7 +4649,7 @@ document.addEventListener('click', e => {
     case 'qback': GV.quiz = null; stopAll(); break;
     case 'qzh': z.zh = !z.zh; break;
     case 'qhint': z.qs[z.i].hint = true; break;
-    case 'qpick': { const q = z.qs[z.i]; if (q.pick != null) return; q.pick = t.dataset.v; q.st = q.pick === q.ans ? (q.hint ? 'help' : 'ok') : 'bad'; if (q.st === 'ok') toast('答對了 ✓', 900); break; }
+    case 'qpick': { const q = z.qs[z.i]; if (q.pick != null) return; q.pick = t.dataset.v; q.st = q.pick === q.ans ? (q.hint ? 'help' : 'ok') : 'bad'; if (q.st === 'ok') toast('答對了 ✓', 900); mbNote('gv', q); break; }
     case 'qnext': if (z.i < z.qs.length - 1) { z.i++; } else { z.done = true; gvRender(); gvReward(); return; } break;
   }
   gvRender(!['tab', 'hstart', 'hback', 'hnext', 'hagain', 'qstart', 'qagain', 'qback', 'qnext'].includes(a));
@@ -4905,6 +4906,7 @@ function vcAnswer(q, val) {
   q.st = ok ? (q.hint ? 'help' : 'ok') : 'bad';
   const k = 'vw.' + q.W.w; if (q.st === 'bad') P.best[k] = (P.best[k] || 0) + 1; else if (q.st === 'ok' && P.best[k]) P.best[k] = Math.max(0, P.best[k] - 1);
   if (q.st === 'ok') toast('答對了 ✓', 900);
+  mbNote('vc', q);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('#gv [data-w]'); if (!t || S.view !== 'vc') return; const a = t.dataset.w, z = VC.quiz;
@@ -4936,7 +4938,7 @@ document.addEventListener('keydown', e => { if (S.view === 'vc' && e.key === 'En
 
 
 /* ============ 注音（ㄅㄆㄇ）============ */
-const ZYD = `代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
+const ZYD = `集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
 const ZY = {}; (function () { const re = /([一-鿿])([ㄅ-ㄯˊˇˋ˙]+)/g; let m; while ((m = re.exec(ZYD))) ZY[m[1]] = m[2]; })();
 /* 破音字／輕聲詞：[正規表示式, 該詞每個字的注音] */
 const ZYP = [
@@ -5689,6 +5691,7 @@ function gmAnswer(q, val) {
   q.st = ok ? (q.hint ? 'help' : 'ok') : 'bad';
   const k = 'gw.' + q.tag; if (q.st === 'bad') P.best[k] = (P.best[k] || 0) + 1; else if (q.st === 'ok' && P.best[k]) P.best[k] = Math.max(0, P.best[k] - 1);
   if (q.st === 'ok') toast('答對了 ✓', 900);
+  mbNote('gm', q);
 }
 function gmStepAnswer(it, val) {
   const st = it.steps[it.si]; const ok = st.typed ? gmN(val) === gmN(st.ans) : val === st.ans;
@@ -6701,6 +6704,140 @@ function demLearn() {
     <div class="gvc"><h3>⏰ 時間也有「近」和「遠」</h3><p><b>this / these</b> 指時間上<b>比較近</b>的，<b>that / those</b> 指時間上<b>比較遠</b>（很久以前）的：</p>${gmTbl([['I won\'t forget <b>those</b> years when I was a little child.', '我不會忘記我小時候的那些年。（很久以前 → those）'], ['I like <b>this</b> song.', '我喜歡這首歌。（現在聽到的 → this）']], ['例句', '意思'])}</div>`;
 }
 (function () { const st = document.createElement('style'); st.textContent = `.ghi{background:#fff3b0;border-radius:6px;padding:0 6px;font-weight:800}`; document.head.appendChild(st); })();
+/* ===== 錯題本：自動收集 文法／拼讀／單字／文體與視角 的錯題 ===== */
+const MB = { tab: 'todo', src: 'all', quiz: null };
+const MB_SRC = [['all', '全部'], ['gm', '📘 文法'], ['ph', '🔤 拼讀'], ['vc', '📖 單字'], ['gv', '🕵️ 文體視角']];
+const MB_NEED = 2;
+const mbPlain = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+const mbAll = () => Object.entries(P.mb || {}).map(([k, e]) => Object.assign({ k }, e));
+const mbTodo = (src) => mbAll().filter(e => !e.m && (!src || src === 'all' || e.src === src));
+const mbDone = (src) => mbAll().filter(e => e.m && (!src || src === 'all' || e.src === src));
+const mbOptTxt = (o) => o.a + (o.b ? '（' + o.b + '）' : '');
+function mbSnap(src, q) {
+  if (src === 'gm') {
+    const mod = (typeof GM !== 'undefined' && GM.mod === 'ph') ? 'ph' : 'gm', c = GMC[mod], t = (c.topics || []).find(x => x.id === q.topic);
+    const typed = q.kind === 'type';
+    return { key: mod + '|' + mbPlain(q.prompt).slice(0, 110) + '|' + (q.tag || ''), src: mod, lab: (mod === 'ph' ? '拼讀' : '文法') + (t ? '・' + t.t : ''), prompt: q.prompt, typed, opts: typed ? null : (q.opts || []).map(o => ({ id: o.id, a: o.a })), ans: typed ? ((q.acc || [])[0] || q.ans) : q.ans, acc: typed ? (q.acc || [q.ans]) : null, say: q.say || '', why: q.explain || '' };
+  }
+  if (src === 'vc') {
+    const typed = !!q.typed, TT = { mean: '字義', cloze: '句子填空', form: '字形變化', spell: '拼字' };
+    return { key: 'vc|' + q.type + '|' + q.W.w + '|' + q.ans, src: 'vc', lab: '單字・' + (TT[q.type] || ''), prompt: q.prompt, typed, opts: typed ? null : q.opts.map(o => ({ id: o.id, a: o.a })), ans: q.ans, acc: typed ? [q.ans] : null, say: q.type === 'spell' ? q.ans : '', why: q.explain || '' };
+  }
+  if (src === 'gv') {
+    const it = q.it, qt = q.kind === 'p' ? ['What point of view is this text?', '這篇是用第幾人稱寫的？'] : q.kind === 'c' ? ['Which kind of text is this?', '這篇是哪一種文章？'] : ['What is the genre of this text?', '這篇的文體是什麼？'];
+    const pass = `<div class="gvpass">${it.en.split('\n').map(l => `<div class="pl">${esc(l)}</div>`).join('')}</div><div class="tctl"><button class="btn sm" data-m="say" data-s="${esc(it.en.replace(/\n/g, ' '))}">🔊 聽</button></div><p class="qtext" style="font-family:var(--f-read)">${qt[0]}</p><p class="qzh">${qt[1]}</p>`;
+    return { key: 'gv|' + it.id + '|' + q.kind, src: 'gv', lab: '文體與視角・' + (q.kind === 'p' ? '視角' : '文體'), prompt: pass, typed: false, opts: q.opts.map(o => ({ id: o.id, a: mbOptTxt(o) })), ans: q.ans, acc: null, say: '', why: gvExplain(q) };
+  }
+  return null;
+}
+function mbNote(src, q) {
+  try {
+    const s = mbSnap(src, q); if (!s) return; P.mb = P.mb || {}; const e = P.mb[s.key];
+    if (q.st === 'bad') {
+      let your = String(q.pick == null ? '' : q.pick); if (!s.typed) { const o = (s.opts || []).find(x => x.id === q.pick); if (o) your = o.a; }
+      const k = s.key; delete s.key; P.mb[k] = Object.assign({ n: 0, ok: 0 }, e || {}, s, { n: (e ? e.n : 0) + 1, ok: 0, m: 0, t: Date.now(), your });
+      const ks = Object.keys(P.mb); if (ks.length > 300) { ks.sort((a, b) => (P.mb[a].m ? 0 : 1) - (P.mb[b].m ? 0 : 1) || P.mb[a].t - P.mb[b].t); ks.slice(0, ks.length - 300).forEach(x => delete P.mb[x]); }
+      saveP();
+    } else if (q.st === 'ok' && e && !e.m) { e.ok = (e.ok || 0) + 1; if (e.ok >= MB_NEED) e.m = Date.now(); saveP(); }
+  } catch (x) { }
+}
+/* ---------- 版面 ---------- */
+const mbAnsTxt = e => e.typed ? e.ans : ((e.opts || []).find(o => o.id === e.ans) || { a: e.ans }).a;
+function mbCard(e) {
+  return `<div class="gvc mbc${e.m ? ' got' : ''}"><div class="mbh"><span class="mbtag">${esc(e.lab)}</span><span class="mbn">${e.m ? '✅ 已學會' : '錯 ' + e.n + ' 次' + (e.ok ? '・連對 ' + e.ok + '/' + MB_NEED : '')}</span></div>
+  <div class="mbp">${e.prompt}</div>
+  <div class="mbans"><div class="mbbad">❌ 你寫的：<b>${esc(e.your || '（沒有作答）')}</b></div><div class="mbgood">✅ 正確答案：<b>${esc(mbAnsTxt(e))}</b> ${e.say ? `<button class="btn sm" data-m="say" data-s="${esc(e.say)}">🔊</button>` : ''}</div></div>
+  ${e.why ? `<div class="mbwhy">${e.why}</div>` : ''}${S.parent ? `<div class="tctl"><button class="btn sm" data-m="del" data-k="${encodeURIComponent(e.k)}">🗑️ 移除這題</button></div>` : ''}</div>`;
+}
+function mbList() {
+  const td = mbTodo(MB.src), dn = mbDone(MB.src), cur = MB.tab === 'todo' ? td : dn;
+  cur.sort((a, b) => (b.t || 0) - (a.t || 0));
+  const chips = `<div class="gvtabs vwk">${MB_SRC.map(([k, l]) => { const n = mbTodo(k).length; return `<button data-m="src" data-v="${k}" class="${MB.src === k ? 'on' : ''}">${l}${n ? ' (' + n + ')' : ''}</button>`; }).join('')}</div>`;
+  const tabs = `<div class="gvtabs"><button data-m="tab" data-v="todo" class="${MB.tab === 'todo' ? 'on' : ''}">📕 還要加強 (${td.length})</button><button data-m="tab" data-v="done" class="${MB.tab === 'done' ? 'on' : ''}">✅ 已學會 (${dn.length})</button></div>`;
+  const all = mbAll().length;
+  const head = `<div class="gvc"><h3>📕 錯題本</h3><p>在「文法、自然拼讀、單字、文體與視角」答錯的題目，會<b>自動收進來</b>。按下面的按鈕只重練錯題，<b>同一題連續答對 ${MB_NEED} 次</b>就算學會，會搬到「已學會」。</p>
+  <div class="tctl"><button class="btn pri" data-m="start" ${td.length ? '' : 'disabled'}>🎯 重練錯題（${Math.min(10, td.length)} 題）</button>${S.parent && dn.length ? '<button class="btn sm" data-m="clearm">🧹 清掉已學會的</button>' : ''}</div></div>`;
+  const body = cur.length ? cur.map(mbCard).join('') : `<div class="gvc"><p>${all === 0 ? '還沒有錯題，太棒了！🎉 做練習時答錯的題目會自動收進來。' : MB.tab === 'todo' ? '這一類沒有要加強的題目了 🎉' : '這一類還沒有學會的題目，先去重練錯題吧！'}</p></div>`;
+  return head + chips + tabs + body;
+}
+function mbKb() {
+  const k = l => [...l].map(c => `<button class="kk" data-m="kk" data-k="${c}">${c}</button>`).join('');
+  return `<div class="kb vkb"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr">${k('zxcvbnm')}<button class="kk" data-m="kk" data-k="'">'</button><button class="kk wide" data-m="kk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr"><button class="kk wide" style="flex:3" data-m="kk" data-k=" ">空白</button><button class="kk go" data-m="kk" data-k="GO">檢查</button></div></div>`;
+}
+function mbQuiz() {
+  const z = MB.quiz; if (z.done) return mbSummary();
+  const e = P.mb[z.keys[z.i]], ans = z.pick != null;
+  let body;
+  if (e.typed) body = !ans ? `<div class="vtype"><input id="min" class="vinput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="在這裡拼字" value="" inputmode="none"><button class="btn pri" data-m="check">檢查</button></div>${mbKb()}` : `<div class="vtype"><input class="vinput ${z.st}" value="${esc(z.pick)}" disabled></div>`;
+  else body = `<div class="gvopts">${e.opts.map(o => { let c = ''; if (ans) c = o.id === e.ans ? ' good' : o.id === z.pick ? ' badc' : ' dim'; return `<button class="gvopt${c}" data-m="pick" data-v="${esc(o.id)}" ${ans ? 'disabled' : ''}><b>${esc(o.a)}</b></button>`; }).join('')}</div>`;
+  const last = z.i === z.keys.length - 1;
+  const fb = ans ? `<div class="gvfb ${z.st === 'good' ? 'ok' : 'no'}"><b>${z.st === 'good' ? (e.m ? '🎉 答對了！這題學會囉，搬到「已學會」！' : '🎉 答對了！再答對 ' + (MB_NEED - e.ok) + ' 次就學會。') : '💪 差一點點！看看解釋，下次就會了。'}</b><p>${e.why || ''}</p><p>正確答案：<b>${esc(mbAnsTxt(e))}</b></p><div class="tctl"><button class="btn pri" data-m="next">${last ? '看成績 →' : '下一題 →'}</button></div></div>` : '';
+  return `<div class="tctl"><button class="btn sm" data-m="back">← 離開</button><span class="gvprog">📕 重練錯題・第 ${z.i + 1} / ${z.keys.length} 題　<small>${esc(e.lab)}</small></span></div><div class="gvbar"><i style="width:${z.i / z.keys.length * 100}%"></i></div>
+  <div class="gvc">${e.prompt}${body}${fb}</div>`;
+}
+function mbSummary() {
+  const z = MB.quiz, ok = z.res.filter(r => r.ok).length, n = z.keys.length;
+  return `<div class="gvc gvwin"><h3>📕 重練完成</h3><p class="gvbig">${ok} <small>/ ${n}</small></p><p>答對的題目會記下來，同一題連續答對 ${MB_NEED} 次就學會。${z.res.some(r => r.got) ? `<br>🎉 這次學會了 <b>${z.res.filter(r => r.got).length}</b> 題！` : ''}</p>
+  <div class="gvlist">${z.res.map((r, i) => { const e = P.mb[r.k] || {}; return `<div class="gvrow ${r.ok ? 'ok' : 'bad'}"><span>${r.ok ? '✅' : '❌'}</span><div><b>${i + 1}. ${esc(e.lab || '')}</b>${r.ok ? '' : `<small>正確答案：${esc(mbAnsTxt(e))}</small>`}</div></div>`; }).join('')}</div>
+  <div class="tctl"><button class="btn" data-m="back">回到錯題本</button>${mbTodo(MB.src).length ? '<button class="btn pri" data-m="start">再練一輪</button>' : ''}</div></div>`;
+}
+function mbRender(keep) {
+  const el = $('#gv'); if (!el || S.view !== 'mb') return; const top = el.scrollTop;
+  el.innerHTML = `<div class="shelf-in gvin"><h1>📕 我的錯題本</h1><p>把答錯的題目整理在一起，一題一題搞懂！ <button class="btn sm" data-m="zy">注音：${VC_ZY ? '開' : '關'}</button></p>${MB.quiz ? mbQuiz() : mbList()}</div>`;
+  el.scrollTop = keep ? top : 0; const f = el.querySelector('.gvfb'); if (f && keep) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  el.classList.toggle('zyon', VC_ZY); if (VC_ZY) zyNode(el);
+  const inp = $('#min'); if (inp && !keep) setTimeout(() => inp.focus(), 50);
+}
+function openMb() {
+  stopAll(); S.view = 'mb'; S.bookId = null; countable = []; MB.tab = 'todo'; MB.quiz = null;
+  $('#shelf').hidden = true; $('#book').hidden = true; document.querySelector('.pager').hidden = true; $('#gv').hidden = false; $('#starCount').hidden = true;
+  $('#brandTitle').textContent = '我的錯題本'; $('#brandSub').textContent = 'Mistake Book'; $('#bShelf').setAttribute('aria-pressed', 'false');
+  document.documentElement.style.setProperty('--fs', S.fs); mbRender(); saveP();
+}
+function mbStart() {
+  const pool = mbTodo(MB.src).sort((a, b) => (b.n - a.n) || ((a.t || 0) - (b.t || 0))).slice(0, 10).map(e => e.k);
+  const keys = vcSh(pool); if (!keys.length) return;
+  MB.quiz = { keys, i: 0, pick: null, st: null, done: false, res: [] };
+}
+function mbAnswer(val) {
+  const z = MB.quiz, e = P.mb[z.keys[z.i]]; if (!e || z.pick != null) return;
+  const ok = e.typed ? (e.acc || [e.ans]).some(a => gmN(a) === gmN(val)) : val === e.ans;
+  z.pick = val; z.st = ok ? 'good' : 'bad'; let got = false;
+  if (ok) { e.ok = (e.ok || 0) + 1; if (e.ok >= MB_NEED && !e.m) { e.m = Date.now(); got = true; } toast('答對了 ✓', 900); }
+  else { e.n = (e.n || 0) + 1; e.ok = 0; e.m = 0; e.t = Date.now(); e.your = e.typed ? String(val) : ((e.opts || []).find(o => o.id === val) || { a: val }).a; }
+  z.res.push({ k: z.keys[z.i], ok, got }); saveP();
+}
+function mbKey(k) {
+  const inp = $('#min'), z = MB.quiz; if (!inp || !z || z.pick != null) return;
+  if (k === 'BACK') inp.value = inp.value.slice(0, -1); else if (k === 'GO') { const v = inp.value; if (!v.trim()) { toast('先拼拼看喔～', 1200); return; } mbAnswer(v.trim()); mbRender(true); return; } else inp.value += k;
+}
+document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('#gv [data-m="kk"]'); if (!t || S.view !== 'mb') return; e.preventDefault(); window.__mkTs = Date.now(); mbKey(t.dataset.k); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('#gv [data-m]'); if (!t || S.view !== 'mb') return; const a = t.dataset.m, z = MB.quiz;
+  switch (a) {
+    case 'say': speakQuick(t.dataset.s); return;
+    case 'kk': if (Date.now() - (window.__mkTs || 0) > 500) mbKey(t.dataset.k); return;
+    case 'zy': VC_ZY = !VC_ZY; try { localStorage.setItem('vc-zy', VC_ZY ? '1' : '0'); } catch (x) { } break;
+    case 'tab': MB.tab = t.dataset.v; break;
+    case 'src': MB.src = t.dataset.v; break;
+    case 'start': mbStart(); break;
+    case 'back': MB.quiz = null; stopAll(); break;
+    case 'pick': mbAnswer(t.dataset.v); break;
+    case 'check': { const v = ($('#min') || {}).value || ''; if (!v.trim()) { toast('先拼拼看喔～', 1200); return; } mbAnswer(v.trim()); break; }
+    case 'next': if (z.i < z.keys.length - 1) { z.i++; z.pick = null; z.st = null; } else { z.done = true; const ok = z.res.filter(r => r.ok).length; mbRender(); if (ok === z.keys.length) celebrate('🏆 錯題全部答對！', '你把錯題都搞懂了！', 50); else if (z.res.some(r => r.got)) celebrate('🌟 有題目學會了！', '連續答對就會搬到「已學會」', 30); return; } break;
+    case 'del': { delete P.mb[decodeURIComponent(t.dataset.k)]; saveP(); break; }
+    case 'clearm': { Object.keys(P.mb).forEach(k => { if (P.mb[k].m) delete P.mb[k]; }); saveP(); break; }
+  }
+  mbRender(!['tab', 'src', 'start', 'back', 'next', 'zy'].includes(a));
+  if (MB.quiz && !MB.quiz.done && MB.quiz.pick == null) { const e = P.mb[MB.quiz.keys[MB.quiz.i]]; if (e && e.say) setTimeout(() => speakQuick(e.say), 350); }
+});
+(function () { const st = document.createElement('style'); st.textContent = `.mbc{border-left:6px solid #e0605a}.mbc.got{border-left-color:#4caf7a;opacity:.92}.mbh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.mbtag{background:var(--paperL);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.9em}.mbn{color:#b3443d;font-weight:700}.mbc.got .mbn{color:#2f8f5c}.mbp{margin:4px 0}.mbans{display:flex;flex-direction:column;gap:4px;margin:8px 0}.mbbad{color:#b3443d}.mbgood{color:#2f7d4f}.mbwhy{background:var(--paperL);border-radius:12px;padding:8px 12px;font-size:.95em}`; document.head.appendChild(st); })();
+ART.coverMb = () => svgWrap(`<rect width="400" height="560" fill="#d6453d"/><circle cx="330" cy="80" r="110" fill="#e8665e" opacity=".7"/><circle cx="50" cy="340" r="90" fill="#e8665e" opacity=".5"/>
+  ${txtP(200, 100, 'Mistake', 58, '#fff')}${txtP(200, 150, 'Book', 40, '#ffe27a')}
+  <g stroke="${OUT}" stroke-width="4" stroke-linejoin="round"><rect x="95" y="200" width="210" height="270" rx="16" fill="#fff"/><rect x="95" y="200" width="36" height="270" rx="12" fill="#ffd966"/></g>
+  <g stroke="#e0605a" stroke-width="10" stroke-linecap="round" fill="none"><path d="M165 260l40 40M205 260l-40 40"/></g>
+  <g stroke="#3a9d6a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M165 360l16 18 36-40"/></g>
+  <g stroke="${OUT}" stroke-width="3" stroke-linecap="round"><path d="M165 410h110M165 435h80"/></g>`, '錯題本', '0 0 400 560');
 /* ============ 書櫃與開始 ============ */
 const BOOKS = [
   { id: 'lol', kp: 'lol-', title: 'Big Red Lollipop', zh: '大紅棒棒糖', author: 'Rukhsana Khan', pages: 'pp.204–224', when: '上一課', cover: 'cover2', coverBg: '#b3302b', qmode: 'unscramble', startId: 'b1', spreads: SPREADS2, qs: QS2, rt: RT2 },
