@@ -294,6 +294,7 @@ mark.mk{background:#fff176;color:inherit;border-radius:4px;padding:0 2px;font-we
 .nt p{margin:0;line-height:1.7}
 .lab2{font-family:var(--f-ui);font-size:.9rem;font-weight:700;color:var(--accent);margin:4px 0 8px}
 .tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:76px;border:3px dashed var(--accent);border-radius:16px;padding:10px 12px;margin:0 0 14px;background:var(--accent-soft)}
+.rdp{margin:0 0 10px;font-family:var(--f-ui)}.rdp .rdone{margin:4px 0;padding:6px 10px;border-radius:10px;background:#e3f5e6;color:#1d6b32;font-family:var(--f-read);font-size:1rem}.rdp .rlab{margin-top:4px;color:var(--ink2);font-weight:700}
 .tray.wrong{animation:shake .35s;border-color:var(--red);background:var(--coral-soft)}
 .tray .ph{color:var(--ink2);font-family:var(--f-ui);font-size:1rem}
 .tile{font-family:var(--f-read);font-weight:700;font-size:calc(var(--fs)*1.3rem);border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 16px;min-height:52px}
@@ -2240,6 +2241,39 @@ function unscrFor(bk, q) {
   let sh, tries = 0; do { sh = t.map((x, i) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map(a => a[1]); tries++; } while (tries < 20 && sh.join('|') === t.join('|'));
   q.tiles = sh; q.order = solveTiles(q); q.uzh = UNSCR_ZH[bk.id] && UNSCR_ZH[bk.id][q.no - 1];
 }
+
+/* ============ 「開頭、中間、結尾」三句題：第一關分三回合重組（每回合一句） ============ */
+const ROUNDS = {
+  lol10: [
+    ['', ['at the beginning', ',', 'Sana', 'eats', 'Rubina’s', 'red lollipop', '.'], '一開始，Sana 吃掉了 Rubina 的紅色棒棒糖。'],
+    ['', ['in the middle', ',', 'Sana', 'is invited', 'to', 'a party', '.'], '中間，Sana 被邀請去參加派對。'],
+    ['', ['in the end', ',', 'Sana', 'gives', 'Rubina', 'a green lollipop', '.'], '最後，Sana 給了 Rubina 一支綠色棒棒糖。'],
+  ],
+  wwo7: [
+    ['Beginning', ['The text', 'explains', 'that', 'people', 'sometimes', 'have conflicts', 'and', 'feel angry', '.'], '開頭：文章說明人們有時候會有衝突，也會生氣。'],
+    ['Middle', ['It', 'teaches', 'ways', 'to solve conflicts', ',', 'such as', 'calming down', 'and', 'talking', '.'], '中間：它教我們解決衝突的方法，例如冷靜下來和好好談。'],
+    ['End', ['The text', 'concludes', 'that', 'solving conflicts', 'peacefully', 'takes', 'practice', '.'], '結尾：文章的結論是，和平解決衝突需要練習。'],
+  ],
+  gb7: [
+    ['Beginning', ['A kind baker', 'in Philadelphia', 'decides', 'to help', 'General Washington', '.'], '開頭：費城一位善良的麵包師傅決定幫助華盛頓將軍。'],
+    ['Middle', ['The baker', 'rows', 'across the bay', 'and', 'talks', 'to the soldiers', '.'], '中間：麵包師傅划船渡過海灣，去跟士兵們說話。'],
+    ['End', ['The British', 'surrender', ',', 'and', 'the baker’s gingerbread', 'helps', 'the Americans', 'win', '.'], '結尾：英軍投降，麵包師傅的薑餅幫助美國人獲勝。'],
+  ],
+};
+function setRound(q, i) {
+  const r = q.rounds[i], st = QSTATE[q.pid]; st.round = i; st.placed = []; st.wrong = false;
+  q.target = r.target; q.tiles = r.tiles; q.order = r.order; q.uzh = r.uzh;
+}
+function mkRounds(bk, q) {
+  const c = ROUNDS[bk.id + q.no]; if (!c) return;
+  let seed = q.no * 7919 + bk.id.length * 131; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  q.rounds = c.map(([label, ts, zh]) => {
+    const target = ts.join(' ').replace(/\s+([.,!?])/g, '$1'), low = ts.map((x, i) => i === 0 && !/^I\b/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+    let sh, tries = 0; do { sh = low.map(x => [rnd(), x]).sort((a, b) => a[0] - b[0]).map(a => a[1]); tries++; } while (tries < 20 && sh.join('|') === low.join('|'));
+    const r = { label, target: target.charAt(0).toUpperCase() + target.slice(1), tiles: sh, uzh: zh }; r.order = solveTiles(r); return r;
+  });
+  q.alts = []; setRound(q, 0);
+}
 /* ============ 第四課：Pepita and the Bully（pp.264–285） ============ */
 const SPREADS4 = [
 { id:'cover', kind:'cover', label:'封面與使用說明' },
@@ -3259,7 +3293,7 @@ function makeRows(q, qmode) {
       rows.push({ label: i === 0 ? label : '', text: p, starter: w.slice(0, n).join(' '), sets: [] });
     });
   });
-  if (qmode === 'fill') {
+  if (qmode === 'fill' && !q.tiles) {
     let ri = 0; const per = rows.map(() => []);
     q.blanks.forEach(b => { let f = -1; for (let r = ri; r < rows.length; r++) if (kwHave(lk(rows[r].text).split(' '), lk(b))) { f = r; break; } if (f < 0) f = ri; ri = f; per[f].push(lk(b)); });
     rows.forEach((r, i) => r.sets.push(per[i].length ? { words: per[i], need: 1 } : { words: autoKeys(r.text), need: .7 }));
@@ -3322,6 +3356,8 @@ function prepBook(bk) {
       q.model = q.ans;
       QSTATE[q.pid] = { placed: [], wrong: false, done: false };
     }
+    if (typeof mkRounds === 'function') mkRounds(bk, q);
+    if (q.tiles && q.target) { q.modelFull = q.model; q.sayFull = q.say; q.model = q.rounds ? q.rounds.map(r => (r.label ? r.label + ': ' : '') + r.target).join('\n') : q.target; q.say = q.rounds ? q.rounds.map(r => r.target).join(' ') : q.target; q.uzhAll = q.rounds ? q.rounds.map(r => r.uzh).join('\n') : q.uzh; }
     q.rows = makeRows(q, bk.qmode);
     QSTATE[q.pid].t = { 2: newT(), 3: newT() };
   });
@@ -3516,7 +3552,10 @@ function encourage() {
   celebrate('🌱 恭喜你學會了！', '你有耐心學習、不放棄，這就是最棒的精神！不看提示，再自己做一次，就能拿到星星囉！', 28);
 }
 function award(id, helped) {
-  if (helped) { encourage(); return; }
+  if (helped) {
+    const n = P.reps[id] = (P.reps[id] || 0) + 1; saveP(); updStars();
+    celebrate('🎉 過關了！練習章 +1 🏅', '你有耐心學習、不放棄，真棒！這一題有用到提示，所以先拿練習章。不看提示再自己做一次，就能拿到星星囉！', 34); return;
+  }
   const first = !P.done[id]; if (first) P.done[id] = 1; const n = P.reps[id] = (P.reps[id] || 0) + 1; saveP(); updStars();
   if (/(^|-)q\d+(\.[23])?$/.test(id)) logWin(awardLabel(id), n);
   const pr = PRAISE[Math.random() * PRAISE.length | 0];
@@ -3566,7 +3605,7 @@ function updDock() {
       <button class="btn sm" data-act="delrec" ${has ? '' : 'disabled'} aria-label="刪除這句的錄音">${ICON.trash}</button>
       <div class="hint">${x ? '選取的句子：' + esc(x.en.length > 34 ? x.en.slice(0, 34) + '…' : x.en) : '點一句課文，就能聽、能錄那一句。虛線單字可以點來看中文。'}</div>`;
   } else if (sp.kind === 'q') {
-    const q = sp.q, st = QSTATE[q.pid], key = q.pid, has = DB.keys.has(key), isRec = S.recKey === key, ok = qAny(q) || S.reveal[q.pid];
+    const q = sp.q, st = QSTATE[q.pid], key = q.pid, has = DB.keys.has(key), isRec = S.recKey === key, ok = qOk(q);
     const spq = S.lv >= 2 && smode() !== 'type';
     const kbd = (S.lv >= 2 && S.kb && smode() === 'type' && !qDoneLv(q, S.lv)) ? kbHtml() : '';
     d.innerHTML = kbd + `
@@ -3667,11 +3706,13 @@ function scrambleHtml(q) {
   const st = QSTATE[q.pid];
   const tray = st.placed.length ? st.placed.map((ti, pos) => `<button class="tile placed" data-act="untile" data-p="${pos}">${esc(pos === 0 ? cap(q.tiles[ti]) : q.tiles[ti])}</button>`).join('') : '<span class="ph">點下面的字塊，排成一句話</span>';
   const bank = q.tiles.map((t, i) => `<button class="tile${st.placed.includes(i) ? ' used' : ''}" data-act="tile" data-t="${i}">${esc(t)}</button>`).join('');
-  return `<div class="tray${st.wrong ? ' wrong' : ''}" id="tray">${tray}</div><div class="bank" id="tbank">${bank}</div>
+  const prog = q.rounds ? `<div class="rdp"><b>第 ${st.done ? q.rounds.length : st.round + 1} / ${q.rounds.length} 句</b>${q.rounds.slice(0, st.done ? q.rounds.length - 1 : st.round).map(r => `<div class="rdone">✓ ${esc(r.label ? r.label + '：' : '')}${esc(r.target)}</div>`).join('')}${st.done ? '' : (q.rounds[st.round].label ? `<div class="rlab">這一句：${esc(q.rounds[st.round].label)}</div>` : '')}</div>` : '';
+  return `${prog}<div class="tray${st.wrong ? ' wrong' : ''}" id="tray">${tray}</div><div class="bank" id="tbank">${bank}</div>
   <div class="tctl"><button class="btn sm" data-act="tclear">清除重排</button>${q.order ? '<button class="btn sm" data-act="thint">提示</button>' : ''}</div>`;
 }
 const lvKey = (q, l) => l === 1 ? q.pid : q.pid + '.' + l;
 const qAny = q => { const st = QSTATE[q.pid]; return st.done || st.t[2].done || st.t[3].done; };
+const qOk = q => !!(S.parent || S.reveal[q.pid + '.' + S.lv] || qDoneLv(q, S.lv));
 const qDoneLv = (q, l) => { const st = QSTATE[q.pid]; return l === 1 ? st.done : st.t[l].done; };
 function winHtml(q) {
   const lv = S.lv; if (!qDoneLv(q, lv)) return '';
@@ -3708,7 +3749,7 @@ function leftQ(sp) {
   } else {
     h += `<p class="qtext" style="font-family:var(--f-read)">${esc(q.q)}</p><p class="qzh">${esc(q.qzh)}</p>
     <div style="margin-bottom:14px"><button class="btn sm" data-act="qspeak">${ICON.spk}聽題目</button></div>
-    <div class="hintbox"><b>${lv === 1 && q.uzh ? '這一句的中文（把字塊排成英文）' : '中文答案提示（看中文，說英文）'}</b>${nl(lv === 1 && q.uzh ? q.uzh : q.azh)}</div>`;
+    <div class="hintbox"><b>${lv === 1 && q.uzh ? '這一句的中文（把字塊排成英文）' : '中文答案提示（看中文，說英文）'}</b>${nl(lv === 1 && q.uzh ? q.uzh : (q.uzhAll || q.azh))}</div>`;
   }
   if (lv === 1) h += un ? `<div class="lab2">Unscramble the Sentence 句子重組：點字塊，排成一句話（句首會自動大寫）</div><div id="scr" style="font-family:var(--f-read)">${scrambleHtml(q)}</div>`
     : `<div class="frame" id="frame" style="font-family:var(--f-read)">${frameHtml(q)}</div><div class="bank" id="bank">${bankHtml(q)}</div><div class="tctl"><button class="btn sm" data-act="qreset">清除重做</button></div>`;
@@ -3744,7 +3785,7 @@ function typedCheckAll(sp) {
 }
 function resetQ(sp) {
   const q = sp.q, st = QSTATE[q.pid], lv = S.lv;
-  if (lv === 1) { if (!q.tiles) { st.fills = q.blanks.map(() => null); st.hint = {}; } else { st.placed = []; st.wrong = false; } st.done = false; if (st.help) st.help[1] = false; }
+  if (lv === 1) { if (!q.tiles) { st.fills = q.blanks.map(() => null); st.hint = {}; } else { st.placed = []; st.wrong = false; if (q.rounds) setRound(q, 0); } st.done = false; if (st.help) st.help[1] = false; }
   else { st.t[lv] = { vals: [], res: [], hm: [], done: false, shown: false, zh: st.t[lv].zh }; if (st.help) st.help[lv] = false; S.kbRow = 0; S.shift = false; }
   reLeftQ(sp); $('#pgR').innerHTML = rightQ(sp);
 }
@@ -3752,7 +3793,7 @@ const PARENT_PW = '2468';
 const parBar = () => `<div class="parbar"><span>👨‍👩 家長模式（換頁會自動鎖回）</span><button class="btn sm" data-act="plock">🔒 回到孩子模式</button></div>`;
 function lockedR(q) {
   return `<div class="rh"><h2>考試手冊</h2><span>第 ${q.no} 題 · ${esc(q.cat)}</span></div>
-  <div class="sec lockbox"><div class="lk">🔒</div><h3>孩子作答中</h3><p>答案和解說先蓋起來，自己想一想、說一說！答對拿到星星後，答案會自動打開。</p><p class="lkp">卡住了？左邊的「看提示」可以幫你。</p><button class="btn" data-act="punlock">👨‍👩 家長解鎖</button></div>
+  <div class="sec lockbox"><div class="lk">🔒</div><h3>孩子作答中</h3><p>答案和解說先蓋起來，自己想一想、說一說！這一關答對以後，答案才會打開（每一關各自算）。</p><p class="lkp">卡住了？左邊的「看提示」可以幫你。</p><button class="btn" data-act="punlock">👨‍👩 家長解鎖</button></div>
   <div class="sec exam"><h3>去哪裡找答案</h3><div class="jumps">${q.jump.map(id => { const s = SPREADS.find(x => x.id === id); return s ? `<button class="btn" data-act="goto" data-id="${id}">${esc(s.label)}</button>` : ''; }).join('')}</div></div>`;
 }
 function reR() {
@@ -3778,11 +3819,12 @@ function pwAsk() {
   document.body.appendChild(o);
 }
 function rightQ(sp) {
-  const q = sp.q, ok = S.reveal[q.pid] || qAny(q);
-  if (!S.parent && !qAny(q)) return lockedR(q);
+  const q = sp.q, ok = qOk(q);
+  if (!S.parent && !ok) return lockedR(q);
   const lines = q.ans.split('\n'), zl = q.azh.split('\n'), hide = S.lv === 3 && !ok;
   let h = `<div class="rh"><h2>考試手冊</h2><span>第 ${q.no} 題 · ${esc(q.cat)}</span></div>${S.parent ? parBar() : ''}`;
-  h += `<div class="sec"><h3>標準答案 <small>先自己試試看再偷看</small></h3>`;
+  if (ok && q.tiles && q.target) h += `<div class="sec"><h3>孩子要背的句子 <small>第一、二、三關都是這${q.rounds ? '三句' : '一句'}</small></h3>${(q.rounds || [q]).map((r, i) => `<button class="tr" data-act="qtarget" data-i="${i}"><span class="en">${esc(r.target)}</span><span class="zh">${esc(r.uzh || '')}</span></button>`).join('')}</div>`;
+  h += `<div class="sec"><h3>${q.tiles && q.target ? '老師完整參考答案 <small>加分用，可以多說，不是必背</small>' : '標準答案 <small>先自己試試看再偷看</small>'}</h3>`;
   if (!ok) h += `<button class="btn reveal" data-act="reveal">顯示答案</button>`;
   else h += lines.map((l, i) => `<button class="tr" data-act="qline" data-l="${i}"><span class="en">${nl(l)}</span><span class="zh">${nl(zl[i] || (lines.length === 1 ? q.azh : ''))}</span></button>`).join('');
   h += `</div>`;
@@ -3891,6 +3933,9 @@ function checkTiles(sp) {
   const q = sp.q, st = QSTATE[q.pid];
   if (st.placed.length < q.tiles.length) { $('#scr').innerHTML = scrambleHtml(q); return; }
   const got = norm(assemble(q, st)), good = [q.target, ...(q.alts || [])].some(a => norm(a) === got);
+  if (good && q.rounds && st.round < q.rounds.length - 1) {
+    speakQuick(q.target); toast(`第 ${st.round + 1} 句完成 ✓ 再來下一句`, 1600); setRound(q, st.round + 1); reLeftQ(sp); return;
+  }
   if (good) {
     st.done = true; $('#scr').innerHTML = scrambleHtml(q); $('#win').innerHTML = winHtml(q); award(q.pid, isHelped(q, 1)); $('#pgR').innerHTML = rightQ(sp); updDock();
     playItems([{ text: q.say }], { mark: false, useMine: false });
@@ -4028,10 +4073,11 @@ document.addEventListener('click', async e => {
     case 'tocclose': $('#toc').hidden = true; break;
     case 'qspeak': playItems([{ text: sp.q.q }], { mark: false, useMine: false }); break;
     case 'qans': playItems([{ text: sp.q.say }], { mark: false, useMine: false }); break;
+    case 'qtarget': playItems([{ text: (sp.q.rounds ? sp.q.rounds[+t.dataset.i] : sp.q).target }], { mark: false, useMine: false }); break;
     case 'qline': { const l = sp.q.ans.split('\n')[+t.dataset.l]; playItems([{ text: l.replace(/^(Beginning|Middle|End):\s*/, '') }], { mark: false, useMine: false }); break; }
     case 'punlock': pwAsk(); break;
     case 'plock': S.parent = false; reR(); toast('已回到孩子模式'); break;
-    case 'reveal': { const st = QSTATE[sp.q.pid]; st.help = st.help || {}; [1, 2, 3].forEach(l => { if (!qDoneLv(sp.q, l)) st.help[l] = true; }); toast('看了答案也沒關係！再自己做一次就能拿到星星', 2600); } S.reveal[sp.q.pid] = true; $('#pgR').innerHTML = rightQ(sp); updDock(); break;
+    case 'reveal': { const st = QSTATE[sp.q.pid]; st.help = st.help || {}; if (!qDoneLv(sp.q, S.lv)) st.help[S.lv] = true; toast('看了答案也沒關係！再自己做一次就能拿到星星', 2600); } S.reveal[sp.q.pid + '.' + S.lv] = true; $('#pgR').innerHTML = rightQ(sp); updDock(); break;
     case 'chip': onChip(t.dataset.w); break;
     case 'blank': {
       const q = sp.q, st = QSTATE[q.pid], b = +t.dataset.b;
@@ -4890,7 +4936,7 @@ document.addEventListener('keydown', e => { if (S.view === 'vc' && e.key === 'En
 
 
 /* ============ 注音（ㄅㄆㄇ）============ */
-const ZYD = `且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
+const ZYD = `代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
 const ZY = {}; (function () { const re = /([一-鿿])([ㄅ-ㄯˊˇˋ˙]+)/g; let m; while ((m = re.exec(ZYD))) ZY[m[1]] = m[2]; })();
 /* 破音字／輕聲詞：[正規表示式, 該詞每個字的注音] */
 const ZYP = [
@@ -5237,10 +5283,14 @@ function spMode(m, sp) { if (m === 'speak' && !spOK()) return; S.sm = m; spStop(
 (function () { const st = document.createElement('style'); st.textContent = `.smtog{display:flex;gap:8px;margin:0 0 10px}.dtx{width:100%;box-sizing:border-box;font-size:1.25rem;padding:10px;border:2px solid var(--line);border-radius:12px;font-family:inherit}.smtog button{flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:1rem}.smtog button[aria-pressed=true]{background:#1f8a70;color:#fff;border-color:#1f8a70}.sprow .starter.big{font-size:1.3rem;font-weight:700;margin:4px 0}.spctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.btn.mic{font-size:1.15rem;padding:14px 22px;min-height:56px}.btn.mic.rec{background:#e24c3f;border-color:#e24c3f;color:#fff;animation:micp 1s infinite}@keyframes micp{50%{opacity:.65}}.spok{color:#1b8a4b;font-weight:800;font-size:1.1rem}.sptxt{font-family:var(--f-ui);color:#34445e;min-height:1.4em}`; document.head.appendChild(st); })();
 /* ============ 文法專項訓練：搭鷹架 → 項目精熟 → 應用 ============ */
 const GMT = [
-  { id: 'poss', t: '所有格形容詞', en: 'his / her / its / their', ic: '🧸' },
+  { id: 'poss', t: '形容詞性物主代詞', en: 'my / your / his / her / its / our / their', ic: '🧸' },
+  { id: 'pp', t: '名詞性物主代詞', en: 'mine / yours / hers / ours / theirs', ic: '🎒' },
+  { id: 'np', t: '名詞所有格', en: "Dana's dress / the end of the story", ic: '👑' },
   { id: 'dem', t: '指示詞', en: 'this / that / these / those', ic: '👉' },
   { id: 'comp', t: '比較級', en: '-er than / more … than', ic: '📏' },
   { id: 'ing', t: '動詞 -ed / -ing', en: '變化與拼字', ic: '🔧' },
+  { id: 'qf', t: '陳述句改問句', en: 'This is … → Is this …?', ic: '❓' },
+  { id: 'pl', t: '名詞複數與不可數名詞', en: 'books / boxes / water', ic: '📦' },
   { id: 'vb', t: '動詞三態與三單（課文動詞庫）', en: 'go → went → gone', ic: '🔤' },
 ];
 const GM = { tab: 'learn', topic: 'poss', quiz: null, mod: 'gm' };
@@ -5249,7 +5299,7 @@ const gmCfg = () => GMC[GM.mod];
 const gmTopic = (id, mod) => GMC[mod || GM.mod].topics.find(t => t.id === id);
 const gmKeys = (pre, topics) => topics.flatMap(t => [`${pre}.${t.id}.guide`, `${pre}.${t.id}.drill`]).concat([`${pre}.apply.exam`, `${pre}.apply.fix`]).map(pid => ({ pid }));
 const GM_COUNT = GMT.flatMap(t => [`gm.${t.id}.guide`, `gm.${t.id}.drill`]).concat(['gm.apply.exam', 'gm.apply.fix']).map(pid => ({ pid }));
-const gmN = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const gmN = s => String(s || '').trim().toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ');
 const gmCap = s => s[0].toUpperCase() + s.slice(1);
 const gmMiss = tag => (P.best['gw.' + tag] || 0) > 0;
 const gmBlank = s => vcBlank(s);
@@ -5266,19 +5316,36 @@ const POSS_BANK = [
   ['Tom likes soccer.', 'He plays soccer with ____ friends.', 'his'], ['Amy has a sister.', 'She helps ____ sister every day.', 'her'],
   ['The cat is hungry.', 'It is looking for ____ food.', 'its'], ['The students are busy.', 'They are doing ____ homework.', 'their'],
   ['The dog is happy.', 'It wags ____ tail.', 'its'],
+  ['I stayed at home all day.', '____ leg is broken.', 'my'], ['We love it.', '____ yard is big.', 'our'],
+  ['My grandma has a TV.', '____ TV is old.', 'her'], ['We both have ice-cream. I am talking to you.', '____ ice-cream looks tastier than mine.', 'your'],
+  ['I have a pencil.', '____ pencil is new.', 'my'], ['I like soccer.', 'I play with ____ friends.', 'my'],
+  ['You have a bag.', '____ bag is blue.', 'your'], ['You and Tom are brothers.', '____ room is clean.', 'your'],
+  ['We have a dog.', '____ dog is cute.', 'our'], ['We live in a house.', 'We love ____ house.', 'our'],
+  ['The kids have toys.', '____ toys are on the floor.', 'their'], ['You have a new hat.', 'I like ____ hat.', 'your'],
 ].map(([ctx, s, a]) => ({ ctx, s, a }));
-const POSS_OWN = { his: '男生（he）', her: '女生（she）', its: '一隻動物或一樣東西（it）', their: '很多個人或動物（they）' };
+const POSS_ALL = ['my', 'your', 'his', 'her', 'its', 'our', 'their'];
+const POSS_OWN = { my: '我（I）', your: '你、你們（you）', our: '我們（we）', his: '男生（he）', her: '女生（she）', its: '一隻動物或一樣東西（it）', their: '很多個人或動物（they）' };
 
 const DEM_BANK = [
-  ['____ is my pencil.', 'this', 'near', 'one'], ['____ is our school.', 'that', 'far', 'one'],
-  ['____ are my books.', 'these', 'near', 'many'], ['____ are his shoes.', 'those', 'far', 'many'],
-  ['____ is her hotdog.', 'this', 'near', 'one'], ['____ are his pencils.', 'these', 'near', 'many'],
-  ['____ is a big tree.', 'that', 'far', 'one'], ['____ are my friends.', 'those', 'far', 'many'],
-  ['____ is my cat.', 'this', 'near', 'one'], ['____ are red apples.', 'these', 'near', 'many'],
-  ['____ is a nice park.', 'that', 'far', 'one'], ['____ are cute rabbits.', 'those', 'far', 'many'],
-  ['Look at ____ flowers over there.', 'those', 'far', 'many'], ['I like ____ bag in my hand.', 'this', 'near', 'one'],
-  ['Do you want ____ cookies here?', 'these', 'near', 'many'], ['Who is ____ boy over there?', 'that', 'far', 'one'],
-].map(([s, a, d, n]) => ({ s, a, d, n }));
+  ['____ is my pencil.', 'this', 'near', 'one', '✏️'], ['____ is our school.', 'that', 'far', 'one', '🏫'],
+  ['____ are my books.', 'these', 'near', 'many', '📚'], ['____ are his shoes.', 'those', 'far', 'many', '👟'],
+  ['____ is her hotdog.', 'this', 'near', 'one', '🌭'], ['____ are his pencils.', 'these', 'near', 'many', '✏️'],
+  ['____ is a big tree.', 'that', 'far', 'one', '🌳'], ['____ are my friends.', 'those', 'far', 'many', '🧒'],
+  ['____ is my cat.', 'this', 'near', 'one', '🐱'], ['____ are red apples.', 'these', 'near', 'many', '🍎'],
+  ['____ is a nice park.', 'that', 'far', 'one', '🏞️'], ['____ are cute rabbits.', 'those', 'far', 'many', '🐰'],
+  ['Look at ____ flowers over there.', 'those', 'far', 'many', '🌸'], ['I like ____ bag in my hand.', 'this', 'near', 'one', '🎒'],
+  ['Do you want ____ cookies here?', 'these', 'near', 'many', '🍪'], ['Who is ____ boy over there?', 'that', 'far', 'one', '👦'],
+  ['____ is an apple.', 'this', 'near', 'one', '🍎'], ['____ is a kite.', 'that', 'far', 'one', '🪁'],
+  ['____ are May\'s cats.', 'those', 'far', 'many', '🐱'], ['____ are your books.', 'these', 'near', 'many', '📚'],
+  ['____ is a ball.', 'this', 'near', 'one', '⚽'], ['____ are my shoes.', 'those', 'far', 'many', '👟'],
+  ['____ is a bear.', 'that', 'far', 'one', '🧸'], ['____ are his cookies.', 'these', 'near', 'many', '🍪'],
+  ['Look at ____ girls in the park!', 'these', 'near', 'many', '👧'], ['I really like ____ song.', 'this', 'near', 'one', '🎵'],
+  ['____ flowers are for you!', 'these', 'near', 'many', '💐'], ['____ is where I live. It is a very tall building.', 'that', 'far', 'one', '🏢'],
+  ['I have two books here. ____ one is for you.', 'this', 'near', 'one', '📘'], ['Can you see ____ men over there?', 'those', 'far', 'many', '👨'],
+  ['I want to buy ____ pencils, but I do not have enough money.', 'these', 'near', 'many', '✏️'], ['____ toys are Victor\'s. He likes them very much.', 'those', 'far', 'many', '🧸'],
+  ['____ book is mine. Do you want to read it?', 'that', 'far', 'one', '📕'], ['____ are my flowers. They are very pretty.', 'these', 'near', 'many', '🌷'],
+  ['____ are the students\' books.', 'these', 'near', 'many', '📚'], ['I will not forget ____ years when I was a little child.', 'those', 'far', 'many', '⏳', 1],
+].map(([s, a, d, n, e, tm]) => ({ s, a, d, n, e, tm }));
 const DEM_ALL = ['this', 'that', 'these', 'those'];
 
 const COMP_BANK = [
@@ -5357,18 +5424,18 @@ function gmIngWrong(v, k, t) {
 /* ---------- 出題 ---------- */
 function gmAcc(a) { return [gmN(a)]; }
 function gmQPoss(it, clue = true) {
-  const cap = it.s.startsWith('____'), A = cap ? gmCap(it.a) : it.a, opts = ['his', 'her', 'its', 'their'].map(w => cap ? gmCap(w) : w);
+  const cap = it.s.startsWith('____'), A = cap ? gmCap(it.a) : it.a, opts = POSS_ALL.map(w => cap ? gmCap(w) : w);
   return { kind: 'wb', topic: 'poss', tag: 'poss', sentence: it.s, ans: A, opts: opts.map(o => ({ id: o, a: o })),
-    prompt: `<p class="gctx">${esc(it.ctx)}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p><p class="qzh">用 his / her / its / their 填空${cap ? '（放在句子開頭，第一個字母要<b>大寫</b>）' : ''}。</p>`,
+    prompt: `<p class="gctx">${esc(it.ctx)}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p><p class="qzh">用 my / your / his / her / its / our / their 填空${cap ? '（放在句子開頭，第一個字母要<b>大寫</b>）' : ''}。</p>`,
     explain: `${esc(it.ctx)} 主人是${POSS_OWN[it.a]}，所以用 <b>${esc(A)}</b>。<br>${gmFill(it.s, A)}`,
-    hintHtml: `<div class="vhint">💡 先找「誰擁有它」：男生 <b>his</b>、女生 <b>her</b>、動物或東西 <b>its</b>、很多個 <b>their</b>。${cap ? '<br>空格在句子開頭，要用大寫。' : ''}</div>` };
+    hintHtml: `<div class="vhint">💡 先找「誰擁有它」：我 <b>my</b>、你 <b>your</b>、男生 <b>his</b>、女生 <b>her</b>、動物或東西 <b>its</b>、我們 <b>our</b>、他們 <b>their</b>。${cap ? '<br>空格在句子開頭，要用大寫。' : ''}</div>` };
 }
 function gmQDem(it, clue = true) {
   const cap = it.s.startsWith('____'), A = cap ? gmCap(it.a) : it.a, opts = DEM_ALL.map(w => cap ? gmCap(w) : w);
-  const chip = `<span class="gchip">📍 ${it.d === 'near' ? '近（在手邊）' : '遠（在那邊）'}</span><span class="gchip">🔢 ${it.n === 'one' ? '一個' : '很多個'}</span>`;
+  const chip = `<span class="gchip">📍 ${it.tm ? '遠（很久以前的事）' : it.d === 'near' ? '近（在手邊）' : '遠（在那邊）'}</span><span class="gchip">🔢 ${it.n === 'one' ? '一個' : '很多個'}</span>`;
   return { kind: 'wb', topic: 'dem', tag: 'dem', sentence: it.s, ans: A, opts: opts.map(o => ({ id: o, a: o })),
-    prompt: `${clue ? `<p>${chip}</p>` : ''}<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p><p class="qzh">用 this / that / these / those 填空${cap ? '（放在句子開頭，要<b>大寫</b>）' : ''}。</p>`,
-    explain: `東西${it.d === 'near' ? '在<b>近處</b>' : '在<b>遠處</b>'}、${it.n === 'one' ? '<b>一個</b>' : '<b>很多個</b>'}，所以用 <b>${esc(A)}</b>。<br>${gmFill(it.s, A)}`,
+    prompt: `${it.tm ? '' : demPic(it)}${clue ? `<p>${chip}</p>` : ''}<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p><p class="qzh">用 this / that / these / those 填空${cap ? '（放在句子開頭，要<b>大寫</b>）' : ''}。</p>`,
+    explain: `${it.tm ? '' : demPic(it)}${it.tm ? '時間上是<b>很久以前</b>' : '東西' + (it.d === 'near' ? '在<b>近處</b>' : '在<b>遠處</b>')}、${it.n === 'one' ? '<b>一個</b>' : '<b>很多個</b>'}，所以用 <b>${esc(A)}</b>。<br>${gmFill(it.s, A)}`,
     hintHtml: `<div class="vhint">💡 <b>近</b>：this（一個）、these（很多個）；<b>遠</b>：that（一個）、those（很多個）。<br>看後面是 is 還是 are，也能幫你：is → this / that，are → these / those。</div>` };
 }
 function gmQComp(it, mode) {   /* mode: 'mc' | 'type' | 'than' */
@@ -5400,7 +5467,13 @@ const gmPick = (arr, n) => vcSh(arr).slice(0, n);
 const gmIngPairs = () => ING_BANK.flatMap(it => [['ing', it]].concat(it.se ? [['ed', it]] : []));
 function gmDrill(topic) {
   let qs;
+  if (topic === 'np') return npDrill();
+  if (topic === 'pp') return ppDrill();
+  if (topic === 'dem') return demDrill();
+  if (topic === 'poss') return vcSh(gmPick(POSS_BANK, 8).map(it => gmQPoss(it, true)).concat(gmPick(tfPool(['poss']), 2).map(tfQ)));
   if (topic === 'vb') return vbDrill();
+  if (topic === 'qf') return qfDrill();
+  if (topic === 'pl') return plDrill();
   if (topic === 'poss') qs = gmPick(POSS_BANK, 10).map(it => gmQPoss(it, true));
   else if (topic === 'dem') qs = gmPick(DEM_BANK, 10).map(it => gmQDem(it, true));
   else if (topic === 'comp') {
@@ -5416,37 +5489,47 @@ function gmDrill(topic) {
 function gmExam() {
   const mk = (arr, part) => arr.map(q => Object.assign(q, { part }));
   return [].concat(
-    mk(gmPick(POSS_BANK, 3).map(it => gmQPoss(it, false)), 'Part 1　所有格形容詞（選字填空，注意大寫）'),
-    mk(gmPick(DEM_BANK, 3).map(it => gmQDem(it, false)), 'Part 2　指示詞（選字填空，注意大寫）'),
-    mk(gmPick(COMP_BANK, 4).map(it => gmQComp(it, 'than')), 'Part 3　比較級（寫出比較級 ＋ than）'),
-    mk(gmPick(gmIngPairs(), 4).map(p => gmQIng(p[1], p[0], 'type')), 'Part 4　動詞 -ed / -ing（變化詞性）'),
-    mk(vbExamQs(), 'Part 5　課文動詞（三態、三單）'));
+    mk(gmPick(POSS_BANK, 2).map(it => gmQPoss(it, false)), 'Part 1　形容詞性物主代詞（選字填空，注意大寫）'),
+    mk(demExamQs(), 'Part 2　指示詞（選字填空、變化形態）'),
+    mk(gmPick(COMP_BANK, 3).map(it => gmQComp(it, 'than')), 'Part 3　比較級（寫出比較級 ＋ than）'),
+    mk(gmPick(gmIngPairs(), 3).map(p => gmQIng(p[1], p[0], 'type')), 'Part 4　動詞 -ed / -ing（變化詞性）'),
+    mk(vbExamQs(), 'Part 5　課文動詞（三態、三單）'),
+    mk(qfExamQs(), 'Part 6　陳述句改問句'),
+    mk(plExamQs(), 'Part 7　名詞複數'),
+    mk(npExamQs(), 'Part 8　名詞所有格（\'s、of）'),
+    mk(ppExamQs(), 'Part 9　名詞性與形容詞性物主代詞'),
+    mk(tfExam(3), 'Part 10　判斷對錯並改正'));
 }
 function gmFix() {
   const out = [];
   const mkFix = (q, pre, wrong, post) => Object.assign(q, { kind: 'mc', part: '找錯誤，改正它', prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${esc(pre)}<span class="vwrong">${esc(wrong)}</span>${esc(post)}</p><p class="qzh">🔎 句子裡有一個<b>錯誤</b>（紅色的字）。哪一個才是正確的寫法？</p>` });
   const sp = (s, tok) => { const k = s.indexOf(tok); return [s.slice(0, k), s.slice(k + tok.length)]; };
-  gmPick(POSS_BANK, 2).forEach(it => { const q = gmQPoss(it, true), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, it.ctx + ' ' + p1, w, p2)); });
-  gmPick(DEM_BANK, 2).forEach(it => { const q = gmQDem(it, true), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, p1, w, p2)); });
-  gmPick(COMP_BANK, 2).forEach(it => { const q = gmQComp(it, 'mc'), w = gmPick(gmCompWrong(it.adj, it.k), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, p1, w, p2)); });
-  out.push(vbFixQ());
+  gmPick(POSS_BANK, 1).forEach(it => { const q = gmQPoss(it, true), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, it.ctx + ' ' + p1, w, p2)); });
+  gmPick(DEM_BANK, 1).forEach(it => { const q = gmQDem(it, true), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, p1, w, p2)); });
+  gmPick(COMP_BANK, 1).forEach(it => { const q = gmQComp(it, 'mc'), w = gmPick(gmCompWrong(it.adj, it.k), 1)[0], [p1, p2] = sp(it.s, '____'); out.push(mkFix(q, p1, w, p2)); });
+  out.push(vbFixQ(), npFix(), npFix(), ppFix());
+  gmPick(tfPool(['pl', 'dem', 'poss', 'pp', 'np'], false), 2).forEach(it => out.push(Object.assign(tfQ(it), { part: '找錯誤，改正它' })));
   gmPick(gmIngPairs(), 1).forEach(p => { const q = gmQIng(p[1], p[0], 'mc'), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], s = p[0] === 'ing' ? p[1].si : p[1].se, [p1, p2] = sp(s, '____ (' + p[1].v + ')'); out.push(mkFix(q, p1, w, p2)); });
   return vcSh(out);
 }
 /* ---------- 引導題（搭鷹架）：一步一步想 ---------- */
 function gmGuideItems(topic) {
+  if (topic === 'np') return npGuide();
+  if (topic === 'pp') return ppGuide();
   if (topic === 'vb') return vbGuide();
+  if (topic === 'qf') return qfGuide();
+  if (topic === 'pl') return plGuide();
   const S = (prompt, opts, ans, explain, extra = {}) => Object.assign({ prompt, opts: opts.map(o => (typeof o === 'string' ? { id: o, a: o } : o)), ans, explain }, extra);
   if (topic === 'poss') return gmPick(POSS_BANK.slice(0, 12).concat(POSS_BANK.slice(12)), 5).map(it => {
     const cap = it.s.startsWith('____'), A = cap ? gmCap(it.a) : it.a;
     return { topic, head: `<p class="gctx">${esc(it.ctx)}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p>`, done: gmFill(it.s, A), steps: [
       S('第 1 步：誰擁有它？', Object.entries(POSS_OWN).map(([k, v]) => ({ id: k, a: v })), it.a, `${esc(it.ctx)} 主人是 ${POSS_OWN[it.a]}。`),
-      S('第 2 步：主人是這個人，要用哪一個字？' + (cap ? '（空格在句首，字母要大寫）' : ''), ['his', 'her', 'its', 'their'].map(w => ({ id: cap ? gmCap(w) : w, a: cap ? gmCap(w) : w })), A, `男生 his、女生 her、動物或東西 its、很多個 their。`, { wb: true }),
+      S('第 2 步：主人是這個人，要用哪一個字？' + (cap ? '（空格在句首，字母要大寫）' : ''), POSS_ALL.map(w => ({ id: cap ? gmCap(w) : w, a: cap ? gmCap(w) : w })), A, `我 my、你 your、男生 his、女生 her、動物或東西 its、我們 our、他們 their。`, { wb: true }),
     ] };
   });
   if (topic === 'dem') return gmPick(DEM_BANK, 5).map(it => {
     const cap = it.s.startsWith('____'), A = cap ? gmCap(it.a) : it.a;
-    return { topic, head: `<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p>`, done: gmFill(it.s, A), steps: [
+    return { topic, head: `${it.tm ? '' : demPic(it)}<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it.s)}</p>`, done: gmFill(it.s, A), steps: [
       S('第 1 步：這個東西離你近，還是遠？（看看句子的線索）', [{ id: 'near', a: '近（在手邊）' }, { id: 'far', a: '遠（在那邊）' }], it.d, `在句子裡找線索，例如 here（這裡）、over there（那邊）、in my hand（我手上）。這題是${it.d === 'near' ? '近' : '遠'}。`),
       S('第 2 步：是一個，還是很多個？（看 is 還是 are，或名詞有沒有 -s）', [{ id: 'one', a: '一個（is）' }, { id: 'many', a: '很多個（are）' }], it.n, `這題是${it.n === 'one' ? '一個' : '很多個'}。`),
       S('第 3 步：選出正確的字' + (cap ? '（空格在句首，要大寫）' : ''), DEM_ALL.map(w => ({ id: cap ? gmCap(w) : w, a: cap ? gmCap(w) : w })), A, `近 + 一個 = this；遠 + 一個 = that；近 + 很多個 = these；遠 + 很多個 = those。`, { wb: true }),
@@ -5473,7 +5556,7 @@ function gmGuideItems(topic) {
 }
 /* ---------- 畫面 ---------- */
 GMC.gm = { master: '文法小達人', pre: 'gm', title: '文法專項訓練', subt: 'Grammar', label: '文法：', intro: '期末考 Module 3、Module 4 的文法。先搭鷹架、再項目精熟、最後應用！', topics: GMT, count: GM_COUNT, modeT: { drill: '項目精熟', exam: '段考模擬卷', fix: '找錯誤' },
-  applyCards: [['exam', '📝', '段考模擬卷', '像考卷一樣：所有格、指示詞、比較級、-ed/-ing、課文動詞，共 16 題，答對 14 題拿星星'], ['fix', '🔎', '找錯誤，改正它', '句子裡藏著一個錯誤，找出來並改正，共 8 題，答對 6 題拿星星']] };
+  applyCards: [['exam', '📝', '段考模擬卷', '像考卷一樣：物主代詞、名詞所有格、指示詞、比較級、-ed/-ing、課文動詞、改問句、名詞複數、判斷對錯，共 24 題，答對 22 題拿星星'], ['fix', '🔎', '找錯誤，改正它', '句子裡藏著一個錯誤，找出來並改正，共 10 題，答對 8 題拿星星']] };
 const GM_TABS = [['learn', '🪜 搭鷹架'], ['drill', '🎯 項目精熟'], ['apply', '🏆 應用']];
 function gmTabs() { return `<div class="gvtabs">${GM_TABS.map(([k, l]) => `<button data-x="tab" data-v="${k}" class="${GM.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
 function gmChips() { return `<div class="gvtabs vwk">${gmCfg().topics.map(t => `<button data-x="topic" data-v="${t.id}" class="${GM.topic === t.id ? 'on' : ''}">${t.ic} ${t.t}</button>`).join('')}</div>`; }
@@ -5481,10 +5564,15 @@ function gmStar(key) { const b = P.best[key]; return `${starsHtml(!!P.done[key])
 function gmTbl(rows, head) { return `<table class="vtab vr">${head ? `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; }
 const gmSay = (s, l) => `<button class="btn sm" data-x="say" data-s="${esc(s)}">🔊${l || ''}</button>`;
 function gmLearnBody(topic) {
+  if (topic === 'np') return npLearn();
+  if (topic === 'pp') return ppLearn();
+  if (topic === 'dem') return demLearn();
   if (topic === 'vb') return vbLearn();
+  if (topic === 'qf') return qfLearn();
+  if (topic === 'pl') return plLearn();
   if (topic === 'poss') return `<div class="gvc"><h3>🧸 所有格形容詞：這是誰的？</h3><p>放在名詞前面，告訴我們「這個東西是誰的」。<b>後面一定要接名詞</b>。</p>
-    ${gmTbl([['He（男生）', '<b>his</b>', 'His ball is red. ' + gmSay('His ball is red.')], ['She（女生）', '<b>her</b>', 'Her cat is cute. ' + gmSay('Her cat is cute.')], ['It（動物、東西）', '<b>its</b>', 'Its tail is short. ' + gmSay('Its tail is short.')], ['They（很多個）', '<b>their</b>', 'Their homework is fun. ' + gmSay('Their homework is fun.')]], ['誰', '用哪個字', '例句'])}</div>
-    <div class="gvc"><h3>⚠️ 兩個容易錯的地方</h3><p>① 空格在<b>句子開頭</b>，第一個字母要<b>大寫</b>：<b>His</b> ball is red.（不是 his）</p><p>② <b>its</b> 沒有撇號，意思是「牠的、它的」；<b>it's</b> 有撇號，是 <b>it is</b>（牠是）的縮寫。</p></div>`;
+    ${gmTbl([['I（我）', '<b>my</b>', 'My leg is broken. ' + gmSay('My leg is broken.')], ['You（你、你們）', '<b>your</b>', 'Your ice-cream looks tastier than mine. ' + gmSay('Your ice-cream looks tastier than mine.')], ['We（我們）', '<b>our</b>', 'Our yard is big. ' + gmSay('Our yard is big.')], ['He（男生）', '<b>his</b>', 'His ball is red. ' + gmSay('His ball is red.')], ['She（女生）', '<b>her</b>', 'Her cat is cute. ' + gmSay('Her cat is cute.')], ['It（動物、東西）', '<b>its</b>', 'Its tail is short. ' + gmSay('Its tail is short.')], ['They（很多個）', '<b>their</b>', 'Their homework is fun. ' + gmSay('Their homework is fun.')]], ['誰', '用哪個字', '例句'])}</div>
+    <div class="gvc"><h3>⚠️ 兩個容易錯的地方</h3><p>① 空格在<b>句子開頭</b>，第一個字母要<b>大寫</b>：<b>His</b> ball is red.（不是 his）</p><p>② <b>its</b> 沒有撇號，意思是「牠的、它的」；<b>it's</b> 有撇號，是 <b>it is</b>（牠是）的縮寫。</p><p>③ 後面沒有名詞時，不能單獨用 my / your，要換成名詞性的 <b>mine（我的）</b>、<b>yours（你的）</b>（看「🎒 名詞性物主代詞」）：Your ice-cream looks tastier than <b>mine</b>.（than mine ＝ than my ice-cream）</p></div>`;
   if (topic === 'dem') return `<div class="gvc"><h3>👉 指示詞：指出「這個」還是「那個」</h3><p>看兩件事：<b>近還是遠</b>？<b>一個還是很多個</b>？</p>
     ${gmTbl([['近（在手邊）', '<b>this</b>（這個）', '<b>these</b>（這些）'], ['遠（在那邊）', '<b>that</b>（那個）', '<b>those</b>（那些）']], ['', '一個 → 後面用 is', '很多個 → 後面用 are'])}</div>
     <div class="gvc"><h3>例句，點 🔊 聽聽看</h3><p>This is my pencil. ${gmSay('This is my pencil.')}</p><p>That is our school. ${gmSay('That is our school.')}</p><p>These are my books. ${gmSay('These are my books.')}</p><p>Those are his shoes. ${gmSay('Those are his shoes.')}</p><p><small>口訣：this / that 搭配 <b>is</b>；these / those 搭配 <b>are</b>。句子開頭要大寫。</small></p></div>`;
@@ -5516,7 +5604,7 @@ function gmApplyList() {
 }
 const gmKb = () => {
   const k = l => [...l].map(c => `<button class="kk" data-x="gk" data-k="${c}">${c}</button>`).join('');
-  return `<div class="kb vkb"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr">${k('zxcvbnm')}<button class="kk wide" data-x="gk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr"><button class="kk wide" style="flex:3" data-x="gk" data-k=" ">空白鍵</button><button class="kk go" data-x="gk" data-k="GO">檢查</button></div></div>`;
+  return `<div class="kb vkb"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr">${k('zxcvbnm')}<button class="kk wide" data-x="gk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr"><button class="kk" data-x="gk" data-k="'" aria-label="撇號">'</button><button class="kk wide" style="flex:3" data-x="gk" data-k=" ">空白鍵</button><button class="kk go" data-x="gk" data-k="GO">檢查</button></div></div>`;
 };
 function gmKey(k) {
   const inp = $('#gin'); if (!inp || inp.disabled) return;
@@ -5932,9 +6020,9 @@ const PLAN = [
   ['11/28', '六', [PL('a1', '文法：搭鷹架（所有格、指示詞）', { keys: ['gm.poss.guide', 'gm.dem.guide'], go: ['gm', 'learn', 'poss'] }), PL('a2', '單字 W1：看單字卡（約 10 分鐘）', { go: ['vc', 'm3w1'] })]],
   ['11/29', '日', [PL('b1', '文法：搭鷹架（比較級、-ed/-ing）', { keys: ['gm.comp.guide', 'gm.ing.guide'], go: ['gm', 'learn', 'comp'] }), PL('b2', '單字 W2：看單字卡', { go: ['vc', 'm3w2'] })]],
   ['11/30', '一', [PL('c1', '拼讀：搭鷹架（字尾字母組合）', { keys: ['ph.blend.guide'], go: ['ph', 'learn', 'blend'] }), PL('c2', '文法：精熟（所有格、指示詞）', { keys: ['gm.poss.drill', 'gm.dem.drill'], go: ['gm', 'drill'] })]],
-  ['12/1', '二', [PL('d1', '拼讀：搭鷹架（雙字尾子音、聽寫拼字）', { keys: ['ph.dbl.guide', 'ph.spell.guide'], go: ['ph', 'learn', 'dbl'] }), PL('d3', '動詞三態與三單：搭鷹架（課文動詞庫）', { keys: ['gm.vb.guide'], go: ['gm', 'learn', 'vb'] }), PL('d2', '單字 W1 綜合闖關', { keys: ['vc.m3w1.mix'], go: ['vc', 'm3w1'] })]],
-  ['12/2', '三', [PL('e1', '拼讀：精熟（字尾組合、雙字尾子音）', { keys: ['ph.blend.drill', 'ph.dbl.drill'], go: ['ph', 'drill'] }), PL('e2', '文法：精熟（比較級、-ed/-ing）', { keys: ['gm.comp.drill', 'gm.ing.drill'], go: ['gm', 'drill'] }), PL('e4', '動詞三態與三單：項目精熟', { keys: ['gm.vb.drill'], go: ['gm', 'drill', 'vb'] }), PL('e3', '學校單字變化（手打）：搭鷹架', { keys: ['ph.sinf.guide'], go: ['ph', 'learn', 'sinf'] })]],
-  ['12/3', '四', [PL('f1', '單字 W2 綜合闖關', { keys: ['vc.m3w2.mix'], go: ['vc', 'm3w2'] }), PL('f2', '拼讀：字首 un- / re-（搭鷹架＋精熟）', { keys: ['ph.pre.guide', 'ph.pre.drill'], go: ['ph', 'learn', 'pre'] }), PL('f3', '學校單字變化（手打）：項目精熟', { keys: ['ph.sinf.drill'], go: ['ph', 'drill'] })]],
+  ['12/1', '二', [PL('d1', '拼讀：搭鷹架（雙字尾子音、聽寫拼字）', { keys: ['ph.dbl.guide', 'ph.spell.guide'], go: ['ph', 'learn', 'dbl'] }), PL('d4', '文法新題型：陳述句改問句、名詞複數（搭鷹架）', { keys: ['gm.qf.guide', 'gm.pl.guide'], go: ['gm', 'learn', 'qf'] }), PL('d3', '動詞三態與三單：搭鷹架（課文動詞庫）', { keys: ['gm.vb.guide'], go: ['gm', 'learn', 'vb'] }), PL('d2', '單字 W1 綜合闖關', { keys: ['vc.m3w1.mix'], go: ['vc', 'm3w1'] })]],
+  ['12/2', '三', [PL('e1', '拼讀：精熟（字尾組合、雙字尾子音）', { keys: ['ph.blend.drill', 'ph.dbl.drill'], go: ['ph', 'drill'] }), PL('e2', '文法：精熟（比較級、-ed/-ing）', { keys: ['gm.comp.drill', 'gm.ing.drill'], go: ['gm', 'drill'] }), PL('e5', '文法新題型：改問句、名詞複數（項目精熟）', { keys: ['gm.qf.drill', 'gm.pl.drill'], go: ['gm', 'drill', 'qf'] }), PL('e4', '動詞三態與三單：項目精熟', { keys: ['gm.vb.drill'], go: ['gm', 'drill', 'vb'] }), PL('e3', '學校單字變化（手打）：搭鷹架', { keys: ['ph.sinf.guide'], go: ['ph', 'learn', 'sinf'] }), PL('e6', '文法新內容：名詞所有格、名詞性物主代詞（搭鷹架）', { keys: ['gm.np.guide', 'gm.pp.guide'], go: ['gm', 'learn', 'np'] })]],
+  ['12/3', '四', [PL('f1', '單字 W2 綜合闖關', { keys: ['vc.m3w2.mix'], go: ['vc', 'm3w2'] }), PL('f2', '拼讀：字首 un- / re-（搭鷹架＋精熟）', { keys: ['ph.pre.guide', 'ph.pre.drill'], go: ['ph', 'learn', 'pre'] }), PL('f3', '學校單字變化（手打）：項目精熟', { keys: ['ph.sinf.drill'], go: ['ph', 'drill'] }), PL('f4', '名詞所有格、名詞性物主代詞、指示詞：項目精熟', { keys: ['gm.np.drill', 'gm.pp.drill', 'gm.dem.drill'], go: ['gm', 'drill', 'np'] })]],
   ['12/4', '五', [PL('g1', '單字 W3 綜合闖關（單字考到 W3）', { keys: ['vc.m3w3.mix'], go: ['vc', 'm3w3'] }), PL('g2', '閱讀：Big Red Lollipop 口試題（第 2、3 關口說）', { go: ['book', 'lol'] })]],
   ['12/5', '六', [PL('h1', '閱讀：Working with Others 口試題＋閱讀測驗', { go: ['book', 'wwo'] }), PL('h2', '拼讀：聽寫拼字精熟（W1–2 的 16 個字）', { keys: ['ph.spell.drill'], go: ['ph', 'drill'] })]],
   ['12/6', '日', [PL('i1', '拼讀・拼字檢核卷（像小考）', { keys: ['ph.apply.exam'], go: ['ph', 'apply'] }), PL('i2', '單字全部複習（綜合）', { keys: ['vc.m3all.mix'], go: ['vc', 'm3all'] })]],
@@ -6210,6 +6298,409 @@ function vbLearn() {
     <p><small>🧠 口訣：名詞 -s ＝「多」；動詞 -s ＝「單」。三單只出現在「現在式」，過去式不管主詞是誰都一樣。</small></p></div>
     <div class="gvc"><h3>📚 課文動詞庫（每次練習的題目都從這裡出）</h3><p>下面是三本書手冊裡整理的動詞三態，全部加起來 <b>${VB.length}</b> 個不重複的字。點開看整張表。</p></div>${['L', 'W', 'G'].map(bookTbl).join('')}`;
 }
+/* ============ 圖案（this/that/these/those）、陳述句改問句、名詞複數與不可數名詞 ============ */
+function demPic(it) {
+  const e = it.e || '❓', n = it.n === 'many' ? 3 : 1, objs = Array.from({ length: n }, () => `<span class="dobj ${it.d}">${e}</span>`).join('');
+  return `<div class="dsc" aria-hidden="true"><span class="dp">🧍</span><span class="dh">👉</span>${it.d === 'far' ? '<span class="dgap">· · · · · · · ·</span>' : ''}<span class="dgrp">${objs}</span></div>`;
+}
+/* ---------- 陳述句改問句 ---------- */
+const QF_BANK = [
+  ['This is his water bottle.', 'Is this his', 'water bottle?'], ['These are their flowers.', 'Are these their', 'flowers?'],
+  ['That is her bag.', 'Is that her', 'bag?'], ['Those are my shoes.', 'Are those my', 'shoes?'],
+  ['This is our classroom.', 'Is this our', 'classroom?'], ['These are your books.', 'Are these your', 'books?'],
+  ['That is its tail.', 'Is that its', 'tail?'], ['Those are his cats.', 'Are those his', 'cats?'],
+  ['This is my pencil.', 'Is this my', 'pencil?'], ['That is their house.', 'Is that their', 'house?'],
+  ['These are her pencils.', 'Are these her', 'pencils?'], ['Those are our friends.', 'Are those our', 'friends?'],
+  ['This is an apple.', 'Is this', 'an apple?'], ['These are cats.', 'Are these', 'cats?'],
+  ['That is a big tree.', 'Is that', 'a big tree?'], ['Those are red apples.', 'Are those', 'red apples?'],
+].map(([st, a, tail]) => ({ st, a, tail, n: a.split(' ').length, be: a.split(' ')[0].toLowerCase() }));
+const qfBlanks = it => it.a.split(' ').map(() => '____').join(' ') + ' ' + it.tail;
+function qfQ(it) {
+  return { kind: 'type', topic: 'qf', tag: 'qf.' + it.be, ans: it.a, acc: [gmN(it.a)],
+    prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${esc(it.st)}</p><p class="qtext vsent" style="font-family:var(--f-read)"><b>Question:</b> ${gmBlank(qfBlanks(it))}</p><p class="qzh">把句子改成問句。空格要打 <b>${it.n}</b> 個字，字和字中間空一格。第一個字母要<b>大寫</b>（小寫也算對）。</p>`,
+    explain: `<b>${esc(it.st)}</b><br>→ <b>${esc(it.a + ' ' + it.tail)}</b><br>把 <b>${it.be === 'is' ? 'is' : 'are'}</b> 搬到句子最前面，第一個字母大寫，句尾改成問號。`,
+    hintHtml: `<div class="vhint">💡 是 this / that → 用 <b>Is</b>；是 these / those → 用 <b>Are</b>。<br>順序：<b>Is / Are</b> ＋ <b>this / that / these / those</b> ＋ 其他字。</div>` };
+}
+const qfDrill = () => vcSh(QF_BANK).slice(0, 10).map(qfQ);
+const qfExamQs = () => vcSh(QF_BANK).slice(0, 2).map(qfQ);
+function qfGuide() {
+  const S = (prompt, opts, ans, explain, extra = {}) => Object.assign({ prompt, opts: opts.map(o => (typeof o === 'string' ? { id: o, a: o } : o)), ans, explain }, extra);
+  return vcSh(QF_BANK).slice(0, 5).map(it => ({ topic: 'qf', head: `<p class="qtext vsent" style="font-family:var(--f-read)">${esc(it.st)}</p><p class="qtext vsent" style="font-family:var(--f-read)"><b>Question:</b> ${gmBlank(qfBlanks(it))}</p>`, done: esc(it.a + ' ' + it.tail), steps: [
+    S('第 1 步：句子裡是 this / that，還是 these / those？', [{ id: 'one', a: 'this / that（一個）' }, { id: 'many', a: 'these / those（很多個）' }], it.be === 'is' ? 'one' : 'many', 'this / that 後面搭 is；these / those 後面搭 are。'),
+    S('第 2 步：問句的第一個字要用哪一個？', [{ id: 'is', a: 'Is' }, { id: 'are', a: 'Are' }], it.be, `${it.be === 'is' ? 'Is' : 'Are'} 要搬到句子最前面，第一個字母大寫。`),
+    S('第 3 步：把空格裡的字打出來（字和字中間空一格）', [], it.a, `<b>${esc(it.a)}</b>：先 ${it.be === 'is' ? 'Is' : 'Are'}，再指示詞，最後是其他字。`, { typed: true })] }));
+}
+function qfLearn() {
+  return `<div class="gvc"><h3>❓ 陳述句改成問句</h3><p>把句子裡的 <b>is / are</b> 搬到<b>最前面</b>，第一個字母<b>大寫</b>，句尾改成<b>問號 ?</b>。</p>
+    ${gmTbl([['This <b>is</b> his water bottle.', '<b>Is</b> this his water bottle?'], ['These <b>are</b> their flowers.', '<b>Are</b> these their flowers?'], ['That <b>is</b> her bag.', '<b>Is</b> that her bag?'], ['Those <b>are</b> my shoes.', '<b>Are</b> those my shoes?']], ['陳述句', '問句'])}
+    <p>${gmSay('Is this his water bottle?', ' 聽聽看')} ${gmSay('Are these their flowers?', ' 聽聽看')}</p>
+    <p><small>🧠 口訣：this / that → <b>Is</b>；these / those → <b>Are</b>。字的順序不變，只有 is / are 搬到最前面。</small></p></div>`;
+}
+/* ---------- 名詞複數與不可數名詞 ---------- */
+const PL_RULE = {
+  add: ['直接加 -s', 'book → books'], es: ['s、x、z、ch、sh 結尾：加 -es', 'box → boxes、watch → watches'], o: ['o 結尾（potato、tomato）：加 -es', 'potato → potatoes'],
+  y: ['子音 + y：y 變 i 加 -es（母音 + y 直接加 -s）', 'baby → babies、boy → boys'], f: ['f / fe 結尾：f 變 v 加 -es', 'leaf → leaves、knife → knives'],
+  is: ['字尾 is：is 變 es', 'basis → bases、crisis → crises'], same: ['單複數同形：不變', 'fish → fish、sheep → sheep'], irr: ['不規則變化：整個字會變，要背', 'foot → feet、child → children'],
+};
+const PL_BANK = [
+  ['book', 'books', 'add', '📖', '書'], ['dish', 'dishes', 'es', '🍽️', '盤子'], ['watch', 'watches', 'es', '⌚', '手錶'], ['bus', 'buses', 'es', '🚌', '公車'], ['box', 'boxes', 'es', '📦', '箱子'],
+  ['potato', 'potatoes', 'o', '🥔', '馬鈴薯'], ['tomato', 'tomatoes', 'o', '🍅', '番茄'],
+  ['baby', 'babies', 'y', '👶', '嬰兒'], ['city', 'cities', 'y', '🏙️', '城市'], ['boy', 'boys', 'y', '👦', '男孩'], ['day', 'days', 'y', '☀️', '天'],
+  ['leaf', 'leaves', 'f', '🍃', '葉子'], ['knife', 'knives', 'f', '🔪', '刀子'],
+  ['fish', 'fish', 'same', '🐟', '魚'], ['deer', 'deer', 'same', '🦌', '鹿'], ['sheep', 'sheep', 'same', '🐑', '綿羊'],
+  ['man', 'men', 'irr', '👨', '男人'], ['woman', 'women', 'irr', '👩', '女人'], ['mouse', 'mice', 'irr', '🐭', '老鼠'], ['child', 'children', 'irr', '🧒', '小孩'], ['foot', 'feet', 'irr', '🦶', '腳'], ['tooth', 'teeth', 'irr', '🦷', '牙齒'], ['ox', 'oxen', 'irr', '🐂', '公牛'], ['basis', 'bases', 'is', '🧱', '基礎'], ['crisis', 'crises', 'is', '🚨', '危機'],
+  ['cat', 'cats', 'add', '🐱', '貓'], ['apple', 'apples', 'add', '🍎', '蘋果'], ['pencil', 'pencils', 'add', '✏️', '鉛筆'], ['kiss', 'kisses', 'es', '💋', '親吻'],
+].map(([sg, pl, r, e, zh]) => ({ sg, pl, r, e, zh }));
+const PL_UNC = [
+  ['juice', '🧃', '果汁'], ['ice cream', '🍦', '冰淇淋'], ['water', '💧', '水'], ['milk', '🥛', '牛奶'], ['salad', '🥗', '沙拉'], ['meat', '🥩', '肉'], ['rice', '🍚', '米飯'], ['flour', '🌾', '麵粉'],
+  ['bread', '🍞', '麵包'], ['cheese', '🧀', '起司'], ['sushi', '🍣', '壽司'], ['honey', '🍯', '蜂蜜'], ['tea', '🍵', '茶'], ['homework', '📝', '功課'], ['paper', '📄', '紙'], ['money', '🪙', '錢'],
+  ['love', '❤️', '愛'], ['peace', '🕊️', '和平'], ['weather', '🌤️', '天氣'], ['snow', '❄️', '雪'], ['rain', '🌧️', '雨'], ['music', '🎵', '音樂'],
+].map(([w, e, zh]) => ({ w, e, zh }));
+const PL_CNT = [['book', '📖', '書'], ['box', '📦', '箱子'], ['apple', '🍎', '蘋果'], ['cat', '🐱', '貓'], ['bus', '🚌', '公車'], ['pencil', '✏️', '鉛筆'], ['egg', '🥚', '蛋'], ['bag', '🎒', '書包'], ['ball', '⚽', '球'], ['hat', '🎩', '帽子'], ['dog', '🐶', '狗']];
+function plQ(it) {
+  const many = it.r === 'same' ? '（單複數長得一樣）' : '';
+  return { kind: 'type', topic: 'pl', tag: 'pl.' + it.r, ans: it.pl, acc: [gmN(it.pl)],
+    prompt: `<p class="qtext vbig" style="font-size:2.6rem">${it.e}</p><p class="qtext vsent"><b>${esc(it.sg)}</b>（${esc(it.zh)}）</p><p class="qzh">現在有<b>很多個</b>，寫出<b>複數</b>。${many}</p>`,
+    explain: `<b>${esc(it.sg)}</b> → <b>${esc(it.pl)}</b>。${PL_RULE[it.r][0]}。`,
+    hintHtml: `<div class="vhint">💡 ${PL_RULE[it.r][0]}。<br>例：${PL_RULE[it.r][1]}</div>` };
+}
+function plQUnc() {
+  const u = vcSh(PL_UNC)[0], c = vcSh(PL_CNT).slice(0, 3), opts = vcSh([{ id: u.w, a: `${u.e} ${u.w}` }].concat(c.map(x => ({ id: x[0], a: `${x[1]} ${x[0]}` }))));
+  return { kind: 'mc', topic: 'pl', tag: 'pl.unc', ans: u.w, opts, prompt: `<p class="qtext vsent">哪一個是<b>不可數名詞</b>？（不能直接加 s，也不能用 a / an）</p>`, explain: `<b>${esc(u.w)}</b>（${esc(u.zh)}）是不可數名詞，不能加 s，要用 some、much 或 a piece of 來表示量。`, hintHtml: `<div class="vhint">💡 可以一個、兩個數出來的，是<b>可數名詞</b>；像水、牛奶、愛這種<b>數不出來</b>的，是不可數名詞。</div>` };
+}
+function plDrill() {
+  const out = [], used = new Set(), take = r => { const c = vcSh(PL_BANK.filter(x => x.r === r && !used.has(x)))[0]; if (c) { used.add(c); out.push(plQ(c)); } };
+  ['es', 'o', 'y', 'f', 'same', 'irr', 'is', 'irr'].forEach(take);
+  out.push(plQUnc(), tfQ(gmPick(tfPool(['pl']), 1)[0]));
+  return vcSh(out);
+}
+const plExamQs = () => vcSh(PL_BANK).slice(0, 2).map(plQ);
+function plGuide() {
+  const S = (prompt, opts, ans, explain, extra = {}) => Object.assign({ prompt, opts: opts.map(o => (typeof o === 'string' ? { id: o, a: o } : o)), ans, explain }, extra);
+  const picks = ['es', 'o', 'y', 'f', 'irr'].map(r => vcSh(PL_BANK.filter(x => x.r === r))[0]);
+  return vcSh(picks).map(it => ({ topic: 'pl', head: `<p class="qtext vbig" style="font-size:2.6rem">${it.e}</p><p class="qtext vsent"><b>${esc(it.sg)}</b>（${esc(it.zh)}）→ 很多個：____</p>`, done: `${esc(it.sg)} → <b>${esc(it.pl)}</b>`, steps: [
+    S('第 1 步：這個字屬於哪一種變化？', Object.entries(PL_RULE).filter(([k]) => k !== 'add' || it.r === 'add').map(([id, v]) => ({ id, a: v[0] })), it.r, `<b>${esc(it.sg)}</b>：${PL_RULE[it.r][0]}。`),
+    S('第 2 步：把複數拼出來', [], it.pl, `<b>${esc(it.sg)}</b> → <b>${esc(it.pl)}</b>`, { typed: true })] }));
+}
+function plLearn() {
+  const ex = r => PL_BANK.filter(x => x.r === r).slice(0, 5).map(x => `${x.e} ${x.sg} → <b>${x.pl}</b>`).join('<br>');
+  return `<div class="gvc"><h3>📦 可數名詞：變複數的規則</h3><p>名詞加 s ＝「很多個」。先看字尾，再決定怎麼變。</p>
+    ${gmTbl([['1. 直接加 -s', ex('add')], ['2. s、x、z、ch、sh 結尾：加 -es', ex('es')], ['3. o 結尾：potato、tomato 加 -es', ex('o') + '<br>📷 photo → photos、🎹 piano → pianos（這兩個只加 s）'], ['4. 子音 + y：y 變 i 加 -es<br><small>母音 + y 直接加 -s（boys、days）</small>', ex('y')], ['5. f / fe 變 v 加 -es', ex('f')], ['6. 單複數同形', ex('same')], ['7. is 結尾：is 變 es', ex('is')], ['8. 不規則變化（要背）', '<b>a 或 o 變 e</b>：man → men、woman → women、tooth → teeth、foot → feet<br><b>ouse 變 ice</b>：mouse → mice<br><b>字尾加 ren / en</b>：child → children、ox → oxen']], ['規則', '例子（可以看圖想一想）'])}
+    <p><small>⚠️ 不確定的字，隨時查字典。複數也有可能出現在所有格：<b>children</b>'s room（見「👑 名詞所有格」）。</small></p></div>
+    <div class="gvc"><h3>🥛 不可數名詞：數不出來的東西</h3><p>通常<b>不直接加 s</b>，也<b>不能用 a / an</b>。可以用 <b>some、much、a piece of</b> 等表示數量。</p>
+    ${gmTbl([['🍽️ 食物與飲料', PL_UNC.slice(0, 13).map(x => `${x.e} ${x.w}`).join('　')], ['📚 學校與物品', PL_UNC.slice(13, 16).map(x => `${x.e} ${x.w}`).join('　')], ['🌿 想法與自然', PL_UNC.slice(16).map(x => `${x.e} ${x.w}`).join('　')]], ['分類', '例子'])}
+    <p><small>🧠 口訣：數得出來 → 可數，可以加 s；數不出來 → 不可數，不加 s。<br>例：I need some <b>water</b>.（不是 waters）　I have a lot of <b>homework</b>.（不是 homeworks）</small></p></div>`;
+}
+(function () { const st = document.createElement('style'); st.textContent = `.dsc{display:flex;align-items:flex-end;gap:6px;margin:4px 0 10px;padding:8px 14px;border-bottom:4px solid #cbd5dc;min-height:70px}.dsc .dp{font-size:2.2rem}.dsc .dh{font-size:2rem}.dsc .dgap{color:#9aa8b0;letter-spacing:4px;align-self:center;font-weight:700}.dsc .dgrp{display:flex;gap:2px}.dsc .dobj.near{font-size:3.4rem;line-height:1}.dsc .dobj.far{font-size:1.7rem;line-height:1}`; document.head.appendChild(st); })();
+/* ============ 名詞所有格 np、名詞性物主代詞 pp、判斷對錯並改正 tf、指示詞補充 ============ */
+const hiW = (s, w) => esc(s).replace(new RegExp('\\b' + w + '\\b'), `<span class="ghi">${esc(w)}</span>`);
+const gmSt = (prompt, opts, ans, explain, extra = {}) => Object.assign({ prompt, opts: opts.map(o => (typeof o === 'string' ? { id: o, a: o } : o)), ans, explain }, extra);
+
+/* ---------- 判斷對錯並改正（課本題型）：對的選「✓」，錯的選改正後的句子 ---------- */
+const TF_OK = '✓ 這句是對的，不用改';
+const TF_BANK = [
+  /* 名詞所有格 */
+  ['This is Danas dress.', 0, "This is Dana's dress.", ["This is Danas' dress.", "This is Dana dress's.", "This is Danas's dress."], 'np', "Dana 是單數的人，要加 's。"],
+  ['The childrens room is over there.', 0, "The children's room is over there.", ["The childrens' room is over there.", 'The children room is over there.', "The childrens's room is over there."], 'np', "children 已經是複數，但不是 s 結尾，所以要加 's。"],
+  ["I don't like the story's end.", 0, "I don't like the end of the story.", ["I don't like the story of the end.", "I don't like the stories' end.", "I don't like the end of story's."], 'np', '故事是沒有生命的東西，用 of：the end of the story。'],
+  ["She is Rose and Tim's mother.", 1, null, ['She is Rose and Tims mother.', "She is Rose and Tim' mother.", "She is Rose' and Tim's mother."], 'np', "Rose 和 Tim 是同一位媽媽的孩子（共同擁有），只在最後一個名字加 's，這句是對的。"],
+  ['The book of the cover is very pretty.', 0, 'The cover of the book is very pretty.', ["The book's of cover is very pretty.", "The cover of book's is very pretty.", 'The of cover the book is very pretty.'], 'np', '先寫被擁有的 cover，再寫 of，最後才是擁有者 the book。順序不能反。'],
+  ["These are the students' books.", 1, null, ["These are the students's books.", "These are the studentses' books.", "These are the student' books."], 'np', "students 已經是 s 結尾的複數，只加撇號 '，這句是對的。"],
+  ["Today is Teachers Day.", 0, "Today is Teachers' Day.", ["Today is Teachers's Day.", "Today is Teacher's' Day.", "Today is Teachers Day's."], 'np', "節日常用 's 寫法，Teachers 已經有 s，只加 '。"],
+  ['Those are mens shoes.', 0, "Those are men's shoes.", ["Those are mens' shoes.", "Those are mans shoes.", "Those are men shoes's."], 'np', "men 是不規則複數（不是 s 結尾），要加 's。"],
+  ['This is the door of Tom.', 0, "This is Tom's door.", ["This is the Tom's door.", 'This is the door of Tom door.', 'This is Toms door.'], 'np', "Tom 是人（有生命），用 's：Tom's door。"],
+  ['The legs of the table are short.', 1, null, ["The table of the legs are short.", "The legs table's are short.", "The legs of the table's are short."], 'np', '桌子是沒有生命的東西，用 of：the legs of the table，這句是對的。'],
+  ["Look at the cat's tail.", 1, null, ['Look at the cats tail.', "Look at the cat' tail.", "Look at the cat's' tail."], 'np', "貓是動物（有生命），單數用 's，這句是對的。"],
+  ['I need a week time.', 0, "I need a week's time.", ['I need a weeks time.', "I need a weeks' time.", 'I need a time of week.'], 'np', "時間常用 's：a week's time（一個星期的時間）。"],
+  /* 形容詞性物主代詞 */
+  ['Tim puts his books in his bag.', 1, null, ['Tim puts him books in his bag.', 'Tim puts his books in he bag.', 'Tim puts hers books in his bag.'], 'poss', 'his 後面都有名詞（books、bag），這句是對的。'],
+  ['I saw you uncle at the park.', 0, 'I saw your uncle at the park.', ['I saw yours uncle at the park.', "I saw you's uncle at the park.", "I saw your uncle's at the park."], 'poss', '放在名詞 uncle 前面，要用形容詞性物主代詞 your。'],
+  ['Jane drives she car to work.', 0, 'Jane drives her car to work.', ['Jane drives hers car to work.', "Jane drives her's car to work.", "Jane drives she's car to work."], 'poss', 'Jane 是女生，car 前面要用 her，不是 she。'],
+  ['The dog is wagging its tail.', 1, null, ["The dog is wagging it's tail.", 'The dog is wagging it tail.', "The dog is wagging its' tail."], 'poss', "its（牠的）後面接名詞 tail，沒有撇號，這句是對的。"],
+  ['The students love they teacher.', 0, 'The students love their teacher.', ['The students love theirs teacher.', 'The students love them teacher.', "The students love they're teacher."], 'poss', '放在名詞 teacher 前面，要用形容詞性物主代詞 their。'],
+  ['John left his pencils in us room.', 0, 'John left his pencils in our room.', ['John left his pencils in ours room.', 'John left his pencils in we room.', 'John left him pencils in us room.'], 'poss', '放在名詞 room 前面，「我們的」要用 our。'],
+  ['Their came here yesterday.', 0, 'Their sister came here yesterday.', ['Their came sister here yesterday.', 'Them sister came here yesterday.', 'They sister came here yesterday.'], 'poss', 'Their 是形容詞性，後面一定要接名詞（例如 sister）。'],
+  ['I really like his.', 0, 'I really like his car.', ['I really like him car.', 'I really like he car.', 'I really like hers car.'], 'poss', '形容詞性的 his 不能單獨使用，後面要加名詞（例如 car）。'],
+  /* 名詞性物主代詞 */
+  ['This is mine pen.', 0, 'This is my pen.', ["This is my pen's.", 'This is mines pen.', "This is mine pen's."], 'pp', 'pen 前面有名詞，要用形容詞性 my；mine 是名詞性，後面不接名詞。'],
+  ['That pen is my.', 0, 'That pen is mine.', ['That pen is mines.', 'That pen is me.', "That pen is my's."], 'pp', '後面沒有名詞，要用名詞性物主代詞 mine。'],
+  ['These tickets are their.', 0, 'These tickets are theirs.', ["These tickets are theirs'.", 'These tickets are them.', 'These tickets are they.'], 'pp', '後面沒有名詞，要用名詞性物主代詞 theirs。'],
+  ['This book is hers.', 1, null, ["This book is her's.", "This book is hers'.", 'This book is she.'], 'pp', 'hers（她的）後面不用接名詞，這句是對的。'],
+  ['Is this yours?', 1, null, ["Is this your's?", 'Is this you?', "Is this yours'?"], 'pp', 'yours（你的）後面不用接名詞，這句是對的。'],
+  ['The red car is her.', 0, 'The red car is hers.', ['The red car is she.', "The red car is hers'.", "The red car is her's."], 'pp', '後面沒有名詞，要用名詞性物主代詞 hers（= her car）。'],
+  /* 指示詞 */
+  ['These is my bedroom.', 0, 'This is my bedroom.', ['These are my bedroom.', 'Those is my bedroom.', 'This are my bedroom.'], 'dem', 'bedroom 是一個，近處，要用 this + is。'],
+  ['That books are funny.', 0, 'Those books are funny.', ['That books is funny.', 'These book are funny.', 'Those books is funny.'], 'dem', 'books 是很多個、在遠處，要用 those。'],
+  ['This pencils are mine.', 0, 'These pencils are mine.', ['This pencils is mine.', 'These pencils is mine.', 'Those pencil are mine.'], 'dem', 'pencils 是很多個、在近處，要用 these。'],
+  ["Hello, that is Victor's father. Is this Adam?", 0, "Hello, this is Victor's father. Is that Adam?", ["Hello, that is Victor's father. Is that Adam?", "Hello, this is Victor's father. Is this Adam?", "Hello, these are Victor's father. Is that Adam?"], 'dem', '打電話時：this 是我自己，that 是對方。'],
+  ['Those pencils are new.', 1, null, ['Those pencil are new.', 'That pencils are new.', 'Those pencils is new.'], 'dem', 'pencils 是很多個、在遠處，those + are，這句是對的。'],
+  /* 名詞複數 */
+  ['I have two boxs.', 0, 'I have two boxes.', ['I have two boxies.', "I have two boxs'.", 'I have two box.'], 'pl', 'box 是 x 結尾，複數要加 -es。'],
+  ['The childrens are in the park.', 0, 'The children are in the park.', ["The childrens' are in the park.", 'The childs are in the park.', 'The child are in the park.'], 'pl', 'child 的複數是不規則變化：children。'],
+  ['There are three sheeps.', 0, 'There are three sheep.', ['There are three sheepes.', "There are three sheeps'.", 'There are three sheepen.'], 'pl', 'sheep 的單數和複數長得一樣。'],
+  ['Two mans are here.', 0, 'Two men are here.', ['Two mens are here.', 'Two manes are here.', 'Two man are here.'], 'pl', 'man 的複數是不規則變化：men。'],
+  ['I need some waters.', 0, 'I need some water.', ['I need some a water.', 'I need some waterses.', 'I need a waters.'], 'pl', 'water 是不可數名詞，不加 s。'],
+  ['The mice are in the box.', 1, null, ['The mouses are in the box.', 'The mices are in the box.', 'The mouse are in the box.'], 'pl', 'mouse 的複數是 mice，這句是對的。'],
+  ['The babies are crying.', 1, null, ['The babys are crying.', 'The babyes are crying.', 'The babies is crying.'], 'pl', '子音 + y：y 變 i 加 -es，這句是對的。'],
+  ['Two knives are on the table.', 1, null, ['Two knifes are on the table.', "Two knifes' are on the table.", 'Two knive are on the table.'], 'pl', 'knife 的 f 要變 v 再加 -es，這句是對的。'],
+].map(([s, ok, fix, wr, tag, why]) => ({ s, ok: !!ok, fix, wr, tag, why }));
+const tfPool = (tags, wantOk) => TF_BANK.filter(x => tags.includes(x.tag) && (wantOk == null || x.ok === wantOk));
+function tfOpts(it) {
+  return vcSh(it.ok ? [{ id: 'ok', a: TF_OK }].concat(gmPick(it.wr, 3).map(w => ({ id: w, a: w })))
+    : [{ id: 'ok', a: TF_OK }, { id: it.fix, a: it.fix }].concat(gmPick(it.wr, 2).map(w => ({ id: w, a: w }))));
+}
+function tfQ(it) {
+  return { kind: 'mc', topic: it.tag, tag: 'tf.' + it.tag, ans: it.ok ? 'ok' : it.fix, opts: tfOpts(it),
+    prompt: `<p><span class="gchip">⚖️ 判斷對錯並改正</span></p><p class="qtext vsent" style="font-family:var(--f-read)">${esc(it.s)}</p><p class="qzh">這個句子是<b>對的</b>還是<b>有錯</b>？有錯就選出<b>改正後</b>的句子；沒有錯就選「${TF_OK}」。</p>`,
+    explain: it.ok ? `<b>✓ 這句是對的。</b>${esc(it.why)}` : `<b>✗ 這句有錯。</b><br>改正：<b>${esc(it.fix)}</b><br>${esc(it.why)}`,
+    hintHtml: `<div class="vhint">💡 先檢查有沒有錯，再看選項。常見的錯：撇號的位置、-s 該不該加、物主代詞後面有沒有名詞、this / these 的單複數。</div>` };
+}
+function tfGuideItem(it) {
+  const steps = [gmSt('第 1 步：這個句子是對的，還是有錯？', [{ id: 'ok', a: '✓ 對的，不用改' }, { id: 'no', a: '✗ 有錯，要改' }], it.ok ? 'ok' : 'no', it.ok ? `這句是對的。${esc(it.why)}` : '有錯喔！再仔細看看每一個字。')];
+  if (!it.ok) steps.push(gmSt('第 2 步：選出改正後的句子', vcSh([{ id: it.fix, a: it.fix }].concat(gmPick(it.wr, 2).map(w => ({ id: w, a: w })))), it.fix, esc(it.why)));
+  return { topic: it.tag, head: `<p><span class="gchip">⚖️ 判斷對錯並改正</span></p><p class="qtext vsent" style="font-family:var(--f-read)">${esc(it.s)}</p>`, done: esc(it.ok ? it.s : it.fix), steps };
+}
+const tfExam = n => gmPick(TF_BANK, n).map(tfQ);
+
+/* ---------- 名詞所有格 ---------- */
+const NP_RULE = {
+  s1: ["單數的人或動物：加 's", "the boy's bag、Dana's dress、my father's book"],
+  s2: ["字尾已經有 s 的複數：只加撇號 '", "the kids' toys、the students' books"],
+  s3: ["不是 s 結尾的不規則複數：加 's", "the children's room、the men's shoes"],
+  joint: ["兩個人共同擁有同一個：只在最後一個名字加 's", "Victor and Adam's teacher（同一位老師）"],
+  sep: ["各自擁有各自的：每個名字都加 's", "Victor's and Adam's bags（兩個人各有書包）"],
+  of: ['沒有生命的東西：用 of（B of A）', 'the cover of the book、the end of the story'],
+  time: ["時間、距離、地點、節日：常用 's", "a week's time、two miles' distance、Children's Day"],
+  dbl: ["雙重所有格：a friend of ＋ 某人's", "a friend of my father's"],
+};
+const NP_S = [
+  ['This is ____ dress. (Dana)', "Dana's", ['Danas', "Danas'", 'Dana'], 's1'], ['That is ____ bag. (the boy)', "the boy's", ['the boys', "the boys'", 'the boy'], 's1'],
+  ['I like ____ book. (my father)', "my father's", ['my fathers', "my fathers'", 'my father'], 's1'], ['Look at ____ tail. (the cat)', "the cat's", ["the cats'", 'the cats', 'the cat'], 's1'],
+  ['This is ____ pen. (Amy)', "Amy's", ['Amys', "Amys'", 'Amy'], 's1'], ['This is ____ car. (my mother)', "my mother's", ['my mothers', "my mothers'", 'my mother'], 's1'],
+  ['These are ____ toys. (the kids)', "the kids'", ["the kid's", "the kids's", 'the kids'], 's2'], ['Those are ____ books. (the students)', "the students'", ["the student's", "the students's", 'the students'], 's2'],
+  ['This is ____ room. (the girls)', "the girls'", ["the girl's", "the girls's", 'the girls'], 's2'], ['Look at ____ hats. (the boys)', "the boys'", ["the boy's", "the boys's", 'the boys'], 's2'],
+  ["Where is ____ room? (the children)", "the children's", ["the childrens'", "the children'", 'the childrens'], 's3'], ['These are ____ shoes. (the men)', "the men's", ["the mens'", 'the mens', 'the men'], 's3'],
+  ['Those are ____ bags. (the women)', "the women's", ["the womens'", 'the womens', 'the women'], 's3'], ['Look at ____ toys. (the children)', "the children's", ["the childrens'", "the children'", 'the childrens'], 's3'],
+  ['He is ____ teacher. (Victor and Adam have the same teacher)', "Victor and Adam's", ["Victor's and Adam's", 'Victors and Adams', "Victor and Adams'"], 'joint'],
+  ['She is ____ mother. (Rose and Tim are brother and sister)', "Rose and Tim's", ["Rose's and Tim's", 'Roses and Tims', "Rose and Tims'"], 'joint'],
+  ['These are ____ bags. (Victor has a bag. Adam has a bag.)', "Victor's and Adam's", ["Victor and Adam's", "Victor and Adams'", 'Victors and Adams'], 'sep'],
+  ['Those are ____ rooms. (Dana has a room. Amy has a room.)', "Dana's and Amy's", ["Dana and Amy's", 'Danas and Amys', "Dana and Amys'"], 'sep'],
+  ['It will take a ____ time. (week)', "week's", ['weeks', "weeks'", 'week'], 'time'], ['She needs a few ____ time. (days)', "days'", ["day's", "days's", 'days'], 'time'],
+  ['It is two ____ distance. (miles)', "miles'", ["mile's", "miles's", 'miles'], 'time'], ['Today is ____ Day. (children)', "Children's", ["Childrens'", 'Childrens', 'Children'], 'time'],
+  ['____ Day is on September 28. (teachers)', "Teachers'", ["Teacher's", "Teachers's", 'Teachers'], 'time'], ['Happy ____ Day! (New Year)', "New Year's", ['New Years', "New Years'", 'New Year'], 'time'],
+  ['The ____ environment is clean. (city)', "city's", ["cities'", 'citys', 'cities'], 'time'],
+  ['Mr. Green is a friend of ____. (my father)', "my father's", ['my father', 'my fathers', 'of my father'], 'dbl'], ['These are some toys of ____. (the kid)', "the kid's", ['the kid', 'the kids', "the kids'"], 'dbl'],
+  ['She is a friend of ____. (my mother)', "my mother's", ['my mother', 'my mothers', 'of my mother'], 'dbl'],
+];
+const NP_OF = [
+  ['the cover of the book', "the book's cover", 'the book of the cover', '書的封面'], ['the end of the story', "the story's end", 'the story of the end', '故事的結局'],
+  ['the name of the song', "the song's name", 'the song of the name', '歌的名字'], ['the color of this bag', "this bag's color", 'this bag of the color', '這個書包的顏色'],
+  ['the end of the road', "the road's end", 'the road of the end', '路的盡頭'], ['the top of the mountain', "the mountain's top", 'the mountain of the top', '山頂'],
+  ['the door of the room', "the room's door", 'the room of the door', '房間的門'], ['the legs of the table', "the table's legs", 'the table of the legs', '桌子的腳'],
+  ['the cost of each song', "each song's cost", 'each song of the cost', '每首歌的價錢'], ['the window of my house', "my house's window", 'my house of the window', '我家的窗戶'],
+];
+const NP_TYPE = [
+  ["Dana 的洋裝", 'Dana、dress', "Dana's dress", 's1'], ['那個男孩的書包', 'the boy、bag', "the boy's bag", 's1'], ['孩子們的玩具', 'the kids、toys', "the kids' toys", 's2'],
+  ['學生們的書', 'the students、books', "the students' books", 's2'], ['孩子們的房間', 'the children、room', "the children's room", 's3'],
+  ['Victor 和 Adam 共同的老師', 'Victor、Adam、teacher', "Victor and Adam's teacher", 'joint'], ['Victor 和 Adam 各自的包包', 'Victor、Adam、bags', "Victor's and Adam's bags", 'sep'],
+  ['故事的結局', 'the end、the story', 'the end of the story', 'of'], ['書的封面', 'the cover、the book', 'the cover of the book', 'of'], ['一個星期的時間', 'a week、time', "a week's time", 'time'],
+];
+function npQS(it) {
+  const [s, ans, wr, rule] = it, R = NP_RULE[rule];
+  return { kind: 'wb', topic: 'np', tag: 'np.' + rule, ans, sentence: s, opts: vcSh([ans].concat(wr)).map(o => ({ id: o, a: o })),
+    prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(s)}</p><p class="qzh">括號裡是「擁有者」。選出正確的所有格寫法。</p>`,
+    explain: `<b>${esc(ans)}</b>：${R[0]}。<br>例：${esc(R[1])}<br>${gmFill(s, ans)}`,
+    hintHtml: `<div class="vhint">💡 ${R[0]}。<br>例：${esc(R[1])}</div>` };
+}
+function npQOf(it) {
+  const [ok, alt, bad, zh] = it;
+  return { kind: 'mc', topic: 'np', tag: 'np.of', ans: ok, opts: vcSh([ok, alt, bad]).map(o => ({ id: o, a: o })),
+    prompt: `<p class="qtext vsent">${esc(zh)}</p><p class="qzh">哪一個寫法才對？（課本規則：沒有生命的東西用 <b>of</b>，順序是「被擁有的 B ＋ of ＋ 擁有者 A」）</p>`,
+    explain: `<b>${esc(ok)}</b>：沒有生命的東西用 of，順序是「B of A」。<br><small>（${esc(alt)} 是用 's 的寫法，課本和考試以 of 為準。）</small>`,
+    hintHtml: `<div class="vhint">💡 沒有生命的東西（書、故事、路、桌子）用 <b>of</b>。<br>先寫被擁有的東西，再寫 of，最後寫擁有者：the cover <b>of</b> the book。</div>` };
+}
+function npQType(it) {
+  const [zh, words, ans, rule] = it;
+  return { kind: 'type', topic: 'np', tag: 'np.' + rule, ans, acc: [gmN(ans)],
+    prompt: `<p class="qtext vsent">${esc(zh)}</p><p class="qzh">用英文寫出來。要用到的字：<b>${esc(words)}</b>。撇號 <b>'</b> 在鍵盤最下面一排左邊。大小寫不用管。</p>`,
+    explain: `<b>${esc(ans)}</b>：${NP_RULE[rule][0]}。`,
+    hintHtml: `<div class="vhint">💡 ${NP_RULE[rule][0]}。<br>例：${esc(NP_RULE[rule][1])}</div>` };
+}
+const npPick = (rules, n) => gmPick(NP_S.filter(x => rules.includes(x[3])), n);
+function npDrill() {
+  return vcSh([].concat(npPick(['s1', 's2'], 1).map(npQS), npPick(['s3'], 1).map(npQS), npPick(['joint', 'sep'], 1).map(npQS),
+    gmPick(NP_TYPE, 1).map(npQType), gmPick(NP_OF, 2).map(npQOf), npPick(['time'], 1).map(npQS), npPick(['dbl'], 1).map(npQS), gmPick(tfPool(['np']), 2).map(tfQ)));
+}
+const npExamQs = () => [npQS(npPick(['s1', 's2', 's3'], 1)[0]), npQOf(gmPick(NP_OF, 1)[0]), vcSh([() => npQS(npPick(['joint', 'sep'], 1)[0]), () => npQS(npPick(['time'], 1)[0]), () => npQType(gmPick(NP_TYPE, 1)[0])])[0]()];
+function npFix() {
+  const it = npPick(['s1', 's2', 's3', 'time'], 1)[0], q = npQS(it), w = gmPick(q.opts.map(o => o.id).filter(x => x !== q.ans), 1)[0], k = it[0].indexOf('____');
+  return Object.assign(q, { kind: 'mc', part: '找錯誤，改正它', prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${esc(it[0].slice(0, k))}<span class="vwrong">${esc(w)}</span>${esc(it[0].slice(k + 4))}</p><p class="qzh">🔎 句子裡有一個<b>錯誤</b>（紅色的字）。哪一個才是正確的寫法？</p>` });
+}
+function npGuide() {
+  const stepRule = (rules) => gmSt('第 1 步：擁有者是一個還是很多個？字尾是什麼？', rules.map(k => ({ id: k, a: NP_RULE[k][0] })), rules[0], '');
+  const mk = (it, withRule) => {
+    const rule = it[3], all = ['s1', 's2', 's3'].includes(rule) ? ['s1', 's2', 's3'] : rule === 'time' ? ['time', 'of', 's1'] : ['dbl', 's1', 'of'];
+    const a = it[0], ownerKind = rule;
+    return { topic: 'np', head: `<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(a)}</p>`, done: gmFill(a, it[1]), steps: [
+      gmSt('第 1 步：這一題要用哪一條規則？', vcSh(all).map(k => ({ id: k, a: NP_RULE[k][0] })), rule, `這題：${NP_RULE[rule][0]}。例：${esc(NP_RULE[rule][1])}`),
+      gmSt('第 2 步：選出正確的寫法', vcSh([it[1]].concat(it[2])).map(o => ({ id: o, a: o })), it[1], `<b>${esc(it[1])}</b>`, { wb: true })] };
+  };
+  const jointItem = (() => {
+    const it = npPick(['joint', 'sep'], 1)[0];
+    return { topic: 'np', head: `<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it[0])}</p>`, done: gmFill(it[0], it[1]), steps: [
+      gmSt('第 1 步：這些人是「共同擁有同一個」，還是「各自有各自的」？', [{ id: 'joint', a: '共同擁有同一個' }, { id: 'sep', a: '各自有各自的' }], it[3], it[3] === 'joint' ? '括號裡寫「同一個」，是共同擁有。' : '括號裡寫「各有一個」，是各自擁有。'),
+      gmSt('第 2 步：選出正確的寫法', vcSh([it[1]].concat(it[2])).map(o => ({ id: o, a: o })), it[1], `${NP_RULE[it[3]][0]}。<br>例：${esc(NP_RULE[it[3]][1])}`, { wb: true })] };
+  })();
+  const ofIt = gmPick(NP_OF, 1)[0], ofItem = { topic: 'np', head: `<p class="qtext vsent">${esc(ofIt[3])}</p>`, done: esc(ofIt[0]), steps: [
+    gmSt('第 1 步：擁有者是「有生命」還是「沒有生命」的？', [{ id: 'live', a: "有生命（人、動物）→ 用 's" }, { id: 'dead', a: '沒有生命的東西 → 用 of' }], 'dead', '書、故事、路、桌子都是沒有生命的東西，課本規則用 of。'),
+    gmSt('第 2 步：選出正確的寫法', vcSh([ofIt[0], ofIt[1], ofIt[2]]).map(o => ({ id: o, a: o })), ofIt[0], '順序是「被擁有的 B ＋ of ＋ 擁有者 A」。')] };
+  return vcSh([mk(npPick(['s1', 's2'], 1)[0]), mk(npPick(['s3'], 1)[0]), jointItem, ofItem, tfGuideItem(gmPick(tfPool(['np'], false), 1)[0])]);
+}
+const sayB = s => gmSay(s);
+function npLearn() {
+  const R = [['A\'s B', "<b>'s 寫法</b>：A 的 B（擁有者放前面）", "my father's book　" + sayB("my father's book")], ['B of A', '<b>of 寫法</b>：A 的 B（被擁有的放前面）', 'the name of the book　' + sayB('the name of the book')]];
+  return `<div class="gvc"><h3>👑 名詞所有格：這是誰的？</h3><p>名詞也可以表示「誰的」，有兩種寫法：</p>${gmTbl(R, ['寫法', '意思', '例子'])}
+    <p>🧠 口訣：<b>有生命</b>（人、動物）→ 用 <b>'s</b>；<b>沒有生命</b>（東西）→ 用 <b>of</b>。</p></div>
+    <div class="gvc"><h3>'s 的 5 條規則</h3>${gmTbl([
+    [`${gmMiss('np.s1') ? '⚠️ ' : ''}1. 單數：加 's`, "the boy's bag　Dana's dress　my father's book"],
+    [`${gmMiss('np.s2') ? '⚠️ ' : ''}2. 複數，字尾已經有 s：只加 '`, "the kids' toys　the students' books"],
+    [`${gmMiss('np.s3') ? '⚠️ ' : ''}3. 複數，但不是 s 結尾：加 's`, "the children's room　the men's shoes　the women's bags"],
+    [`${gmMiss('np.joint') ? '⚠️ ' : ''}4. 共同擁有同一個：只在最後一個加 's`, "Victor and Adam's teacher<br><small>（兩個人有同一位老師）</small>"],
+    [`${gmMiss('np.sep') ? '⚠️ ' : ''}5. 各自擁有各自的：每個都加 's`, "Victor's and Adam's bags<br><small>（兩個人各有一個書包）</small>"]], ['規則', '例子'])}
+    <p>${gmSay("the kids' toys", ' the kids\' toys')} ${gmSay("the children's room", " the children's room")} ${gmSay("Victor and Adam's teacher", " Victor and Adam's teacher")}</p></div>
+    <div class="gvc"><h3>${gmMiss('np.time') ? '⚠️ ' : ''}這些時候，沒生命的東西也常用 's</h3>${gmTbl([
+    ['⏰ 時間', "a week's time　a few days' time　today's news"], ['📏 距離', "two miles' distance"], ['🏙️ 地點', "the city's environment　Sidney's view"],
+    ['⚖️ 重量與價值', "a ton's weight　a dollar's worth of pencils"], ['🎉 節日', "Children's Day　New Year's Day　Teachers' Day"]], ['種類', '例子'])}</div>
+    <div class="gvc"><h3>${gmMiss('np.of') ? '⚠️ ' : ''}of 寫法：B of A</h3><p>沒有生命的東西用 <b>of</b>：<b>the cover of the book</b>（書的封面）、<b>the name of the song</b>、<b>the end of the story</b>、<b>the color of this bag</b>。</p>
+    <p>⚠️ 順序不能反：<b>the book of the cover ✗</b>。先寫「被擁有的」，再寫 of，最後才是「擁有者」。</p><p>${gmSay('the end of the story', ' the end of the story')}</p>
+    <p><small>🧠 課本與考試的規則是「有生命用 's、沒有生命用 of」。（實際英語裡有些沒生命的東西也會用 's，例如 today's、the city's，這些要另外記。）</small></p></div>
+    <div class="gvc"><h3>${gmMiss('np.dbl') ? '⚠️ ' : ''}✨ 魔法補充：雙重所有格（of ＋ 's）</h3><p>想說「某人的一個朋友」，用 <b>a friend of ＋ 某人's</b>，of 和 's 同時用：</p>
+    ${gmTbl([["Mr. Green is a friend of <b>my father's</b>.", '格林先生是我爸爸的一位朋友'], ['These are some toys of <b>the kid\'s</b>.', '這些是那個孩子的一些玩具'], ['That history book of <b>mine</b>.', '我的那本歷史書（of 後面接名詞性物主代詞）']], ['例句', '意思'])}
+    <p><small>🔎 比較：a portrait of Mary ＝ 畫的是 Mary 這個人；a portrait of Mary's ＝ 這幅畫像是 Mary 的（屬於她）。</small></p></div>
+    <div class="gvc"><h3>⚖️ 判斷對錯並改正（課本題型）</h3><p>先判斷句子對不對。對的打 ✓，錯的打 ✗ 並改正。例：</p>
+    ${gmTbl([['This is Danas dress.', '✗　→　This is <b>Dana\'s</b> dress.'], ["The childrens room is over there.", "✗　→　The <b>children's</b> room is over there."], ["I don't like the story's end.", '✗　→　I don\'t like the <b>end of the story</b>.'], ["These are the students' books.", '✓　這句是對的']], ['句子', '判斷'])}</div>`;
+}
+
+/* ---------- 物主代詞：形容詞性 vs 名詞性 ---------- */
+const PP_POOL = ['my', 'mine', 'your', 'yours', 'his', 'her', 'hers', 'its', 'our', 'ours', 'their', 'theirs'];
+const PP_PAIR = { my: 'mine', your: 'yours', his: 'his', her: 'hers', its: 'its', our: 'ours', their: 'theirs' };
+const PP_BANK = [
+  ['My sister has a red car.', 'The red car is ____.', 'hers', 'n'], ['This cap belongs to you, not to me.', 'This cap is not ____. It is yours.', 'mine', 'n'],
+  ['We have these books.', 'Are you sure these books are ____?', 'ours', 'n'], ['My name is on this book.', 'This book is ____. It has my name on it.', 'mine', 'n'],
+  ['He left a phone here yesterday.', 'This is ____ phone. He left it here yesterday.', 'his', 'a'], ['My sister drew this picture.', 'It is ____.', 'hers', 'n'],
+  ['They ride the bikes to the park every day.', 'The bikes are ____.', 'theirs', 'n'], ['The dog is upset.', 'The dog is upset because it cannot find ____ toy.', 'its', 'a'],
+  ['This is their house.', 'The house is ____.', 'theirs', 'n'], ['This is your umbrella.', 'This umbrella is ____.', 'yours', 'n'],
+  ['This is his schoolbag.', 'This schoolbag is ____.', 'his', 'n'], ['These are her gloves.', 'These gloves are ____.', 'hers', 'n'],
+  ['This camera is ours.', 'This is ____ camera.', 'our', 'a'], ['These tickets are theirs.', 'These are ____ tickets.', 'their', 'a'],
+  ['I have lost my maths textbook!', 'Can I borrow ____ so I can do the homework?', 'yours', 'n'], ['That history book belongs to me.', 'Have you still got that history book of ____?', 'mine', 'n', '「of ＋ 名詞性物主代詞」是雙重所有格：a book of mine。'],
+  ['Grandma will meet you after school.', 'Grandma will take you back to ____ for dinner.', 'hers', 'n', 'to hers ＝ to her home（到她家）。'],
+  ['This is your pen.', 'That is ____.', 'mine', 'n', 'mine ＝ my pen。'], ['This necklace belongs to me.', 'This necklace is ____. It is my birthday present.', 'mine', 'n'],
+  ['That black car belongs to him.', 'This black car is ____.', 'his', 'n', '後面沒有名詞，這個 his 是名詞性物主代詞。'], ['The tail belongs to the dog.', 'The dog is chasing ____ tail.', 'its', 'a'],
+  ['I have a pen.', 'This is ____ pen.', 'my', 'a'], ['You have a hat.', 'I like ____ hat.', 'your', 'a'], ['Tom has a ball.', 'The ball is ____.', 'his', 'n'],
+  ['Amy has a bag.', 'The bag is ____.', 'hers', 'n'], ['We have a house.', 'The house is ____.', 'ours', 'n'],
+];
+const PP_CLS = [
+  ['This black car is his.', 'his', 'n', '後面沒有名詞'], ['I really like his voice.', 'his', 'a', '後面有名詞 voice'], ['The dog is chasing its tail.', 'its', 'a', '後面有名詞 tail'],
+  ['This necklace is mine.', 'mine', 'n', 'mine 本身就是名詞性'], ['It is my birthday present.', 'my', 'a', '後面有名詞 birthday present'], ['These books are ours.', 'ours', 'n', '後面沒有名詞'],
+  ['Their parents came here yesterday.', 'Their', 'a', '後面有名詞 parents'], ['That pen is yours.', 'yours', 'n', '後面沒有名詞'], ['She likes her bag.', 'her', 'a', '後面有名詞 bag'],
+  ['The house is theirs.', 'theirs', 'n', '後面沒有名詞'], ['Is this hers?', 'hers', 'n', '後面沒有名詞'], ['This is our classroom.', 'our', 'a', '後面有名詞 classroom'],
+];
+const PP_TRANS = [['my', 'pen', 'mine'], ['your', 'cap', 'yours'], ['her', 'car', 'hers'], ['our', 'books', 'ours'], ['their', 'house', 'theirs'], ['his', 'schoolbag', 'his']];
+const PP_PC = [
+  ['', 'Hi, ____ name is Victor.', 'my', ['I', 'my', 'mine', 'me']], ['', '____ have two friends.', 'I', ['I', 'my', 'mine', 'me']],
+  ['Dana is a girl.', '____ name is Dana.', 'Her', ['She', 'Her', 'Hers', 'He']], ['Dana is a girl.', '____ likes dancing.', 'She', ['She', 'Her', 'Hers', 'He']],
+  ['Adam is a boy.', '____ name is Adam.', 'His', ['He', 'His', 'Him', 'Hers']], ['Adam is a boy.', '____ likes reading.', 'He', ['He', 'His', 'Him', 'She']],
+  ['Victor has two friends.', 'I love ____ very much.', 'them', ['they', 'their', 'theirs', 'them']], ['Tom is my brother.', '____ sent a letter to his mom last week.', 'He', ['He', 'His', 'Him', 'Hers']],
+];
+const ppWhy = k => k === 'n' ? '空格後面<b>沒有名詞</b>，要用<b>名詞性</b>物主代詞（可以單獨使用）' : '空格後面<b>有名詞</b>，要用<b>形容詞性</b>物主代詞';
+function ppQ(it) {
+  const [ctx, s, ans, k, note] = it;
+  return { kind: 'wb', topic: 'pp', tag: 'pp.' + k, ans, sentence: s, opts: PP_POOL.map(w => ({ id: w, a: w })),
+    prompt: `<p class="gctx">${esc(ctx)}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(s)}</p><p class="qzh">選出正確的物主代詞填空。</p>`,
+    explain: `${ppWhy(k)}，所以用 <b>${esc(ans)}</b>。${note ? '<br>' + note : ''}<br>${gmFill(s, ans)}`,
+    hintHtml: `<div class="vhint">💡 看空格<b>後面</b>：有名詞 → my / your / his / her / its / our / their；沒有名詞 → mine / yours / his / hers / ours / theirs。<br>名詞性 ＝ 形容詞性 ＋ 名詞（mine ＝ my pen）。</div>` };
+}
+function ppQCls(it) {
+  const [s, w, k, why] = it, opts = [{ id: 'a', a: '形容詞性物主代詞（後面要接名詞）' }, { id: 'n', a: '名詞性物主代詞（後面不用接名詞）' }];
+  return { kind: 'mc', topic: 'pp', tag: 'pp.cls', ans: k, opts, prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${hiW(s, w)}</p><p class="qzh">黃色的字是哪一種物主代詞？</p>`,
+    explain: `<b>${esc(w)}</b>：${why}，所以是<b>${k === 'n' ? '名詞性' : '形容詞性'}</b>物主代詞。`,
+    hintHtml: `<div class="vhint">💡 後面有名詞 → 形容詞性；後面沒有名詞 → 名詞性。<br>his / its 長得一樣，就靠這一點分辨。</div>` };
+}
+function ppQTrans(it) {
+  const [adj, noun, ans] = it;
+  return { kind: 'type', topic: 'pp', tag: 'pp.trans', ans, acc: [gmN(ans)], prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">This is <b>${adj} ${noun}</b>.<br>＝ This ${noun} is ${gmBlank('____')}.</p><p class="qzh">把「${adj} ${noun}」換成<b>一個字</b>（名詞性物主代詞）。</p>`,
+    explain: `<b>${esc(adj)} ${esc(noun)}</b> ＝ <b>${esc(ans)}</b>。名詞性物主代詞 ＝ 形容詞性 ＋ 名詞。`, hintHtml: `<div class="vhint">💡 my → mine；your → yours；her → hers；our → ours；their → theirs；his 不變。</div>` };
+}
+function ppQPc(it) {
+  const [ctx, s, ans, opts] = it;
+  return { kind: 'mc', topic: 'pp', tag: 'pp.pc', ans, opts: vcSh(opts.map(o => ({ id: o, a: o }))), prompt: `<p class="gctx">${esc(ctx)}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(s)}</p><p class="qzh">選出正確的代詞。（要看它在句子裡做什麼用）</p>`,
+    explain: `<b>${esc(ans)}</b>。${/^(I|He|She|They|We)$/i.test(ans) ? '主詞（做動作的人）用 I / he / she / they。' : /^(me|him|them|us|her)$/i.test(ans) && !/name/.test(s) ? '放在動詞後面（被動作影響的人）用 me / him / them。' : '放在名詞前面（誰的）用 my / his / her / their。'}<br>${gmFill(s, ans)}`,
+    hintHtml: `<div class="vhint">💡 做動作的人（主詞）：I / he / she / they。放在名詞前面（誰的）：my / his / her / their。動作的對象：me / him / her / them。</div>` };
+}
+const ppPickK = (k, n) => gmPick(PP_BANK.filter(x => x[3] === k), n);
+function ppDrill() { return vcSh([].concat(ppPickK('n', 2).map(ppQ), ppPickK('a', 2).map(ppQ), gmPick(PP_CLS, 2).map(ppQCls), gmPick(PP_TRANS, 1).map(ppQTrans), gmPick(PP_PC, 1).map(ppQPc), gmPick(tfPool(['poss', 'pp']), 2).map(tfQ))); }
+const ppExamQs = () => [ppQ(ppPickK('n', 1)[0]), vcSh([() => ppQCls(gmPick(PP_CLS, 1)[0]), () => ppQ(ppPickK('a', 1)[0]), () => ppQPc(gmPick(PP_PC, 1)[0])])[0]()];
+const ppTwin = w => PP_PAIR[w] || Object.keys(PP_PAIR).find(k => PP_PAIR[k] === w) || w;
+function ppFix() {
+  const q = ppQ(ppPickK(Math.random() < .5 ? 'n' : 'a', 1)[0]), tw = ppTwin(q.ans), w = tw !== q.ans ? tw : gmPick(PP_POOL.filter(x => x !== q.ans), 1)[0];
+  const others = gmPick(PP_POOL.filter(x => x !== q.ans && x !== w), 2), k = q.sentence.indexOf('____'), ctx = q.prompt.match(/<p class="gctx">.*?<\/p>/)[0];
+  return Object.assign(q, { kind: 'mc', part: '找錯誤，改正它', opts: vcSh([q.ans, w].concat(others)).map(o => ({ id: o, a: o })), prompt: `${ctx}<p class="qtext vsent" style="font-family:var(--f-read)">${esc(q.sentence.slice(0, k))}<span class="vwrong">${esc(w)}</span>${esc(q.sentence.slice(k + 4))}</p><p class="qzh">🔎 句子裡有一個<b>錯誤</b>（紅色的字）。哪一個才是正確的寫法？</p>` });
+}
+function ppGuide() {
+  const fill = it => ({ topic: 'pp', head: `<p class="gctx">${esc(it[0])}</p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(it[1])}</p>`, done: gmFill(it[1], it[2]), steps: [
+    gmSt('第 1 步：空格後面有沒有接名詞？', [{ id: 'a', a: '有名詞 → 形容詞性（my、his、its、their…）' }, { id: 'n', a: '沒有名詞 → 名詞性（mine、hers、theirs…）' }], it[3], ppWhy(it[3]) + '。'),
+    gmSt('第 2 步：選出正確的字', PP_POOL.map(w => ({ id: w, a: w })), it[2], `<b>${esc(it[2])}</b>${it[4] ? '<br>' + it[4] : ''}`, { wb: true })] });
+  const cls = gmPick(PP_CLS, 1)[0], clsItem = { topic: 'pp', head: `<p class="qtext vsent" style="font-family:var(--f-read)">${hiW(cls[0], cls[1])}</p><p class="qzh">黃色的字是哪一種物主代詞？</p>`, done: esc(cls[0]), steps: [
+    gmSt('第 1 步：黃色的字後面有沒有接名詞？', [{ id: 'a', a: '有接名詞' }, { id: 'n', a: '沒有接名詞' }], cls[2], cls[3] + '。'),
+    gmSt('第 2 步：所以它是哪一種？', [{ id: 'a', a: '形容詞性物主代詞' }, { id: 'n', a: '名詞性物主代詞' }], cls[2], `<b>${esc(cls[1])}</b>：${cls[3]}，是${cls[2] === 'n' ? '名詞性' : '形容詞性'}。`)] };
+  return vcSh([fill(ppPickK('n', 1)[0]), fill(ppPickK('n', 2)[1] || ppPickK('n', 1)[0]), fill(ppPickK('a', 1)[0]), clsItem, tfGuideItem(gmPick(tfPool(['poss', 'pp'], false), 1)[0])]);
+}
+function ppLearn() {
+  return `<div class="gvc"><h3>🔑 物主代詞有兩種</h3>${gmTbl([
+    ['<b>形容詞性</b><br>my、your、his、her、its、our、their', '放在名詞前，後面<b>一定要接名詞</b>，<b>不能單獨使用</b>', 'This is <b>my</b> pen. ' + gmSay('This is my pen.')],
+    ['<b>名詞性</b><br>mine、yours、his、hers、its、ours、theirs', '本身就是名詞，後面<b>不用再接名詞</b>，<b>可以單獨使用</b>', 'That is <b>mine</b>. ' + gmSay('That is mine.')]], ['種類', '特色', '例句'])}
+    <p>🧠 口訣：<b>名詞性 ＝ 形容詞性 ＋ 名詞</b>。mine ＝ my pen。</p><p>This is your pen and that is <b>mine</b>（＝ my pen）. ${gmSay('This is your pen and that is mine.')}</p></div>
+    <div class="gvc"><h3>代詞大整理：四種長相</h3>${gmTbl([['I（我）', 'me', '<b>my</b>', '<b>mine</b>'], ['you（你、你們）', 'you', '<b>your</b>', '<b>yours</b>'], ['he（他）', 'him', '<b>his</b>', '<b>his</b>'], ['she（她）', 'her', '<b>her</b>', '<b>hers</b>'], ['it（它、牠）', 'it', '<b>its</b>', '<b>its</b>（很少單獨用）'], ['we（我們）', 'us', '<b>our</b>', '<b>ours</b>'], ['they（他們）', 'them', '<b>their</b>', '<b>theirs</b>']], ['主詞（做動作的人）', '受詞（動作的對象）', '形容詞性（後面接名詞）', '名詞性（單獨用）'])}
+    <p><small>規律：名詞性大多是形容詞性 ＋ s（yours、hers、ours、theirs）；<b>my → mine</b> 是特別的；<b>his</b>、<b>its</b> 不變。</small></p></div>
+    <div class="gvc"><h3>${gmMiss('pp.a') ? '⚠️ ' : ''}⚠️ 形容詞性物主代詞不能單獨使用</h3>${gmTbl([['✗ <b>Their</b> came here yesterday.', '✓ Their <b>sister</b> came here yesterday.　Their <b>parents</b> came here yesterday.'], ['✗ I really like <b>his</b>.', '✓ I really like his <b>voice</b>.　I really like his <b>car</b>.'], ['✗ This is <b>mine</b> pen.', '✓ This is <b>my</b> pen.　✓ This pen is <b>mine</b>.']], ['錯的', '改正：後面加上名詞'])}</div>
+    <div class="gvc"><h3>${gmMiss('pp.cls') ? '⚠️ ' : ''}his 和 its 怎麼分？</h3><p>his / its 在兩種物主代詞裡<b>長得一樣</b>，要看<b>後面有沒有名詞</b>：</p>${gmTbl([['This black car is <b>his</b>.', '後面沒有名詞 → <b>名詞性</b>（他的）'], ['I really like <b>his</b> voice.', '後面有名詞 voice → <b>形容詞性</b>'], ['The dog is chasing <b>its</b> tail.', '後面有名詞 tail → <b>形容詞性</b>（牠的）']], ['句子', '判斷'])}</div>
+    <div class="gvc"><h3>${gmMiss('pp.n') ? '⚠️ ' : ''}名詞性用在哪裡？</h3><p>名詞不想重複的時候，可以用名詞性代替「形容詞性 ＋ 名詞」：</p>${gmTbl([['My sister has a red car. The red car is <b>hers</b>.', 'hers ＝ her car'], ['This cap is not <b>mine</b>. It is <b>yours</b>.', 'mine ＝ my cap；yours ＝ your cap'], ['Are you sure these books are <b>ours</b>?', 'ours ＝ our books'], ['Can I borrow <b>yours</b>?', 'yours ＝ your textbook'], ['Have you got that history book of <b>mine</b>?', 'of ＋ 名詞性 ＝ 雙重所有格'], ['Grandma will take you back to <b>hers</b>.', 'hers ＝ her home（她家）']], ['例句', '意思'])}</div>`;
+}
+
+/* ---------- 指示詞補充：單獨使用、打電話、時間遠近、變化形態 ---------- */
+const DEM_FORM = [
+  ['____ (this) are my flowers. They are very pretty.', 'These'], ['____ (that) book is mine. Do you want to read it?', 'That'], ['____ (that) toys are Victor\'s. He likes them very much.', 'Those'],
+  ['____ (this) are the students\' books.', 'These'], ['Can you see ____ (that) men over there?', 'those'], ['I want to buy ____ (this) pencils, but I don\'t have enough money.', 'these'],
+  ['____ (this) cat is mine.', 'This'], ['Look at ____ (that) birds in the sky.', 'those'],
+];
+const DEM_TEL = [
+  ["Hello, ____ is Victor's father. Is that Adam?", 'this', '我自己（打電話的人）'], ["Hello, this is Victor's father. Is ____ Adam?", 'that', '對方（接電話的人）'],
+  ["Hello, ____ is Adam's teacher. Is that Adam's mom?", 'this', '我自己（打電話的人）'], ["Hello, this is Adam's teacher. Is ____ Adam's mom?", 'that', '對方（接電話的人）'],
+  ["Hi, ____ is Amy. Is that Tom?", 'this', '我自己（打電話的人）'], ["Hi, this is Amy. Is ____ Tom?", 'that', '對方（接電話的人）'],
+];
+function demQForm(it) {
+  const [s, ans] = it, w = s.match(/\((\w+)\)/)[1], pl = /^(These|Those|these|those)$/.test(ans);
+  return { kind: 'type', topic: 'dem', tag: 'dem.form', ans, acc: [gmN(ans)], prompt: `<p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(s)}</p><p class="qzh">括號裡的字要配合後面的名詞，改成正確的形態（<b>this / that</b> 要不要變成 <b>these / those</b>？）。</p>`,
+    explain: `後面是${pl ? '<b>很多個</b>' : '<b>一個</b>'}，${w} → <b>${esc(ans)}</b>。<br>${gmFill(s, ans)}`, hintHtml: `<div class="vhint">💡 名詞是複數（有 s、或後面是 are）：this → these、that → those；名詞是一個：不變。</div>` };
+}
+function demQTel(it) {
+  const [s, ans, who] = it, cap = false;
+  return { kind: 'wb', topic: 'dem', tag: 'dem.tel', ans, sentence: s, opts: DEM_ALL.map(o => ({ id: o, a: o })), prompt: `<p><span class="gchip">📞 打電話</span></p><p class="qtext vsent" style="font-family:var(--f-read)">${gmBlank(s)}</p><p class="qzh">打電話的時候，<b>this</b> 指自己，<b>that</b> 指對方。空格是在說誰？</p>`,
+    explain: `空格在說${who}，所以用 <b>${ans}</b>。<br>${gmFill(s, ans)}`, hintHtml: `<div class="vhint">💡 打電話：<b>this</b> ＝ 我自己；<b>that</b> ＝ 對方。例：Hello, this is Victor's father. Is that Adam?</div>` };
+}
+function demDrill() { return vcSh([].concat(gmPick(DEM_BANK, 6).map(it => gmQDem(it, true)), gmPick(DEM_FORM, 2).map(demQForm), gmPick(DEM_TEL, 1).map(demQTel), gmPick(tfPool(['dem']), 1).map(tfQ))); }
+const demExamQs = () => [gmQDem(gmPick(DEM_BANK, 1)[0], false), demQForm(gmPick(DEM_FORM, 1)[0])];
+function demLearn() {
+  return `<div class="gvc"><h3>👉 指示詞：指出「這個」還是「那個」</h3><p>看兩件事：<b>近還是遠</b>？<b>一個還是很多個</b>？</p>
+    ${gmTbl([['近（在手邊）', '<b>this</b>（這個）', '<b>these</b>（這些）'], ['遠（在那邊）', '<b>that</b>（那個）', '<b>those</b>（那些）']], ['', '一個 → 後面用 is', '很多個 → 後面用 are'])}</div>
+    <div class="gvc"><h3>例句，點 🔊 聽聽看</h3><p>This is my pencil. ${gmSay('This is my pencil.')}</p><p>That is our school. ${gmSay('That is our school.')}</p><p>These are my books. ${gmSay('These are my books.')}</p><p>Those are his shoes. ${gmSay('Those are his shoes.')}</p><p><small>口訣：this / that 搭配 <b>is</b>；these / those 搭配 <b>are</b>。句子開頭要大寫。</small></p></div>
+    <div class="gvc"><h3>可以放在名詞前面，也可以單獨使用</h3>${gmTbl([['This is a book. <b>This</b> book is new.', '這是一本書。<b>這本</b>書是新的。'], ['Those are pencils. <b>Those</b> pencils are Dana\'s.', '那些是鉛筆。<b>那些</b>鉛筆是 Dana 的。'], ['<b>That</b> is where I live. It is a very tall building.', '那裡是我住的地方。（單獨使用）'], ['I have two books here. <b>This</b> one is for you.', '我這裡有兩本書。<b>這</b>一本給你。']], ['例句', '意思'])}
+    <p><small>🧠 變化：名詞是複數，<b>this → these、that → those</b>：<b>those</b> toys are Victor's；Look at <b>these</b> girls.</small></p></div>
+    <div class="gvc"><h3>${gmMiss('dem.tel') ? '⚠️ ' : ''}📞 打電話的時候：this 是我，that 是對方</h3><p>打電話報名字，英文習慣<b>不用 I 和 you</b>，而是用 <b>this</b> 和 <b>that</b>：</p><p><b>Hello, this is Victor's father. Is that Adam?</b> ${gmSay("Hello, this is Victor's father. Is that Adam?")}</p>
+    <p>🧠 <b>this</b> 指自己，<b>that</b> 指對方。（不說 Hello, I am … ✗）</p></div>
+    <div class="gvc"><h3>⏰ 時間也有「近」和「遠」</h3><p><b>this / these</b> 指時間上<b>比較近</b>的，<b>that / those</b> 指時間上<b>比較遠</b>（很久以前）的：</p>${gmTbl([['I won\'t forget <b>those</b> years when I was a little child.', '我不會忘記我小時候的那些年。（很久以前 → those）'], ['I like <b>this</b> song.', '我喜歡這首歌。（現在聽到的 → this）']], ['例句', '意思'])}</div>`;
+}
+(function () { const st = document.createElement('style'); st.textContent = `.ghi{background:#fff3b0;border-radius:6px;padding:0 6px;font-weight:800}`; document.head.appendChild(st); })();
 /* ============ 書櫃與開始 ============ */
 const BOOKS = [
   { id: 'lol', kp: 'lol-', title: 'Big Red Lollipop', zh: '大紅棒棒糖', author: 'Rukhsana Khan', pages: 'pp.204–224', when: '上一課', cover: 'cover2', coverBg: '#b3302b', qmode: 'unscramble', startId: 'b1', spreads: SPREADS2, qs: QS2, rt: RT2 },
