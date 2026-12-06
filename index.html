@@ -3243,7 +3243,7 @@ const QSTATE = {};
 function loadP() {
   try {
     const j = JSON.parse(localStorage.getItem(PKEY) || '{}');
-    P.done = j.done || {}; P.pos = j.pos || {}; P.rt = j.rt || {}; P.reps = j.reps || {}; P.fb = j.fb || {}; P.best = j.best || {}; P.tw = j.tw || 0; P.days = j.days || {}; P.log = j.log || []; P.gu = j.gu || 0; P.gend = j.gend || 0; P.plan = j.plan || {}; P.mb = j.mb || {};
+    P.done = j.done || {}; P.pos = j.pos || {}; P.rt = j.rt || {}; P.reps = j.reps || {}; P.fb = j.fb || {}; P.best = j.best || {}; P.tw = j.tw || 0; P.days = j.days || {}; P.log = j.log || []; P.gu = j.gu || 0; P.gend = j.gend || 0; P.plan = j.plan || {}; P.mb = j.mb || {}; P.wr = j.wr || { es: {} };
     if (!j.pos && typeof j.i === 'number') P.pos.wwo = j.i;
     if (j.fs) S.fs = j.fs; if (j.auto != null) S.auto = j.auto; if (j.slow != null) S.slow = j.slow; if (j.mode) S.mode = j.mode; if (j.voiceURI) S.voiceURI = j.voiceURI; if (j.bookId) S.bookId = j.bookId; if (typeof j.kb === 'boolean') S.kb = j.kb; if (j.sm) S.sm = j.sm;
   } catch (e) { }
@@ -3251,7 +3251,7 @@ function loadP() {
 function saveP() {
   try {
     if (BOOK && S.view === 'book') P.pos[BOOK.id] = S.i;
-    localStorage.setItem(PKEY, JSON.stringify({ done: P.done, pos: P.pos, rt: P.rt, reps: P.reps, fb: P.fb, best: P.best, tw: P.tw, days: P.days, log: P.log, gu: P.gu, gend: P.gend, plan: P.plan, mb: P.mb, bookId: S.view === 'book' ? S.bookId : null, fs: S.fs, auto: S.auto, slow: S.slow, kb: S.kb, sm: S.sm, mode: S.mode, voiceURI: S.voiceURI }));
+    localStorage.setItem(PKEY, JSON.stringify({ done: P.done, pos: P.pos, rt: P.rt, reps: P.reps, fb: P.fb, best: P.best, tw: P.tw, days: P.days, log: P.log, gu: P.gu, gend: P.gend, plan: P.plan, mb: P.mb, wr: P.wr, bookId: S.view === 'book' ? S.bookId : null, fs: S.fs, auto: S.auto, slow: S.slow, kb: S.kb, sm: S.sm, mode: S.mode, voiceURI: S.voiceURI }));
   } catch (e) { }
 }
 
@@ -3862,7 +3862,7 @@ function render(dir = 0) {
 function renderShelf() {
   const sh = $('#shelf');
   sh.innerHTML = `<div class="shelf-in"><h1>靜心小二英文閱讀書櫃</h1><p>選一本書開始。每本書都有課文朗讀、教師手冊和考前練習。</p>
-  ${typeof planBanner === 'function' ? planBanner() : ''}<div class="shelf-grid">${BOOKS.map(bk => { const n = bk.countable.filter(s => P.done[s.pid]).length; return `<button class="bk" data-act="openbook" data-b="${bk.id}"><div class="art">${ART[bk.cover]()}</div><div class="bt"><b>${esc(bk.title)}</b><span class="zh">${esc(bk.zh)}</span><small>${esc(bk.pages)} · ${esc(bk.when)}</small><span class="bp">${starsHtml(n > 0)}<span>${n} / ${bk.countable.length}</span></span></div></button>`; }).join('')}<button class="bk gvbk" data-act="opengv"><div class="art">${ART.coverGv()}</div><div class="bt"><b>文體與視角專項訓練</b><span class="zh">Genre &amp; Point of View</span><small>專項練習 · 搞懂文體與視角</small><span class="bp">${GV_COUNT.filter(s => P.done[s.pid]).length} / ${GV_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openrw"><div class="art">${ART.coverRw()}</div><div class="bt"><b>我的獎盃與遊戲</b><span class="zh">Trophies &amp; Games</span><small>練習日曆 · 換遊戲券玩益智遊戲</small><span class="bp">🏆 ${P.tw || 0} · 🎮 ${rwTickets()} 張</span></div></button><button class="bk gvbk" data-act="openvc"><div class="art">${ART.coverVc()}</div><div class="bt"><b>單字專項訓練</b><span class="zh">Vocabulary</span><small>期末考 Module 3、4 · 單字、字形變化</small><span class="bp">${VC_COUNT.filter(s => P.done[s.pid]).length} / ${VC_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="opengm"><div class="art">${ART.coverGm()}</div><div class="bt"><b>文法專項訓練</b><span class="zh">Grammar</span><small>期末考 · 搭鷹架、精熟、應用</small><span class="bp">${GM_COUNT.filter(s => P.done[s.pid]).length} / ${GM_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openph"><div class="art">${ART.coverPh()}</div><div class="bt"><b>自然拼讀與拼字</b><span class="zh">Phonics & Spelling</span><small>12/10 小考 · 聽寫、字尾、字首</small><span class="bp">${PH_COUNT.filter(s => P.done[s.pid]).length} / ${PH_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openmb"><div class="art">${ART.coverMb()}</div><div class="bt"><b>📕 我的錯題本</b><span class="zh">Mistake Book</span><small>文法、拼讀、單字、文體視角 · 自動收集</small><span class="bp">${mbTodo().length ? '還有 ' + mbTodo().length + ' 題要加強' : '目前沒有錯題 🎉'}</span></div></button></div></div>`;
+  ${typeof planBanner === 'function' ? planBanner() : ''}<div class="shelf-grid">${BOOKS.map(bk => { const n = bk.countable.filter(s => P.done[s.pid]).length; return `<button class="bk" data-act="openbook" data-b="${bk.id}"><div class="art">${ART[bk.cover]()}</div><div class="bt"><b>${esc(bk.title)}</b><span class="zh">${esc(bk.zh)}</span><small>${esc(bk.pages)} · ${esc(bk.when)}</small><span class="bp">${starsHtml(n > 0)}<span>${n} / ${bk.countable.length}</span></span></div></button>`; }).join('')}<button class="bk gvbk" data-act="opengv"><div class="art">${ART.coverGv()}</div><div class="bt"><b>文體與視角專項訓練</b><span class="zh">Genre &amp; Point of View</span><small>專項練習 · 搞懂文體與視角</small><span class="bp">${GV_COUNT.filter(s => P.done[s.pid]).length} / ${GV_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openrw"><div class="art">${ART.coverRw()}</div><div class="bt"><b>我的獎盃與遊戲</b><span class="zh">Trophies &amp; Games</span><small>練習日曆 · 換遊戲券玩益智遊戲</small><span class="bp">🏆 ${P.tw || 0} · 🎮 ${rwTickets()} 張</span></div></button><button class="bk gvbk" data-act="openvc"><div class="art">${ART.coverVc()}</div><div class="bt"><b>單字專項訓練</b><span class="zh">Vocabulary</span><small>期末考 Module 3、4 · 單字、字形變化</small><span class="bp">${VC_COUNT.filter(s => P.done[s.pid]).length} / ${VC_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="opengm"><div class="art">${ART.coverGm()}</div><div class="bt"><b>文法專項訓練</b><span class="zh">Grammar</span><small>期末考 · 搭鷹架、精熟、應用</small><span class="bp">${GM_COUNT.filter(s => P.done[s.pid]).length} / ${GM_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openph"><div class="art">${ART.coverPh()}</div><div class="bt"><b>自然拼讀與拼字</b><span class="zh">Phonics & Spelling</span><small>12/10 小考 · 聽寫、字尾、字首</small><span class="bp">${PH_COUNT.filter(s => P.done[s.pid]).length} / ${PH_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openwr"><div class="art">${ART.coverWr()}</div><div class="bt"><b>✍️ 寫作訓練</b><span class="zh">Persuasive Essay</span><small>12/10 作文 · 背句型、填規劃表、四篇練習</small><span class="bp">${WR_COUNT.filter(s => P.done[s.pid]).length} / ${WR_COUNT.length} ⭐</span></div></button><button class="bk gvbk" data-act="openmb"><div class="art">${ART.coverMb()}</div><div class="bt"><b>📕 我的錯題本</b><span class="zh">Mistake Book</span><small>文法、拼讀、單字、文體視角 · 自動收集</small><span class="bp">${mbTodo().length ? '還有 ' + mbTodo().length + ' 題要加強' : '目前沒有錯題 🎉'}</span></div></button></div></div>`;
 }
 function showShelf() {
   stopAll(); S.view = 'shelf'; renderShelf();
@@ -4065,6 +4065,7 @@ document.addEventListener('click', async e => {
     case 'opengm': openGm('gm'); break;
     case 'openph': openGm('ph'); break;
     case 'openmb': openMb(); break;
+    case 'openwr': openWr(); break;
     case 'openplan': openGm('plan'); break;
     case 'openrw': openRw(); break;
     case 'tile': { const q = sp.q, st = QSTATE[q.pid]; if (st.done) break; const i = +t.dataset.t; if (st.placed.includes(i)) break; st.placed.push(i); st.wrong = false; speakQuick(q.tiles[i]); checkTiles(sp); break; }
@@ -4938,7 +4939,7 @@ document.addEventListener('keydown', e => { if (S.view === 'vc' && e.key === 'En
 
 
 /* ============ 注音（ㄅㄆㄇ）============ */
-const ZYD = `集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
+const ZYD = `言ㄧㄢˊ雄ㄒㄩㄥˊ固ㄍㄨˋ底ㄉㄧˇ符ㄈㄨˊ修ㄒㄧㄡ劃ㄏㄨㄚˋ抄ㄔㄠ支ㄓ持ㄔˊ至ㄓˋ集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
 const ZY = {}; (function () { const re = /([一-鿿])([ㄅ-ㄯˊˇˋ˙]+)/g; let m; while ((m = re.exec(ZYD))) ZY[m[1]] = m[2]; })();
 /* 破音字／輕聲詞：[正規表示式, 該詞每個字的注音] */
 const ZYP = [
@@ -6028,10 +6029,10 @@ const PLAN = [
   ['12/3', '四', [PL('f1', '單字 W2 綜合闖關', { keys: ['vc.m3w2.mix'], go: ['vc', 'm3w2'] }), PL('f2', '拼讀：字首 un- / re-（搭鷹架＋精熟）', { keys: ['ph.pre.guide', 'ph.pre.drill'], go: ['ph', 'learn', 'pre'] }), PL('f3', '學校單字變化（手打）：項目精熟', { keys: ['ph.sinf.drill'], go: ['ph', 'drill'] }), PL('f4', '名詞所有格、名詞性物主代詞、指示詞：項目精熟', { keys: ['gm.np.drill', 'gm.pp.drill', 'gm.dem.drill'], go: ['gm', 'drill', 'np'] })]],
   ['12/4', '五', [PL('g1', '單字 W3 綜合闖關（單字考到 W3）', { keys: ['vc.m3w3.mix'], go: ['vc', 'm3w3'] }), PL('g2', '閱讀：Big Red Lollipop 口試題（第 2、3 關口說）', { go: ['book', 'lol'] })]],
   ['12/5', '六', [PL('h1', '閱讀：Working with Others 口試題＋閱讀測驗', { go: ['book', 'wwo'] }), PL('h2', '拼讀：聽寫拼字精熟（W1–2 的 16 個字）', { keys: ['ph.spell.drill'], go: ['ph', 'drill'] })]],
-  ['12/6', '日', [PL('i1', '拼讀・拼字檢核卷（像小考）', { keys: ['ph.apply.exam'], go: ['ph', 'apply'] }), PL('i2', '單字全部複習（綜合）', { keys: ['vc.m3all.mix'], go: ['vc', 'm3all'] })]],
-  ['12/7', '一', [PL('j1', '文法段考模擬卷', { keys: ['gm.apply.exam'], go: ['gm', 'apply'] }), PL('j2', '文體與觀點訓練（主旨、觀點、作者目的）', { go: ['genre'] })]],
-  ['12/8', '二', [PL('k1', '弱點補強：「找錯誤」文法＋拼字', { keys: ['gm.apply.fix', 'ph.apply.fix'], go: ['gm', 'apply'] }), PL('k2', '重做還沒拿到星星的關卡', { go: ['trophy'] })]],
-  ['12/9', '三', [PL('l1', '輕鬆複習：每個主題挑一關玩玩看，不加新東西', {}), PL('l2', '整理文具、早點睡覺 🌙', {})]],
+  ['12/6', '日', [PL('w1', '寫作：背第一、三段句型＋題目 1（點心）', { keys: ['wr.p1', 'wr.p3', 'wr.e1'], go: ['wr', 'mem', 1] }), PL('i1', '拼讀・拼字檢核卷（像小考）', { keys: ['ph.apply.exam'], go: ['ph', 'apply'] }), PL('i2', '單字全部複習（綜合）', { keys: ['vc.m3all.mix'], go: ['vc', 'm3all'] })]],
+  ['12/7', '一', [PL('w2', '寫作：背第二段句型＋題目 2（團隊合作）', { keys: ['wr.p2', 'wr.e2'], go: ['wr', 'mem', 2] }), PL('j1', '文法段考模擬卷', { keys: ['gm.apply.exam'], go: ['gm', 'apply'] }), PL('j2', '文體與觀點訓練（主旨、觀點、作者目的）', { go: ['genre'] })]],
+  ['12/8', '二', [PL('w3', '寫作：題目 3（好朋友），自己填規劃表', { keys: ['wr.e3'], go: ['wr', 'essay'] }), PL('k1', '弱點補強：「找錯誤」文法＋拼字', { keys: ['gm.apply.fix', 'ph.apply.fix'], go: ['gm', 'apply'] }), PL('k2', '重做還沒拿到星星的關卡', { go: ['trophy'] })]],
+  ['12/9', '三', [PL('w4', '寫作：題目 4（英雄）模擬考，不看資料', { keys: ['wr.e4'], go: ['wr', 'essay'] }), PL('l1', '輕鬆複習：每個主題挑一關玩玩看，不加新東西', {}), PL('l2', '整理文具、早點睡覺 🌙', {})]],
 ];
 const planDone = t => (t.keys && t.keys.length) ? t.keys.every(k => P.done[k]) : !!(P.plan && P.plan[t.id]);
 const planDays = () => { const n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((PLAN_EXAM - a) / 864e5); };
@@ -6060,6 +6061,7 @@ document.addEventListener('click', e => {
     else if (g[0] === 'vc') { openVc(); try { VC.week = g[1]; VC.tab = 'learn'; vcRender(); } catch (x) { } }
     else if (g[0] === 'book') { openBook(g[1]); }
     else if (g[0] === 'genre') { openGv(); }
+    else if (g[0] === 'wr') { openWr(g[1], g[2]); }
     else if (g[0] === 'trophy') { showShelf(); const b = document.querySelector('[data-act="openrw"]'); b && b.click(); }
   }
 });
@@ -6838,6 +6840,259 @@ ART.coverMb = () => svgWrap(`<rect width="400" height="560" fill="#d6453d"/><cir
   <g stroke="#e0605a" stroke-width="10" stroke-linecap="round" fill="none"><path d="M165 260l40 40M205 260l-40 40"/></g>
   <g stroke="#3a9d6a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M165 360l16 18 36-40"/></g>
   <g stroke="${OUT}" stroke-width="3" stroke-linecap="round"><path d="M165 410h110M165 435h80"/></g>`, '錯題本', '0 0 400 560');
+/* ============ 寫作訓練：說服性作文（Persuasive Essay）============ */
+const WR = { tab: 'mem', pi: 1, mq: null, ei: null, ev: false, act: null, shift: false };
+const WR_COUNT = ['wr.p1', 'wr.p2', 'wr.p3', 'wr.e1', 'wr.e2', 'wr.e3', 'wr.e4'].map(pid => ({ pid }));
+const WR_PAR = [{ id: 1, t: '第一段 引言', en: 'Introduction', cue: '問・想・說' }, { id: 2, t: '第二段 主體', en: 'Main Body', cue: '看・能・幫' }, { id: 3, t: '第三段 結論', en: 'Conclusion', cue: '確定・同意・相信' }];
+const WR_S = [
+  { p: 1, cue: '問', tpl: 'What is your favorite ____?', zh: '你最喜歡的____是什麼？', ex: 'What is your favorite treat?' },
+  { p: 1, cue: '想', tpl: 'I {think|feel|believe} that ____ {are|is} the best ____.', zh: '我覺得／相信____是最好的____。', ex: 'I believe that cookies are the best treat.' },
+  { p: 1, cue: '說', tpl: 'Let me {explain why|persuade you}.', zh: '讓我來解釋為什麼／說服你。', ex: 'Let me explain why.' },
+  { p: 2, cue: '看', tpl: '{They look|It looks} ____, but {they are|it is} not ____.', zh: '它們看起來____，但是不____。', ex: 'They look small, but they are not boring.' },
+  { p: 2, cue: '看', tpl: '{They have|It has} {a|an} ____.', zh: '它們有____。', ex: 'They have a sweet smell.' },
+  { p: 2, cue: '能', tpl: '{They can|It can} ____.', zh: '它們可以____。', ex: 'They can make everyone smile.' },
+  { p: 2, cue: '能', tpl: 'It is fun to watch {them|it} ____.', zh: '看它們____很好玩。', ex: 'It is fun to watch them bake in the oven.' },
+  { p: 2, cue: '幫', tpl: '{They are|It is} helpful because ____.', zh: '它們很有幫助，因為____。', ex: 'They are helpful because we can invite friends to share them.' },
+  { p: 2, cue: '幫', tpl: '{They help|It helps} people ____.', zh: '它們幫助人們____。', ex: 'They help people feel happy.' },
+  { p: 3, cue: '確定', tpl: "After reading this essay, I'm sure you agree.", zh: '讀完這篇文章，我確定你同意。', ex: "After reading this essay, I'm sure you agree." },
+  { p: 3, cue: '同意', tpl: "Don't you agree that ____ {are|is} the best?", zh: '你不同意____是最好的嗎？', ex: "Don't you agree that cookies are the best?", re: /^don't you agree that .+? (?:are|is) the best(?: .+?)?\?$/i },
+  { p: 3, cue: '相信', tpl: 'I believe that you agree.', zh: '我相信你同意。', ex: 'I believe that you agree.' },
+];
+const wrFirst = t => t.replace(/\{([^|}]+)[^}]*\}/g, '$1');
+const wrDisp = t => esc(t).replace(/\{([^}]+)\}/g, (m, a) => `<i class="wra">${a.split('|').join(' / ')}</i>`).replace(/____/g, '<span class="wrb">____</span>');
+function wrRe(s) {
+  if (s.re) return s.re;
+  const r = s.tpl.replace(/[.*+?^$()\[\]\\]/g, '\\$&').replace(/\{([^}]+)\}/g, '(?:$1)').replace(/____/g, '.+?').replace(/ /g, '\\s+');
+  return new RegExp('^' + r + '$', 'i');
+}
+const wrNorm = v => String(v || '').trim().replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ');
+function wrCheck(s, v) { v = wrNorm(v); if (!wrRe(s).test(v)) return 'bad'; if (!/^[A-Z]/.test(v)) return 'cap'; return 'ok'; }
+/* ---------- 四篇題目 ---------- */
+const WR_ADJ_M3 = ['greedy', 'threatening', 'musical', 'booming', 'respectful', 'exhausted'];
+const WR_ADJ = new Set('small simple round sweet colorful plain boring hard messy exciting fun busy strong easy fast loud nice bright yummy crunchy soft warm big long short happy brave kind smart gentle tired serious fluffy cute friendly funny quiet clear fresh safe healthy full golden proud lonely scary lazy tiny huge heavy light sticky salty tasty useful special different new old careful polite helpful lovely beautiful cool great good'.split(' ').concat(WR_ADJ_M3));
+const WR_E = [
+  { id: 'e1', n: 1, book: 'Gingerbread for Liberty!', theme: '點心', ttl: 'Which treat is the best to share with others?', cat: 'treat', choices: ['cookies', 'cupcakes', 'pancakes', 'muffins', 'popcorn', 'lollipops'],
+    bank: { adj: ['small', 'simple', 'round', 'sweet', 'colorful', 'plain', 'boring', 'messy'], have: ['sweet smell', 'crunchy top', 'soft middle', 'yummy taste', 'nice shape', 'bright color'], can: ['make everyone smile', 'bring friends together', 'fill our tummies', 'be made at home', 'be shared with others'], watch: ['bake in the oven', 'get golden brown', 'pop in the pot', 'rise in the oven', 'disappear fast'], because: ['we can invite friends to share them', 'they taste so good', 'they make people happy', 'we can make them together'], help: ['feel happy', 'share with friends', 'work as a team', 'feel full', 'smile'] },
+    model: 'cookies', mdl: { look: 'small', not: 'boring', have: 'sweet smell', can: 'make everyone smile', watch: 'bake in the oven', because: 'we can invite friends to share them', help: 'feel happy' } },
+  { id: 'e2', n: 2, book: 'Working with Others', theme: '團隊合作', ttl: 'Which team sport is the best to play with friends?', cat: 'team sport', choices: ['soccer games', 'basketball games', 'volleyball games', 'relay races', 'tug-of-war games'],
+    bank: { adj: ['simple', 'fast', 'exciting', 'busy', 'fun', 'strong', 'easy', 'hard'], have: ['big field', 'loud fans', 'fast players', 'strong teams', 'big ball', 'clear rules'], can: ['teach us to work as a team', 'make us strong', 'make us run fast', 'bring friends together', 'help us practice'], watch: ['weave past the players', 'whiz down the field', 'jump high', 'practice together', 'pass the ball'], because: ['players learn to be respectful', 'we help each other', 'we practice together', 'we learn many skills'], help: ['make new friends', 'stay healthy', 'learn new skills', 'work together', 'feel proud'] },
+    model: 'soccer games', mdl: { look: 'simple', not: 'easy', have: 'big field', can: 'teach us to work as a team', watch: 'weave past the players', because: 'players learn to be respectful', help: 'make new friends' } },
+  { id: 'e3', n: 3, book: 'Pepita and the Bully', theme: '好朋友', ttl: 'Which pet is the best friend?', cat: 'pet', choices: ['dogs', 'cats', 'rabbits', 'hamsters', 'fish', 'birds'],
+    bank: { adj: ['big', 'small', 'fluffy', 'soft', 'cute', 'friendly', 'funny', 'quiet'], have: ['soft fur', 'big eyes', 'long ears', 'short tails', 'bright wings', 'loud voices'], can: ['run and play fetch', 'jump and climb', 'sing sweet songs', 'sleep on my lap', 'learn new tricks'], watch: ['wander around the park', 'scurry across the floor', 'run in circles', 'jump high', 'play with a ball'], because: ['they keep me company', 'they are happy to see me', 'they listen to me', 'they make me laugh'], help: ['feel brave', 'feel happy', 'make friends', 'stay active', 'feel less lonely'] },
+    model: 'dogs', mdl: { look: 'big', not: 'threatening', have: 'soft fur', can: 'run and play fetch', watch: 'wander around the park', because: 'they keep me company', help: 'feel brave' } },
+  { id: 'e4', n: 4, book: 'Be a Hero! Work It Out!', theme: '英雄', ttl: 'Who is the best community hero?', cat: 'community hero', choices: ['firefighters', 'teachers', 'doctors', 'police officers', 'bakers', 'farmers'],
+    bank: { adj: ['serious', 'strong', 'kind', 'busy', 'brave', 'smart', 'gentle', 'tired'], have: ['red truck', 'long hose', 'big heart', 'white coat', 'warm oven', 'green field'], can: ['whiz down the road', 'save people from danger', 'teach us new things', 'bake yummy bread', 'grow fresh food'], watch: ['practice with a hose', 'work as a team', 'teach in class', 'bake fresh bread', 'plant seeds'], because: ['they save people from danger', 'they teach us every day', 'they keep us healthy', 'they work hard for us'], help: ['stay safe', 'learn new things', 'feel better', 'eat good food', 'feel brave'] },
+    model: 'firefighters', mdl: { look: 'serious', not: 'scary', have: 'red truck', can: 'whiz down the road', watch: 'practice with a hose', because: 'they save people from danger', help: 'stay safe' } },
+];
+const WR_FIELDS = [['look', '看', '它們看起來'], ['not', '看', '但是不'], ['have', '看', '它們有一個'], ['can', '能', '它們可以'], ['watch', '能', '看它們…很好玩'], ['because', '幫', '很有幫助，因為'], ['help', '幫', '它們幫助人們']];
+const WR_M3 = /\b(belong|bob|bundle|company|greed|invit|music|plead|scream|scurr|shov|snak|weav|scoot|argu|blam|boom|exhaust|mope|persua|practic|respect|skill|strut|threat|wander|whiz|brew)/i;
+const wrE = id => WR_E.find(e => e.id === id);
+const wrCap = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+const wrSt = id => { P.wr = P.wr || { es: {} }; P.wr.es = P.wr.es || {}; return P.wr.es[id] || (P.wr.es[id] = { n: '', v: 'believe', ex: 'explain', ttl: '', f: {}, ck: {} }); };
+const wrClean = v => String(v || '').trim().replace(/[.!?]+$/, '');
+function wrEssay(E, st) {
+  const n = st.n, f = k => wrClean(st.f[k]), cat = E.cat;
+  const t = st.ttl || ('Amazing ' + wrCap(n));
+  const p1 = `What is your favorite ${cat}? I ${st.v} that ${n} are the best ${cat}. Let me ${st.ex === 'persuade' ? 'persuade you' : 'explain why'}.`;
+  const art = /^[aeiou]/i.test(f('have')) ? 'an' : 'a';
+  const p2 = `They look ${f('look')}, but they are not ${f('not')}. They have ${art} ${f('have')}. They can ${f('can')}. It is fun to watch them ${f('watch')}. They are helpful because ${f('because')}. They help people ${f('help')}.`;
+  const p3 = `After reading this essay, I'm sure you agree. Don't you agree that ${n} are the best ${cat}? I believe that you agree.`;
+  return { t, ps: [p1, p2, p3] };
+}
+function wrReady(st) { return !!st.n && WR_FIELDS.every(([k]) => wrClean(st.f[k])); }
+function wrAuto(E, st) {
+  const own = WR_FIELDS.map(([k]) => wrClean(st.f[k])).join(' ').toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  const adjs = [...new Set(own.filter(w => WR_ADJ.has(w)))];
+  const all = wrEssay(E, st); const txt = all.ps.join(' ');
+  const m3 = [...new Set((txt.match(/[A-Za-z']+/g) || []).filter(w => WR_M3.test(w)).map(x => x.toLowerCase()))];
+  return { adjs, m3: WR_M3.test(txt) ? m3 : [], okAdj: adjs.length >= 3 || !!st.ck.adj, okM3: WR_M3.test(txt), ready: wrReady(st) };
+}
+function wrMark(E, st) {
+  const all = wrEssay(E, st); const adjs = new Set(wrAuto(E, st).adjs);
+  const hl = s => esc(s).replace(/[A-Za-z']+/g, w => WR_M3.test(w) ? `<span class="wrc">${w}</span>` : adjs.has(w.toLowerCase()) ? `<u>${w}</u>` : w);
+  return `<div class="wrpaper"><div class="wrtt">${esc(all.t)}</div>${all.ps.map(p => `<p>${hl(p)}</p>`).join('')}</div>`;
+}
+/* ---------- 背句型：題目 ---------- */
+const wrSh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function wrMakeQs(pi) {
+  const ss = WR_S.map((s, i) => Object.assign({ i }, s)).filter(s => s.p === pi), qs = [];
+  ss.forEach(s => {
+    const toks = wrFirst(s.tpl).split(' ').map(w => ({ w, slot: w.indexOf('____') >= 0 }));
+    const fx = toks.filter(t => !t.slot).map(t => t.w);
+    qs.push({ k: 'tile', s, toks, pos: 0, chips: wrSh(fx.map((w, j) => ({ w, id: j }))).map((c, j) => Object.assign(c, { used: false })), mist: 0 });
+  });
+  ss.forEach(s => qs.push({ k: 'type', s, val: '', tries: 0, hint: 0, st: null }));
+  return { pi, qs, i: 0, done: false, helped: false };
+}
+function wrTileNext(q) { while (q.pos < q.toks.length && q.toks[q.pos].slot) q.pos++; }
+/* ---------- 畫面 ---------- */
+function wrTabs() { return `<div class="gvtabs">${[['mem', '🧠 背句型'], ['essay', '✍️ 四篇作文'], ['vocab', '🔤 作文單字']].map(([k, l]) => `<button data-y="tab" data-v="${k}" class="${WR.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+function wrKbHtml() {
+  const k = l => [...l].map(c => `<button class="kk" data-y="kk" data-k="${c}">${WR.shift ? c.toUpperCase() : c}</button>`).join('');
+  return `<div class="kb vkb wrkbd"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr"><button class="kk wide ${WR.shift ? 'on' : ''}" data-y="kk" data-k="SHIFT">⇧</button>${k('zxcvbnm')}<button class="kk wide" data-y="kk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr">${[',', '.', '?', '!', "'", '-'].map(c => `<button class="kk" data-y="kk" data-k="${c}">${c}</button>`).join('')}<button class="kk wide" style="flex:2" data-y="kk" data-k=" ">空白</button>${WR.mq ? '<button class="kk go" data-y="kk" data-k="GO">檢查</button>' : ''}</div></div>`;
+}
+function wrMem() {
+  if (WR.mq) return wrQuiz();
+  const pa = WR_PAR.find(p => p.id === WR.pi), ss = WR_S.filter(s => s.p === WR.pi), key = 'wr.p' + WR.pi;
+  const chips = `<div class="gvtabs vwk">${WR_PAR.map(p => `<button data-y="par" data-v="${p.id}" class="${WR.pi === p.id ? 'on' : ''}">${p.t} ${P.done['wr.p' + p.id] ? '⭐' : ''}</button>`).join('')}</div>`;
+  return `<div class="gvc"><h3>🧠 把 12 句固定句型背起來</h3><p>寫作文就是把空格填進這 12 句。每一段有一句<b>口訣</b>，看到口訣就想起句子。底線 <span class="wrb">____</span> 是每篇不一樣、自己要換的地方。先看懂、聽幾遍，再按下面的按鈕練習。</p></div>${chips}
+  <div class="gvc"><h3>${pa.t}（${pa.en}）　口訣：${pa.cue}</h3>${ss.map(s => `<div class="wrs"><span class="wrcue">${s.cue}</span><div class="wrt"><div class="wren">${wrDisp(s.tpl)}</div><div class="wrzh">${esc(s.zh)}</div></div><button class="btn sm" data-y="say" data-s="${esc(s.ex)}">🔊</button></div>`).join('')}
+  <p class="wrex">例：${ss.map(s => esc(s.ex)).join(' ')}</p>
+  <div class="tctl"><button class="btn pri" data-y="start">🎯 開始練習（${ss.length * 2} 題）</button><span>${starsHtml(!!P.done[key])} ${P.reps[key] ? '🏅' + P.reps[key] : ''}</span></div>
+  <p><small>先排句子（${ss.length} 題），再自己默寫（${ss.length} 題）。默寫不用提示就全部寫對，就拿星星。</small></p></div>`;
+}
+function wrQuiz() {
+  const z = WR.mq; if (z.done) return wrSummary();
+  const q = z.qs[z.i], s = q.s, N = z.qs.length, nt = z.qs.filter(x => x.k === 'tile').length;
+  const head = `<div class="tctl"><button class="btn sm" data-y="back">← 離開</button><span class="gvprog">${WR_PAR.find(p => p.id === z.pi).t}・${q.k === 'tile' ? '🧩 排句子' : '⌨️ 默寫'}・第 ${z.i + 1} / ${N} 題</span></div><div class="gvbar"><i style="width:${z.i / N * 100}%"></i></div>`;
+  if (q.k === 'tile') {
+    const fin = q.pos >= q.toks.length, row = q.toks.map((t, j) => `<span class="wrtk ${t.slot ? 'slot' : j < q.pos ? 'on' : ''}">${t.slot ? t.w.replace(/____/, '＿＿＿') : (j < q.pos ? esc(t.w) : '')}</span>`).join('');
+    return head + `<div class="gvc"><p class="wrcue2">口訣「${s.cue}」　${esc(s.zh)}</p><div class="wrrow">${row}</div>
+    ${fin ? `<div class="gvfb ok"><b>🎉 排好了！</b><p>${wrDisp(s.tpl)}</p><div class="tctl"><button class="btn sm" data-y="say" data-s="${esc(s.ex)}">🔊 聽聽看</button><button class="btn pri" data-y="next">下一題 →</button></div></div>` : `<div class="wrchips">${q.chips.map(c => `<button class="gvopt wrchip${c.used ? ' dim' : ''}" data-y="tchip" data-i="${c.id}" ${c.used ? 'disabled' : ''}><b>${esc(c.w)}</b></button>`).join('')}</div><p><small>按順序點字。底線的地方是自己要換的內容，會自動跳過。</small></p>`}</div>`;
+  }
+  const first = wrFirst(s.tpl).split(' '), hintTxt = q.hint === 0 ? '' : q.hint === 1 ? `<div class="vhint">💡 開頭：<b>${esc(first.slice(0, 2).join(' '))} …</b></div>` : `<div class="vhint">💡 這一句是：<b>${wrDisp(s.tpl)}</b></div>`;
+  const msg = q.st === 'ok' ? `<div class="gvfb ok"><b>${q.hint ? '🌱 寫對了！有用提示，下次試著不看。' : '🎉 寫對了！'}</b><p>${esc(wrNorm(q.val))}</p><div class="tctl"><button class="btn sm" data-y="say" data-s="${esc(wrNorm(q.val))}">🔊</button><button class="btn pri" data-y="next">${z.i === N - 1 ? '看成績 →' : '下一題 →'}</button></div></div>`
+    : q.st === 'cap' ? `<div class="gvfb no"><b>快對了！</b><p>句子開頭要用大寫字母。按 ⇧ 再打第一個字。</p></div>`
+      : q.st === 'bad' ? `<div class="gvfb no"><b>🌱 再想想看～</b><p>跟口訣「${s.cue}」想一想，可以按 💡 看提示。標點符號也要打喔。</p></div>` : '';
+  return head + `<div class="gvc"><p class="wrcue2">口訣「${s.cue}」　${esc(s.zh)}</p>${hintTxt}<div class="vtype"><input id="wrq" class="vinput ${q.st === 'ok' ? 'good' : q.st ? 'bad' : ''}" readonly inputmode="none" value="${esc(q.val)}" placeholder="把整句寫出來（底線要換成自己的字）"></div>${msg}
+  ${q.st === 'ok' ? '' : `<div class="tctl"><button class="btn pri" data-y="check">檢查</button><button class="btn" data-y="hint" ${q.hint >= 2 ? 'disabled' : ''}>💡 提示</button></div>${wrKbHtml()}`}</div>`;
+}
+function wrSummary() {
+  const z = WR.mq, ty = z.qs.filter(q => q.k === 'type'), helped = ty.some(q => q.hint), wr = z.qs.reduce((a, q) => a + (q.mist || 0) + (q.tries || 0), 0);
+  return `<div class="gvc gvwin"><h3>🧠 ${WR_PAR.find(p => p.id === z.pi).t}：完成</h3><p class="gvbig">${ty.length} <small>/ ${ty.length}</small></p><p>${helped ? '🌱 有用到提示，下次不看提示全部寫對，就能拿星星。' : '✅ 沒用提示全部寫對！'}　（修正次數：${wr}）</p>
+  <div class="gvlist">${ty.map(q => `<div class="gvrow ${q.hint ? 'help' : 'ok'}"><span>${q.hint ? '🌱' : '✅'}</span><div>${esc(wrNorm(q.val))}</div></div>`).join('')}</div>
+  <div class="tctl"><button class="btn" data-y="back">回到句型</button><button class="btn pri" data-y="start">再練一次</button>${z.pi < 3 ? `<button class="btn pri" data-y="par" data-v="${z.pi + 1}" data-go="1">下一段 →</button>` : ''}</div></div>`;
+}
+function wrFinishMem() {
+  const z = WR.mq, key = 'wr.p' + z.pi, helped = z.qs.some(q => q.k === 'type' && q.hint); z.done = true;
+  if (!helped) { const first = !P.done[key]; P.done[key] = 1; P.reps[key] = (P.reps[key] || 0) + 1; logWin('寫作：' + WR_PAR.find(p => p.id === z.pi).t + '句型', P.reps[key]); saveP(); updStars(); wrRender(); celebrate('🏆 句型背熟了！', first ? '得到一顆星星！' : '練習章 +1 🏅', 40); return; }
+  saveP(); wrRender(); encourage();
+}
+/* ---------- 四篇作文 ---------- */
+function wrEssayList() {
+  return `<div class="gvc"><h3>✍️ 四篇模擬作文</h3><p>照老師的格子，一步一步填：<b>選題目 → 填規劃表 → 看作文 → 用手抄在紙上</b>。考試是手寫，所以最後一定要自己抄一遍。檢查表全部過關再手寫抄好，就拿星星。</p></div>
+  <div class="gvgrid">${WR_E.map(E => { const st = wrSt(E.id), key = 'wr.' + E.id; return `<button class="gvc gitem rnd" data-y="esel" data-v="${E.id}"><span class="ri">${['🍪', '⚽', '🐶', '🧑‍🚒'][E.n - 1]}</span><b>題目 ${E.n}：${E.theme}</b><small>${esc(E.ttl)}<br>（${esc(E.book)}）</small><span class="rs">${starsHtml(!!P.done[key])} ${st.n ? '已選：' + esc(st.n) : '還沒開始'}</span></button>`; }).join('')}</div>`;
+}
+const wrChips = (arr, cur, a, extra) => arr.map(x => `<button class="btn sm wrcp${cur === x ? ' pri' : ''}" data-y="${a}" data-v="${esc(x)}"${extra || ''}>${esc(x)}</button>`).join(' ');
+function wrPlan(E) {
+  const st = wrSt(E.id), n = st.n || '____', cat = E.cat, F = k => `<input class="vinput wrin${WR.act === k ? ' act' : ''}" data-y="fld" data-f="${k}" readonly inputmode="none" value="${esc(st.f[k] || '')}" placeholder="…">`;
+  const bank = k => { if (WR.act !== k) return ''; const b = E.bank; const list = k === 'look' || k === 'not' ? b.adj : b[k]; return `<div class="wrbank"><small>點一個詞放進去，也可以自己用下面的鍵盤打：</small><br>${wrChips(list, st.f[k], 'chip')}${k === 'look' || k === 'not' ? `<br><small>Module 3 形容詞：</small> ${wrChips(WR_ADJ_M3, st.f[k], 'chip')}` : ''}</div>`; };
+  return `<div class="tctl"><button class="btn sm" data-y="eback">← 回題目列表</button><span class="gvprog">題目 ${E.n}：${E.theme}（${esc(E.book)}）</span></div>
+  <div class="gvc"><p class="qtext" style="font-family:var(--f-read)"><b>Persuasive Essay: ${esc(E.ttl)}</b></p><p><small>① 選一個你最想說服大家的：</small></p><div>${wrChips(E.choices, st.n, 'enoun')}</div>
+  <p><small>標題（Title）：</small></p><div>${wrChips(st.n ? ['Amazing ' + wrCap(st.n), 'The Best ' + wrCap(cat), 'Great ' + wrCap(st.n)] : [], st.ttl || ('Amazing ' + wrCap(st.n)), 'ettl')}</div></div>
+  <div class="gvc"><h3>第一段 引言　<small>問・想・說</small></h3><p class="wrl2">What is your favorite ${cat}?</p><p class="wrl2">I ${wrChips(['think', 'feel', 'believe'], st.v, 'ev')} that <b>${esc(n)}</b> are the best ${cat}.</p><p class="wrl2">Let me ${wrChips(['explain why', 'persuade you'], st.ex === 'persuade' ? 'persuade you' : 'explain why', 'eex')}.</p></div>
+  <div class="gvc"><h3>第二段 主體　<small>看・能・幫</small></h3><p><small>點格子，會出現可以選的詞；也可以用鍵盤自己打。</small></p>
+  <div class="wrl2">① They look ${F('look')}, but they are not ${F('not')}. ${bank('look')}${bank('not')}</div>
+  <div class="wrl2">② They have a ${F('have')}. ${bank('have')}</div>
+  <div class="wrl2">③ They can ${F('can')}. ${bank('can')}</div>
+  <div class="wrl2">④ It is fun to watch them ${F('watch')}. ${bank('watch')}</div>
+  <div class="wrl2">⑤ They are helpful because ${F('because')}. ${bank('because')}</div>
+  <div class="wrl2">⑥ They help people ${F('help')}. ${bank('help')}</div>
+  <p><button class="btn sm" data-y="model">💡 看範例（${esc(E.model)}）</button></p></div>
+  <div class="gvc"><h3>第三段 結論　<small>確定・同意・相信</small></h3><p class="wrl2">After reading this essay, I'm sure you agree.<br>Don't you agree that <b>${esc(n)}</b> are the best ${cat}?<br>I believe that you agree.</p></div>
+  <div class="tctl"><button class="btn pri" data-y="eview" ${wrReady(st) ? '' : 'disabled'}>看我的作文 →</button>${wrReady(st) ? '' : '<small>先選題目，並把六個格子都填好。</small>'}</div>${WR.act ? wrKbHtml() : ''}`;
+}
+function wrView(E) {
+  const st = wrSt(E.id), A = wrAuto(E, st), all = wrEssay(E, st), key = 'wr.' + E.id;
+  const row = (ok, t, note) => `<div class="wrck ${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><div>${t}${note ? `<small>${note}</small>` : ''}</div></div>`;
+  const man = (k, t) => `<div class="wrck ${st.ck[k] ? 'ok' : ''}"><button class="wrtick" data-y="eck" data-k="${k}">${st.ck[k] ? '✅' : '⬜'}</button><div>${t}</div></div>`;
+  const allOk = A.ready && A.okAdj && A.okM3 && st.ck.indent && st.ck.spell && st.ck.punct;
+  return `<div class="tctl"><button class="btn sm" data-y="eedit">← 回去改</button><span class="gvprog">題目 ${E.n}：我的作文</span></div>
+  <div class="gvc"><p><small>畫底線 = 形容詞，紅圈 = Module 3 單字。</small></p>${wrMark(E, st)}<div class="tctl"><button class="btn" data-y="say" data-s="${esc(all.ps.join(' '))}">🔊 讀給我聽</button></div></div>
+  <div class="gvc"><h3>✅ 老師的檢核表</h3>
+  ${row(true, '用問句和意見句開頭（What is your favorite…? / I believe that…）')}
+  ${row(A.ready, '三個事實或意見，每個都有支持細節')}
+  ${man('indent', '三段開頭都空兩格（手寫時再檢查）')}
+  ${row(A.okM3, '至少一個 Module 3 單字' + (A.okM3 ? '：' + esc(A.m3.join('、')) : ''), A.okM3 ? '' : '還沒有，回去格子放一個，例如 persuade、practice、skill、respectful。')}
+  ${row(A.adjs.length >= 3, '至少三個不同的形容詞' + (A.adjs.length ? '：' + esc(A.adjs.join('、')) : ''), A.adjs.length >= 3 ? '' : `目前只找到 ${A.adjs.length} 個，還要 ${3 - A.adjs.length} 個。如果你用了別的形容詞，也可以自己數過後`) + (A.adjs.length < 3 ? `<button class="btn sm" data-y="eck" data-k="adj">${st.ck.adj ? '✅ 我自己數過有 3 個' : '⬜ 我自己數過有 3 個'}</button>` : '')}
+  ${man('spell', '單字都拼對了（特別看 persuade、respectful、exhausted、practice）')}
+  ${man('punct', '每句開頭大寫、句尾有標點、句號後面空一格')}
+  </div>
+  <div class="gvc"><h3>✍️ 最後一步：用手抄在紙上</h3><p>考試是手寫，所以要用鉛筆把這篇抄一遍（三段，每段開頭空兩格），抄的時候看一眼標點和空格。</p>
+  <div class="wrck ${st.done ? 'ok' : ''}"><button class="wrtick" data-y="edone" ${allOk ? '' : 'disabled'}>${st.done ? '✅' : '⬜'}</button><div>我已經用手寫抄好了${allOk ? '' : '<small>上面的檢核表全部打勾後，才能按這裡。</small>'}</div></div>
+  ${P.done[key] ? `<p>${starsHtml(true)} 這一篇完成了！${P.reps[key] ? '🏅 ' + P.reps[key] : ''}</p>` : ''}</div>`;
+}
+function wrVocab() {
+  const L = [['greedy', '貪心的', 'They look greedy, but they are not mean.'], ['threatening', '有威脅性的', 'They look big, but they are not threatening.'], ['musical', '音樂的', 'They have a musical voice.'], ['booming', '洪亮的', 'They have a booming voice.'], ['respectful', '有禮貌的', 'They are respectful to every person.'], ['exhausted', '筋疲力盡的', 'After a long day, we feel exhausted, but we feel proud.'],
+    ['persuade', '說服', 'Let me persuade you.'], ['practice', '練習', 'It is fun to watch them practice.'], ['skill', '技能', 'They have many skills.'], ['belong', '屬於', 'They belong to a team.'], ['invite', '邀請', 'We can invite friends to join us.'], ['company', '陪伴', 'They keep me company.'], ['bundle', '一捆', 'They bring a bundle of joy.'], ['wander', '漫步', 'It is fun to watch them wander around.'], ['whiz', '飛快掠過', 'They can whiz down the road.'], ['scurry', '小跑步', 'They scurry across the floor.'], ['strut', '昂首闊步', 'They strut like kings.'], ['weave', '穿梭', 'They can weave through the players.']];
+  return `<div class="gvc"><h3>🔤 作文可以用的 Module 3 單字</h3><p>每篇要圈一個 Module 3 單字、畫三個形容詞。前 6 個是形容詞（畫底線），後面是動詞和名詞（拿來圈起來）。點 🔊 聽句子。</p></div>
+  <div class="gvgrid">${L.map(([w, zh, s], i) => `<div class="gvc vcard${i < 6 ? '' : ''}"><div class="vh"><b class="vw">${w}</b><span class="vpos">${i < 6 ? 'adj.' : ''}</span><button class="btn sm" data-y="say" data-s="${esc(s)}">🔊</button></div><div class="vzh">${zh}</div><div class="vex">${esc(s)}</div></div>`).join('')}</div>
+  <div class="gvc"><h3>形容詞庫（備用）</h3><p>cute、fluffy、friendly、helpful、useful、smart、strong、fast、funny、yummy、brave、kind、happy、soft、sweet、crunchy</p></div>`;
+}
+function wrRender(keep) {
+  const el = $('#gv'); if (!el || S.view !== 'wr') return; const top = el.scrollTop;
+  let body;
+  if (WR.tab === 'mem') body = wrMem(); else if (WR.tab === 'vocab') body = wrVocab();
+  else { const E = WR.ei && wrE(WR.ei); body = !E ? wrEssayList() : WR.ev ? wrView(E) : wrPlan(E); }
+  el.innerHTML = `<div class="shelf-in gvin"><h1>✍️ 寫作訓練</h1><p>說服性作文（Persuasive Essay）：背句型、填規劃表、寫出三段作文。 <button class="btn sm" data-y="zy">注音：${VC_ZY ? '開' : '關'}</button></p>${WR.mq ? '' : wrTabs()}${body}</div>`;
+  el.scrollTop = keep ? top : 0; el.classList.toggle('zyon', VC_ZY); if (VC_ZY) zyNode(el);
+}
+function openWr(tab, pi) {
+  stopAll(); S.view = 'wr'; S.bookId = null; countable = WR_COUNT; WR.tab = tab || 'mem'; if (pi) WR.pi = pi; WR.mq = null; WR.ei = null; WR.ev = false; WR.act = null;
+  $('#shelf').hidden = true; $('#book').hidden = true; document.querySelector('.pager').hidden = true; $('#gv').hidden = false; $('#starCount').hidden = false;
+  $('#brandTitle').textContent = '寫作訓練'; $('#brandSub').textContent = 'Persuasive Essay'; $('#bShelf').setAttribute('aria-pressed', 'false');
+  document.documentElement.style.setProperty('--fs', S.fs); updStars(); wrRender(); saveP();
+}
+/* ---------- 鍵盤 ---------- */
+function wrTarget() {
+  if (WR.mq) { const q = WR.mq.qs[WR.mq.i]; if (q.k !== 'type' || q.st === 'ok') return null; return { get: () => q.val, set: v => { q.val = v; q.st = null; const i = $('#wrq'); if (i) i.value = v; }, q }; }
+  if (WR.ei && !WR.ev && WR.act) { const st = wrSt(WR.ei); return { get: () => st.f[WR.act] || '', set: v => { st.f[WR.act] = v; const i = document.querySelector(`#gv [data-f="${WR.act}"]`); if (i) i.value = v; saveP(); } }; }
+  return null;
+}
+function wrShiftSync() { document.querySelectorAll('#gv .wrkbd [data-k]').forEach(b => { const k = b.dataset.k; if (/^[a-z]$/.test(k)) b.textContent = WR.shift ? k.toUpperCase() : k; if (k === 'SHIFT') b.classList.toggle('on', WR.shift); }); }
+function wrKey(k) {
+  const T = wrTarget(); if (!T) return; let v = T.get();
+  if (k === 'SHIFT') { WR.shift = !WR.shift; wrShiftSync(); return; }
+  if (k === 'GO') { wrCheckQ(); return; }
+  if (k === 'BACK') v = v.slice(0, -1); else { v += (/^[a-z]$/.test(k) && WR.shift) ? k.toUpperCase() : k; if (/^[a-z]$/.test(k) && WR.shift) { WR.shift = false; wrShiftSync(); } }
+  T.set(v);
+}
+function wrCheckQ() {
+  const z = WR.mq, q = z.qs[z.i]; if (q.k !== 'type' || q.st === 'ok') return;
+  if (!wrNorm(q.val)) { toast('先寫寫看喔～', 1200); return; }
+  q.st = wrCheck(q.s, q.val); if (q.st !== 'ok') { q.tries++; if (q.tries >= 2 && q.hint < 1 && q.st === 'bad') { q.hint = 1; } }
+  else toast('寫對了 ✓', 900);
+  wrRender(true);
+}
+document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('#gv [data-y="kk"]'); if (!t || S.view !== 'wr') return; e.preventDefault(); window.__wkTs = Date.now(); wrKey(t.dataset.k); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('#gv [data-y]'); if (!t || S.view !== 'wr') return; const a = t.dataset.y, z = WR.mq; let keep = false;
+  const E = WR.ei && wrE(WR.ei), st = E && wrSt(E.id);
+  switch (a) {
+    case 'kk': if (Date.now() - (window.__wkTs || 0) > 500) wrKey(t.dataset.k); return;
+    case 'say': speakQuick(t.dataset.s); return;
+    case 'zy': VC_ZY = !VC_ZY; try { localStorage.setItem('vc-zy', VC_ZY ? '1' : '0'); } catch (x) { } break;
+    case 'tab': WR.tab = t.dataset.v; WR.mq = null; WR.ei = null; WR.ev = false; WR.act = null; break;
+    case 'par': WR.pi = +t.dataset.v; WR.mq = null; if (t.dataset.go) WR.mq = wrMakeQs(WR.pi), wrTileNext(WR.mq.qs[0]); break;
+    case 'start': WR.mq = wrMakeQs(WR.mq ? WR.mq.pi : WR.pi); wrTileNext(WR.mq.qs[0]); break;
+    case 'back': WR.mq = null; WR.act = null; stopAll(); break;
+    case 'tchip': { const q = z.qs[z.i], c = q.chips.find(x => x.id === +t.dataset.i); if (!c || c.used) return; wrTileNext(q); if (q.toks[q.pos] && q.toks[q.pos].w === c.w) { c.used = true; q.pos++; wrTileNext(q); } else { q.mist++; toast('再想想看，下一個字是什麼？', 1100); return; } keep = true; break; }
+    case 'next': if (z.i < z.qs.length - 1) { z.i++; const q = z.qs[z.i]; if (q.k === 'tile') wrTileNext(q); } else { wrFinishMem(); return; } WR.shift = z.qs[z.i].k === 'type'; break;
+    case 'check': wrCheckQ(); return;
+    case 'hint': { const q = z.qs[z.i]; q.hint = Math.min(2, q.hint + 1); keep = true; break; }
+    case 'esel': WR.ei = t.dataset.v; WR.ev = false; WR.act = null; break;
+    case 'eback': WR.ei = null; WR.ev = false; WR.act = null; break;
+    case 'enoun': st.n = t.dataset.v; st.ttl = ''; saveP(); keep = true; break;
+    case 'ettl': st.ttl = t.dataset.v; saveP(); keep = true; break;
+    case 'ev': st.v = t.dataset.v; saveP(); keep = true; break;
+    case 'eex': st.ex = t.dataset.v === 'persuade you' ? 'persuade' : 'explain'; saveP(); keep = true; break;
+    case 'fld': WR.act = t.dataset.f; keep = true; break;
+    case 'chip': if (!WR.act) return; st.f[WR.act] = t.dataset.v; saveP(); keep = true; break;
+    case 'model': Object.assign(st.f, E.mdl); if (!st.n) { st.n = E.model; } saveP(); keep = true; break;
+    case 'eview': if (!wrReady(st)) return; WR.ev = true; WR.act = null; break;
+    case 'eedit': WR.ev = false; keep = true; break;
+    case 'eck': st.ck[t.dataset.k] = !st.ck[t.dataset.k]; saveP(); keep = true; break;
+    case 'edone': { const key = 'wr.' + E.id; st.done = true; const first = !P.done[key]; P.done[key] = 1; P.reps[key] = (P.reps[key] || 0) + 1; logWin('寫作：題目 ' + E.n + '（' + E.theme + '）', P.reps[key]); saveP(); updStars(); wrRender(true); celebrate('🏆 作文完成！', first ? '得到一顆星星！' : '練習章 +1 🏅', 50); return; }
+  }
+  wrRender(keep);
+  if (a === 'fld') { const i = document.querySelector('#gv .wrin.act'); i && i.scrollIntoView({ block: 'center' }); }
+});
+(function () { const st = document.createElement('style'); st.textContent = `.wrs{display:flex;gap:10px;align-items:center;margin:10px 0;padding:8px 10px;background:var(--paperL);border-radius:12px}.wrcue{background:#7a4fd0;color:#fff;border-radius:999px;min-width:3.2em;text-align:center;padding:4px 10px;font-weight:800;flex:none}.wrt{flex:1}.wren{font-family:var(--f-read);font-size:1.15em;font-weight:700}.wrzh{color:var(--ink2,#666);font-size:.9em}.wrb{display:inline-block;min-width:3em;border-bottom:3px solid #e0a800;color:#e0a800;text-align:center;font-weight:900}.wra{font-style:normal;background:#ffe9a8;border-radius:6px;padding:0 4px}.wrex{color:#555;font-size:.95em}.wrcue2{font-weight:700}.wrrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:48px}.wrtk{display:inline-block;min-width:2.2em;min-height:2.2em;padding:6px 12px;border-radius:10px;border:3px dashed var(--line);font-family:var(--f-read);font-size:1.15em;font-weight:700;text-align:center}.wrtk.on{border-style:solid;border-color:#2e9e4a;background:#e5f6ea}.wrtk.slot{border-color:#e0a800;color:#e0a800;background:#fff8dc}.wrchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wrchip{min-width:3em}.wrl2{font-family:var(--f-read);font-size:1.1em;line-height:2.1;margin:6px 0}.wrin{display:inline-block;width:11em;max-width:100%;vertical-align:middle;padding:4px 8px}.wrin.act{outline:3px solid #7a4fd0}.wrbank{background:var(--paperL);border-radius:12px;padding:8px 12px;margin:6px 0;line-height:2.2}.wrcp{margin:2px}.wrpaper{background:#fffef8;border:2px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--f-read);font-size:1.15em;line-height:2}.wrpaper p{text-indent:2em;margin:6px 0}.wrtt{text-align:center;font-weight:800;font-size:1.2em}.wrpaper u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#2e7dd6}.wrc{border:2.5px solid #e0605a;border-radius:999px;padding:0 8px}.wrck{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.wrck small{display:block;color:#888}.wrtick{border:0;background:none;font-size:1.5rem;cursor:pointer;padding:0}.wrkbd{position:sticky;bottom:0;z-index:6;background:var(--card,#fff);padding:8px;border-top:3px solid var(--line);border-radius:14px 14px 0 0;margin-top:12px}.kk.on{background:#7a4fd0;color:#fff}.wrkbd .kr{display:flex;gap:4px;justify-content:center;margin:3px 0}`; document.head.appendChild(st); })();
+ART.coverWr = () => svgWrap(`<rect width="400" height="560" fill="#2b7fb8"/><circle cx="330" cy="80" r="110" fill="#4a9bd0" opacity=".7"/><circle cx="50" cy="340" r="90" fill="#4a9bd0" opacity=".5"/>
+  ${txtP(200, 100, 'Persuasive', 54, '#fff')}${txtP(200, 150, 'Essay', 40, '#ffe27a')}
+  <g stroke="${OUT}" stroke-width="4" stroke-linejoin="round"><rect x="85" y="195" width="230" height="280" rx="14" fill="#fff"/></g>
+  <g stroke="#2b7fb8" stroke-width="7" stroke-linecap="round"><path d="M120 250h160M120 290h160M120 330h120M120 370h160M120 410h90"/></g>
+  <g stroke="${OUT}" stroke-width="3" stroke-linejoin="round"><path d="M290 385l50-50 22 22-50 50-28 6z" fill="#ffd966"/><path d="M340 335l12-12 22 22-12 12z" fill="#ff8a8a"/></g>`, '封面：寫作訓練', '0 0 400 560');
 /* ============ 書櫃與開始 ============ */
 const BOOKS = [
   { id: 'lol', kp: 'lol-', title: 'Big Red Lollipop', zh: '大紅棒棒糖', author: 'Rukhsana Khan', pages: 'pp.204–224', when: '上一課', cover: 'cover2', coverBg: '#b3302b', qmode: 'unscramble', startId: 'b1', spreads: SPREADS2, qs: QS2, rt: RT2 },
