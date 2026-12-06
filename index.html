@@ -6841,18 +6841,18 @@ ART.coverMb = () => svgWrap(`<rect width="400" height="560" fill="#d6453d"/><cir
   <g stroke="#3a9d6a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M165 360l16 18 36-40"/></g>
   <g stroke="${OUT}" stroke-width="3" stroke-linecap="round"><path d="M165 410h110M165 435h80"/></g>`, '錯題本', '0 0 400 560');
 /* ============ 寫作訓練：說服性作文（Persuasive Essay）============ */
-const WR = { tab: 'mem', pi: 1, mq: null, ei: null, ev: false, act: null, shift: false };
+const WR = { tab: 'mem', pi: 1, mq: null, ei: null, ev: false, act: null, shift: false, cur: 0, curTmp: null };
 const WR_COUNT = ['wr.p1', 'wr.p2', 'wr.p3', 'wr.e1', 'wr.e2', 'wr.e3', 'wr.e4'].map(pid => ({ pid }));
 const WR_PAR = [{ id: 1, t: '第一段 引言', en: 'Introduction', cue: '問・想・說' }, { id: 2, t: '第二段 主體', en: 'Main Body', cue: '看・能・幫' }, { id: 3, t: '第三段 結論', en: 'Conclusion', cue: '確定・同意・相信' }];
 const WR_S = [
   { p: 1, cue: '問', tpl: 'What is your favorite ____?', zh: '你最喜歡的____是什麼？', ex: 'What is your favorite treat?' },
-  { p: 1, cue: '想', tpl: 'I {think|feel|believe} that ____ {are|is} the best ____.', zh: '我覺得／相信____是最好的____。', ex: 'I believe that cookies are the best treat.' },
+  { p: 1, cue: '想', tpl: 'I {think|feel|believe} that ____ {are|is} the best ____.', zh: '我覺得／相信____是最好的____。', ex: 'I believe that cookies are the best treat.', re: /^i (?:really |truly )?(?:think|feel|believe) that .+? (?:are|is) the best .+?\.$/i },
   { p: 1, cue: '說', tpl: 'Let me {explain why|persuade you}.', zh: '讓我來解釋為什麼／說服你。', ex: 'Let me explain why.' },
   { p: 2, cue: '看', tpl: '{They look|It looks} ____, but {they are|it is} not ____.', zh: '它們看起來____，但是不____。', ex: 'They look small, but they are not boring.' },
   { p: 2, cue: '看', tpl: '{They have|It has} {a|an} ____.', zh: '它們有____。', ex: 'They have a sweet smell.' },
   { p: 2, cue: '能', tpl: '{They can|It can} ____.', zh: '它們可以____。', ex: 'They can make everyone smile.' },
-  { p: 2, cue: '能', tpl: 'It is fun to watch {them|it} ____.', zh: '看它們____很好玩。', ex: 'It is fun to watch them bake in the oven.' },
-  { p: 2, cue: '幫', tpl: '{They are|It is} helpful because ____.', zh: '它們很有幫助，因為____。', ex: 'They are helpful because we can invite friends to share them.' },
+  { p: 2, cue: '能', tpl: 'It is fun to watch {them|it} ____.', zh: '看它們____很好玩。', ex: 'It is fun to watch them bake in the oven.', re: /^it is (?:so |very |really )?fun to watch (?:them|it) .+?\.$/i },
+  { p: 2, cue: '幫', tpl: '{They are|It is} helpful because ____.', zh: '它們很有幫助，因為____。', ex: 'They are helpful because we can invite friends to share them.', re: /^(?:they are|it is) (?:so |very |really )?helpful because .+?\.$/i },
   { p: 2, cue: '幫', tpl: '{They help|It helps} people ____.', zh: '它們幫助人們____。', ex: 'They help people feel happy.' },
   { p: 3, cue: '確定', tpl: "After reading this essay, I'm sure you agree.", zh: '讀完這篇文章，我確定你同意。', ex: "After reading this essay, I'm sure you agree." },
   { p: 3, cue: '同意', tpl: "Don't you agree that ____ {are|is} the best?", zh: '你不同意____是最好的嗎？', ex: "Don't you agree that cookies are the best?", re: /^don't you agree that .+? (?:are|is) the best(?: .+?)?\?$/i },
@@ -6912,6 +6912,11 @@ function wrMark(E, st) {
   const hl = s => esc(s).replace(/[A-Za-z']+/g, w => WR_M3.test(w) ? `<span class="wrc">${w}</span>` : adjs.has(w.toLowerCase()) ? `<u>${w}</u>` : w);
   return `<div class="wrpaper"><div class="wrtt">${esc(all.t)}</div>${all.ps.map(p => `<p>${hl(p)}</p>`).join('')}</div>`;
 }
+function wrEditHtml(v, cur, on, ph) {
+  v = v || ''; let h = '';
+  for (let i = 0; i <= v.length; i++) { if (on && i === cur) h += '<span class="wcar"></span>'; if (i < v.length) h += `<span class="wc" data-i="${i}">${v[i] === ' ' ? '&nbsp;' : esc(v[i])}</span>`; }
+  return v ? h : (h + `<span class="wph">${esc(ph || '…')}</span>`);
+}
 /* ---------- 背句型：題目 ---------- */
 const wrSh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function wrMakeQs(pi) {
@@ -6929,7 +6934,7 @@ function wrTileNext(q) { while (q.pos < q.toks.length && q.toks[q.pos].slot) q.p
 function wrTabs() { return `<div class="gvtabs">${[['mem', '🧠 背句型'], ['essay', '✍️ 四篇作文'], ['vocab', '🔤 作文單字']].map(([k, l]) => `<button data-y="tab" data-v="${k}" class="${WR.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
 function wrKbHtml() {
   const k = l => [...l].map(c => `<button class="kk" data-y="kk" data-k="${c}">${WR.shift ? c.toUpperCase() : c}</button>`).join('');
-  return `<div class="kb vkb wrkbd"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr"><button class="kk wide ${WR.shift ? 'on' : ''}" data-y="kk" data-k="SHIFT">⇧</button>${k('zxcvbnm')}<button class="kk wide" data-y="kk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr">${[',', '.', '?', '!', "'", '-'].map(c => `<button class="kk" data-y="kk" data-k="${c}">${c}</button>`).join('')}<button class="kk wide" style="flex:2" data-y="kk" data-k=" ">空白</button>${WR.mq ? '<button class="kk go" data-y="kk" data-k="GO">檢查</button>' : ''}</div></div>`;
+  return `<div class="kb vkb wrkbd"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr"><button class="kk wide ${WR.shift ? 'on' : ''}" data-y="kk" data-k="SHIFT">⇧</button>${k('zxcvbnm')}<button class="kk wide" data-y="kk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr"><button class="kk" data-y="kk" data-k="LEFT" aria-label="游標左移">◀</button><button class="kk" data-y="kk" data-k="RIGHT" aria-label="游標右移">▶</button>${[',', '.', '?', '!', "'", '-'].map(c => `<button class="kk" data-y="kk" data-k="${c}">${c}</button>`).join('')}<button class="kk wide" style="flex:2" data-y="kk" data-k=" ">空白</button>${WR.mq ? '<button class="kk go" data-y="kk" data-k="GO">檢查</button>' : ''}</div></div>`;
 }
 function wrMem() {
   if (WR.mq) return wrQuiz();
@@ -6954,8 +6959,8 @@ function wrQuiz() {
   const msg = q.st === 'ok' ? `<div class="gvfb ok"><b>${q.hint ? '🌱 寫對了！有用提示，下次試著不看。' : '🎉 寫對了！'}</b><p>${esc(wrNorm(q.val))}</p><div class="tctl"><button class="btn sm" data-y="say" data-s="${esc(wrNorm(q.val))}">🔊</button><button class="btn pri" data-y="next">${z.i === N - 1 ? '看成績 →' : '下一題 →'}</button></div></div>`
     : q.st === 'cap' ? `<div class="gvfb no"><b>快對了！</b><p>句子開頭要用大寫字母。按 ⇧ 再打第一個字。</p></div>`
       : q.st === 'bad' ? `<div class="gvfb no"><b>🌱 再想想看～</b><p>跟口訣「${s.cue}」想一想，可以按 💡 看提示。標點符號也要打喔。</p></div>` : '';
-  return head + `<div class="gvc"><p class="wrcue2">口訣「${s.cue}」　${esc(s.zh)}</p>${hintTxt}<div class="vtype"><input id="wrq" class="vinput ${q.st === 'ok' ? 'good' : q.st ? 'bad' : ''}" readonly inputmode="none" value="${esc(q.val)}" placeholder="把整句寫出來（底線要換成自己的字）"></div>${msg}
-  ${q.st === 'ok' ? '' : `<div class="tctl"><button class="btn pri" data-y="check">檢查</button><button class="btn" data-y="hint" ${q.hint >= 2 ? 'disabled' : ''}>💡 提示</button></div>${wrKbHtml()}`}</div>`;
+  return head + `<div class="gvc"><p class="wrcue2">口訣「${s.cue}」　${esc(s.zh)}</p>${hintTxt}<div class="vtype"><div id="wrq" data-ed="q" data-y="edit" class="vinput wredit ${q.st === 'ok' ? 'good' : q.st ? 'bad' : ''}">${wrEditHtml(q.val, Math.min(WR.cur, q.val.length), q.st !== 'ok', '把整句寫出來（底線要換成自己的字）')}</div></div>${msg}
+  ${q.st === 'ok' ? '' : `<div class="tctl"><button class="btn pri" data-y="check">檢查</button><button class="btn" data-y="hint" ${q.hint >= 2 ? 'disabled' : ''}>💡 提示</button>${q.tries >= 3 ? '<button class="btn sm" data-y="skip">看答案並繼續</button>' : ''}</div>${wrKbHtml()}`}</div>`;
 }
 function wrSummary() {
   const z = WR.mq, ty = z.qs.filter(q => q.k === 'type'), helped = ty.some(q => q.hint), wr = z.qs.reduce((a, q) => a + (q.mist || 0) + (q.tries || 0), 0);
@@ -6975,7 +6980,7 @@ function wrEssayList() {
 }
 const wrChips = (arr, cur, a, extra) => arr.map(x => `<button class="btn sm wrcp${cur === x ? ' pri' : ''}" data-y="${a}" data-v="${esc(x)}"${extra || ''}>${esc(x)}</button>`).join(' ');
 function wrPlan(E) {
-  const st = wrSt(E.id), n = st.n || '____', cat = E.cat, F = k => `<input class="vinput wrin${WR.act === k ? ' act' : ''}" data-y="fld" data-f="${k}" readonly inputmode="none" value="${esc(st.f[k] || '')}" placeholder="…">`;
+  const st = wrSt(E.id), n = st.n || '____', cat = E.cat, F = k => `<div class="vinput wrin wredit${WR.act === k ? ' act' : ''}" data-y="fld" data-f="${k}" data-ed="${k}">${wrEditHtml(st.f[k] || '', Math.min(WR.cur, (st.f[k] || '').length), WR.act === k, '…')}</div>`;
   const bank = k => { if (WR.act !== k) return ''; const b = E.bank; const list = k === 'look' || k === 'not' ? b.adj : b[k]; return `<div class="wrbank"><small>點一個詞放進去，也可以自己用下面的鍵盤打：</small><br>${wrChips(list, st.f[k], 'chip')}${k === 'look' || k === 'not' ? `<br><small>Module 3 形容詞：</small> ${wrChips(WR_ADJ_M3, st.f[k], 'chip')}` : ''}</div>`; };
   return `<div class="tctl"><button class="btn sm" data-y="eback">← 回題目列表</button><span class="gvprog">題目 ${E.n}：${E.theme}（${esc(E.book)}）</span></div>
   <div class="gvc"><p class="qtext" style="font-family:var(--f-read)"><b>Persuasive Essay: ${esc(E.ttl)}</b></p><p><small>① 選一個你最想說服大家的：</small></p><div>${wrChips(E.choices, st.n, 'enoun')}</div>
@@ -7035,16 +7040,24 @@ function openWr(tab, pi) {
 }
 /* ---------- 鍵盤 ---------- */
 function wrTarget() {
-  if (WR.mq) { const q = WR.mq.qs[WR.mq.i]; if (q.k !== 'type' || q.st === 'ok') return null; return { get: () => q.val, set: v => { q.val = v; q.st = null; const i = $('#wrq'); if (i) i.value = v; }, q }; }
-  if (WR.ei && !WR.ev && WR.act) { const st = wrSt(WR.ei); return { get: () => st.f[WR.act] || '', set: v => { st.f[WR.act] = v; const i = document.querySelector(`#gv [data-f="${WR.act}"]`); if (i) i.value = v; saveP(); } }; }
+  if (WR.mq) { const q = WR.mq.qs[WR.mq.i]; if (q.k !== 'type' || q.st === 'ok') return null; return { get: () => q.val, set: v => { q.val = v; q.st = null; wrPaint('q', v, 'q'); }, q }; }
+  if (WR.ei && !WR.ev && WR.act) { const st = wrSt(WR.ei); const k = WR.act; return { get: () => st.f[k] || '', set: v => { st.f[k] = v; wrPaint(k, v, 'f'); saveP(); } }; }
   return null;
+}
+function wrPaint(id, v, kind) {
+  const el = document.querySelector(`#gv [data-ed="${id}"]`); if (!el) return;
+  el.innerHTML = wrEditHtml(v, Math.min(WR.cur, v.length), true, kind === 'q' ? '把整句寫出來（底線要換成自己的字）' : '…');
+  el.classList.remove('good', 'bad');
 }
 function wrShiftSync() { document.querySelectorAll('#gv .wrkbd [data-k]').forEach(b => { const k = b.dataset.k; if (/^[a-z]$/.test(k)) b.textContent = WR.shift ? k.toUpperCase() : k; if (k === 'SHIFT') b.classList.toggle('on', WR.shift); }); }
 function wrKey(k) {
-  const T = wrTarget(); if (!T) return; let v = T.get();
+  const T = wrTarget(); if (!T) return; let v = T.get(); let c = Math.max(0, Math.min(WR.cur, v.length));
   if (k === 'SHIFT') { WR.shift = !WR.shift; wrShiftSync(); return; }
   if (k === 'GO') { wrCheckQ(); return; }
-  if (k === 'BACK') v = v.slice(0, -1); else { v += (/^[a-z]$/.test(k) && WR.shift) ? k.toUpperCase() : k; if (/^[a-z]$/.test(k) && WR.shift) { WR.shift = false; wrShiftSync(); } }
+  if (k === 'LEFT') { WR.cur = Math.max(0, c - 1); T.set(v); return; }
+  if (k === 'RIGHT') { WR.cur = Math.min(v.length, c + 1); T.set(v); return; }
+  if (k === 'BACK') { if (c > 0) { v = v.slice(0, c - 1) + v.slice(c); WR.cur = c - 1; } }
+  else { const ch = (/^[a-z]$/.test(k) && WR.shift) ? k.toUpperCase() : k; v = v.slice(0, c) + ch + v.slice(c); WR.cur = c + 1; if (/^[a-z]$/.test(k) && WR.shift) { WR.shift = false; wrShiftSync(); } }
   T.set(v);
 }
 function wrCheckQ() {
@@ -7058,17 +7071,19 @@ document.addEventListener('pointerdown', e => { const t = e.target.closest && e.
 document.addEventListener('click', e => {
   const t = e.target.closest('#gv [data-y]'); if (!t || S.view !== 'wr') return; const a = t.dataset.y, z = WR.mq; let keep = false;
   const E = WR.ei && wrE(WR.ei), st = E && wrSt(E.id);
+  if (t.classList.contains('wredit')) { const ch = e.target.closest('.wc'); let idx = (t.dataset.ed === 'q' ? z.qs[z.i].val : (st.f[t.dataset.ed] || '')).length; if (ch) { const r = ch.getBoundingClientRect(); idx = +ch.dataset.i + (e.clientX > r.left + r.width / 2 ? 1 : 0); } WR.curTmp = idx; if (t.dataset.ed === 'q') { WR.cur = idx; wrPaint('q', z.qs[z.i].val, 'q'); return; } }
   switch (a) {
     case 'kk': if (Date.now() - (window.__wkTs || 0) > 500) wrKey(t.dataset.k); return;
     case 'say': speakQuick(t.dataset.s); return;
     case 'zy': VC_ZY = !VC_ZY; try { localStorage.setItem('vc-zy', VC_ZY ? '1' : '0'); } catch (x) { } break;
     case 'tab': WR.tab = t.dataset.v; WR.mq = null; WR.ei = null; WR.ev = false; WR.act = null; break;
-    case 'par': WR.pi = +t.dataset.v; WR.mq = null; if (t.dataset.go) WR.mq = wrMakeQs(WR.pi), wrTileNext(WR.mq.qs[0]); break;
-    case 'start': WR.mq = wrMakeQs(WR.mq ? WR.mq.pi : WR.pi); wrTileNext(WR.mq.qs[0]); break;
+    case 'par': WR.pi = +t.dataset.v; WR.mq = null; if (t.dataset.go) { WR.mq = wrMakeQs(WR.pi); wrTileNext(WR.mq.qs[0]); WR.cur = 0; } break;
+    case 'start': WR.mq = wrMakeQs(WR.mq ? WR.mq.pi : WR.pi); wrTileNext(WR.mq.qs[0]); WR.cur = 0; break;
     case 'back': WR.mq = null; WR.act = null; stopAll(); break;
     case 'tchip': { const q = z.qs[z.i], c = q.chips.find(x => x.id === +t.dataset.i); if (!c || c.used) return; wrTileNext(q); if (q.toks[q.pos] && q.toks[q.pos].w === c.w) { c.used = true; q.pos++; wrTileNext(q); } else { q.mist++; toast('再想想看，下一個字是什麼？', 1100); return; } keep = true; break; }
-    case 'next': if (z.i < z.qs.length - 1) { z.i++; const q = z.qs[z.i]; if (q.k === 'tile') wrTileNext(q); } else { wrFinishMem(); return; } WR.shift = z.qs[z.i].k === 'type'; break;
+    case 'next': if (z.i < z.qs.length - 1) { z.i++; const q = z.qs[z.i]; if (q.k === 'tile') wrTileNext(q); } else { wrFinishMem(); return; } WR.shift = z.qs[z.i].k === 'type'; WR.cur = 0; break;
     case 'check': wrCheckQ(); return;
+    case 'skip': { const q = z.qs[z.i]; q.hint = 2; q.st = 'ok'; if (!wrNorm(q.val)) q.val = q.s.ex; break; }
     case 'hint': { const q = z.qs[z.i]; q.hint = Math.min(2, q.hint + 1); keep = true; break; }
     case 'esel': WR.ei = t.dataset.v; WR.ev = false; WR.act = null; break;
     case 'eback': WR.ei = null; WR.ev = false; WR.act = null; break;
@@ -7076,8 +7091,8 @@ document.addEventListener('click', e => {
     case 'ettl': st.ttl = t.dataset.v; saveP(); keep = true; break;
     case 'ev': st.v = t.dataset.v; saveP(); keep = true; break;
     case 'eex': st.ex = t.dataset.v === 'persuade you' ? 'persuade' : 'explain'; saveP(); keep = true; break;
-    case 'fld': WR.act = t.dataset.f; keep = true; break;
-    case 'chip': if (!WR.act) return; st.f[WR.act] = t.dataset.v; saveP(); keep = true; break;
+    case 'fld': WR.act = t.dataset.f; WR.cur = WR.curTmp != null ? WR.curTmp : (st.f[WR.act] || '').length; WR.curTmp = null; keep = true; break;
+    case 'chip': if (!WR.act) return; st.f[WR.act] = t.dataset.v; WR.cur = t.dataset.v.length; saveP(); keep = true; break;
     case 'model': Object.assign(st.f, E.mdl); if (!st.n) { st.n = E.model; } saveP(); keep = true; break;
     case 'eview': if (!wrReady(st)) return; WR.ev = true; WR.act = null; break;
     case 'eedit': WR.ev = false; keep = true; break;
@@ -7087,7 +7102,7 @@ document.addEventListener('click', e => {
   wrRender(keep);
   if (a === 'fld') { const i = document.querySelector('#gv .wrin.act'); i && i.scrollIntoView({ block: 'center' }); }
 });
-(function () { const st = document.createElement('style'); st.textContent = `.wrs{display:flex;gap:10px;align-items:center;margin:10px 0;padding:8px 10px;background:var(--paperL);border-radius:12px}.wrcue{background:#7a4fd0;color:#fff;border-radius:999px;min-width:3.2em;text-align:center;padding:4px 10px;font-weight:800;flex:none}.wrt{flex:1}.wren{font-family:var(--f-read);font-size:1.15em;font-weight:700}.wrzh{color:var(--ink2,#666);font-size:.9em}.wrb{display:inline-block;min-width:3em;border-bottom:3px solid #e0a800;color:#e0a800;text-align:center;font-weight:900}.wra{font-style:normal;background:#ffe9a8;border-radius:6px;padding:0 4px}.wrex{color:#555;font-size:.95em}.wrcue2{font-weight:700}.wrrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:48px}.wrtk{display:inline-block;min-width:2.2em;min-height:2.2em;padding:6px 12px;border-radius:10px;border:3px dashed var(--line);font-family:var(--f-read);font-size:1.15em;font-weight:700;text-align:center}.wrtk.on{border-style:solid;border-color:#2e9e4a;background:#e5f6ea}.wrtk.slot{border-color:#e0a800;color:#e0a800;background:#fff8dc}.wrchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wrchip{min-width:3em}.wrl2{font-family:var(--f-read);font-size:1.1em;line-height:2.1;margin:6px 0}.wrin{display:inline-block;width:11em;max-width:100%;vertical-align:middle;padding:4px 8px}.wrin.act{outline:3px solid #7a4fd0}.wrbank{background:var(--paperL);border-radius:12px;padding:8px 12px;margin:6px 0;line-height:2.2}.wrcp{margin:2px}.wrpaper{background:#fffef8;border:2px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--f-read);font-size:1.15em;line-height:2}.wrpaper p{text-indent:2em;margin:6px 0}.wrtt{text-align:center;font-weight:800;font-size:1.2em}.wrpaper u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#2e7dd6}.wrc{border:2.5px solid #e0605a;border-radius:999px;padding:0 8px}.wrck{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.wrck small{display:block;color:#888}.wrtick{border:0;background:none;font-size:1.5rem;cursor:pointer;padding:0}.wrkbd{position:sticky;bottom:0;z-index:6;background:var(--card,#fff);padding:8px;border-top:3px solid var(--line);border-radius:14px 14px 0 0;margin-top:12px}.kk.on{background:#7a4fd0;color:#fff}.wrkbd .kr{display:flex;gap:4px;justify-content:center;margin:3px 0}`; document.head.appendChild(st); })();
+(function () { const st = document.createElement('style'); st.textContent = `.wredit{display:block;min-height:2.6em;line-height:1.7;cursor:text;user-select:none;-webkit-user-select:none;word-break:break-word;font-size:1.15em;padding:8px 12px}.wrin.wredit{display:inline-block;vertical-align:middle;min-width:11em;padding:4px 10px}.wc{white-space:pre-wrap}.wph{color:#9aa;font-weight:400}.wcar{display:inline-block;width:3px;height:1.25em;background:#7a4fd0;vertical-align:text-bottom;margin:0 -1px;animation:wrblink 1s steps(1) infinite}@keyframes wrblink{50%{opacity:0}}.wrs{display:flex;gap:10px;align-items:center;margin:10px 0;padding:8px 10px;background:var(--paperL);border-radius:12px}.wrcue{background:#7a4fd0;color:#fff;border-radius:999px;min-width:3.2em;text-align:center;padding:4px 10px;font-weight:800;flex:none}.wrt{flex:1}.wren{font-family:var(--f-read);font-size:1.15em;font-weight:700}.wrzh{color:var(--ink2,#666);font-size:.9em}.wrb{display:inline-block;min-width:3em;border-bottom:3px solid #e0a800;color:#e0a800;text-align:center;font-weight:900}.wra{font-style:normal;background:#ffe9a8;border-radius:6px;padding:0 4px}.wrex{color:#555;font-size:.95em}.wrcue2{font-weight:700}.wrrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:48px}.wrtk{display:inline-block;min-width:2.2em;min-height:2.2em;padding:6px 12px;border-radius:10px;border:3px dashed var(--line);font-family:var(--f-read);font-size:1.15em;font-weight:700;text-align:center}.wrtk.on{border-style:solid;border-color:#2e9e4a;background:#e5f6ea}.wrtk.slot{border-color:#e0a800;color:#e0a800;background:#fff8dc}.wrchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wrchip{min-width:3em}.wrl2{font-family:var(--f-read);font-size:1.1em;line-height:2.1;margin:6px 0}.wrin{display:inline-block;width:11em;max-width:100%;vertical-align:middle;padding:4px 8px}.wrin.act{outline:3px solid #7a4fd0}.wrbank{background:var(--paperL);border-radius:12px;padding:8px 12px;margin:6px 0;line-height:2.2}.wrcp{margin:2px}.wrpaper{background:#fffef8;border:2px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--f-read);font-size:1.15em;line-height:2}.wrpaper p{text-indent:2em;margin:6px 0}.wrtt{text-align:center;font-weight:800;font-size:1.2em}.wrpaper u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#2e7dd6}.wrc{border:2.5px solid #e0605a;border-radius:999px;padding:0 8px}.wrck{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.wrck small{display:block;color:#888}.wrtick{border:0;background:none;font-size:1.5rem;cursor:pointer;padding:0}.wrkbd{position:sticky;bottom:0;z-index:6;background:var(--card,#fff);padding:8px;border-top:3px solid var(--line);border-radius:14px 14px 0 0;margin-top:12px}.kk.on{background:#7a4fd0;color:#fff}.wrkbd .kr{display:flex;gap:4px;justify-content:center;margin:3px 0}`; document.head.appendChild(st); })();
 ART.coverWr = () => svgWrap(`<rect width="400" height="560" fill="#2b7fb8"/><circle cx="330" cy="80" r="110" fill="#4a9bd0" opacity=".7"/><circle cx="50" cy="340" r="90" fill="#4a9bd0" opacity=".5"/>
   ${txtP(200, 100, 'Persuasive', 54, '#fff')}${txtP(200, 150, 'Essay', 40, '#ffe27a')}
   <g stroke="${OUT}" stroke-width="4" stroke-linejoin="round"><rect x="85" y="195" width="230" height="280" rx="14" fill="#fff"/></g>
