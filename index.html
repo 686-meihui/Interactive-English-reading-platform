@@ -4724,7 +4724,7 @@ const vcFill = (s, a) => esc(s).replace('____', `<b class="vans">${esc(a)}</b>`)
 const VKIND = { s: ['第三人稱單數（He / She ＿＿）', '三單'], d: ['過去式（Yesterday, he ＿＿）', '過去式'], p: ['過去分詞（He has ＿＿）', '過去分詞'], g: ['現在分詞 -ing（He is ＿＿）', '-ing'], pl: ['複數（two ＿＿ / many ＿＿）', '複數'], cmp: ['比較級（更…）', '比較級'], sup: ['最高級（最…）', '最高級'] };
 function vcRule(kind, base, ans, irr) {
   const lastc = base.slice(-1), cy = /[^aeiou]y$/.test(base);
-  if (irr && (kind === 'd' || kind === 'p')) return `<b>不規則變化</b>，要背起來：weave – wove – woven。`;
+  if (irr && (kind === 'd' || kind === 'p')) return `<b>不規則變化</b>，要背起來：${base === 'weave' ? 'weave – wove – woven' : base === 'bind' ? 'bind – bound – bound' : base + ' → ' + ans}。`;
   if (kind === 's' || kind === 'pl') {
     if (ans === base + 's') return '一般情況：直接加 <b>-s</b>。';
     if (cy && ans === base.slice(0, -1) + 'ies') return '字尾是「子音 + y」：<b>y 變 i，再加 -es</b>。';
@@ -4748,7 +4748,8 @@ function vcRule(kind, base, ans, irr) {
 function vcDist(kind, base, ans, irr) {
   const l = base.slice(-1), y2i = base.replace(/y$/, 'i'), de = base.replace(/e$/, '');
   let c;
-  if (irr) c = kind === 'd' ? ['woven', 'weavd', 'woved'] : ['wove', 'weavn', 'woved'];
+  if (irr && base === 'weave') c = kind === 'd' ? ['woven', 'weavd', 'woved'] : ['wove', 'weavn', 'woved'];
+  else if (irr) c = [base + 'ed', base + 'd', base + 'en', base + l + 'ed', base.replace(/i/, 'ou') + 'ed', base.replace(/i/, 'u')];
   else if (kind === 's' || kind === 'pl') c = [base + 's', base + 'es', y2i + 'es', base + 'ies', base + l + 'es', base.replace(/y$/, '') + 'ys'];
   else if (kind === 'd' || kind === 'p') c = [base + 'ed', base + 'd', y2i + 'ed', base + l + 'ed', de + 'ed', base + 'ied', base + 'en'];
   else if (kind === 'g') c = [base + 'ing', de + 'ing', base + l + 'ing', y2i + 'ing', base + 'eing'];
@@ -4816,7 +4817,7 @@ function vcTabs() {
   const T = [['learn', '📖 單字卡'], ['quiz', '🎯 闖關練習'], ['rules', '🔧 變化規則']];
   return `<div class="gvtabs">${T.map(([k, l]) => `<button data-w="tab" data-v="${k}" class="${VC.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
-const vcWeekChips = () => `<div class="gvtabs vwk">${VWEEKS.map(w => `<button data-w="week" data-v="${w.id}" class="${VC.week === w.id ? 'on' : ''}">${w.id === 'm3all' ? '全部總複習' : 'M3 ' + w.t.split('· ')[1]}</button>`).join('')}</div>`;
+const vcWeekChips = () => `<div class="gvtabs vwk">${VWEEKS.map(w => `<button data-w="week" data-v="${w.id}" class="${VC.week === w.id ? 'on' : ''}">${/all$/.test(w.id) ? 'M' + w.mod + ' 全部總複習' : 'M' + w.mod + ' ' + w.t.split('· ')[1]}</button>`).join('')}</div>`;
 function vcFormsHtml(W) {
   const r = [];
   if (W.v) r.push(`<tr><td>原形</td><td>${W.base2 || W.w}</td></tr><tr><td>三單</td><td>${W.v[0]}</td></tr><tr><td>過去式</td><td>${W.v[1]}</td></tr><tr><td>過去分詞</td><td>${W.v[2]}</td></tr><tr><td>-ing</td><td>${W.v[3]}</td></tr>`);
@@ -4866,7 +4867,7 @@ function vcQuiz() {
   } else {
     body = `<div class="gvopts">${q.opts.map(o => { let c = ''; if (q.pick != null) c = o.id === q.ans ? ' good' : o.id === q.pick ? ' badc' : ' dim'; return `<button class="gvopt${c}" data-w="pick" data-v="${esc(o.id)}" ${q.pick != null ? 'disabled' : ''}><b>${esc(o.a)}</b></button>`; }).join('')}</div>`;
   }
-  return `<div class="tctl"><button class="btn sm" data-w="qback">← 離開</button><span class="gvprog">${M.ic} ${M.t} · ${wk.id === 'm3all' ? '全部' : wk.t.split('· ')[1]} · 第 ${z.i + 1} / ${z.qs.length} 題</span></div>
+  return `<div class="tctl"><button class="btn sm" data-w="qback">← 離開</button><span class="gvprog">${M.ic} ${M.t} · ${/all$/.test(wk.id) ? '全部' : wk.t.split('· ')[1]} · 第 ${z.i + 1} / ${z.qs.length} 題</span></div>
   <div class="gvbar"><i style="width:${z.i / z.qs.length * 100}%"></i></div>
   <div class="gvc">${q.prompt}${q.hint ? q.hintHtml : ''}${body}${q.pick == null ? `<div class="tctl"><button class="btn" data-w="hint" ${q.hint ? 'disabled' : ''}>💡 提示</button></div>` : ''}${fb}</div>`;
 }
@@ -4939,7 +4940,7 @@ document.addEventListener('keydown', e => { if (S.view === 'vc' && e.key === 'En
 
 
 /* ============ 注音（ㄅㄆㄇ）============ */
-const ZYD = `言ㄧㄢˊ雄ㄒㄩㄥˊ固ㄍㄨˋ底ㄉㄧˇ符ㄈㄨˊ修ㄒㄧㄡ劃ㄏㄨㄚˋ抄ㄔㄠ支ㄓ持ㄔˊ至ㄓˋ集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
+const ZYD = `入ㄖㄨˋ莽ㄇㄤˇ泥ㄋㄧˊ溫ㄨㄣ暖ㄋㄨㄢˇ舒ㄕㄨ坐ㄗㄨㄛˋ烤ㄎㄠˇ火ㄏㄨㄛˇ擾ㄖㄠˇ寶ㄅㄠˇ臉ㄌㄧㄢˇ昏ㄏㄨㄣ醒ㄒㄧㄥˇ暫ㄓㄢˋ片ㄆㄧㄢˋ攝ㄕㄜˋ站ㄓㄢˋ樹ㄕㄨˋ嘎ㄍㄚ啦ㄌㄚ吹ㄔㄨㄟ靈ㄌㄧㄥˊ敏ㄇㄧㄣˇ蒸ㄓㄥ碗ㄨㄢˇ熱ㄖㄜˋ湯ㄊㄤ撲ㄆㄨ店ㄉㄧㄢˋ賣ㄇㄞˋ尺ㄔˇ寸ㄘㄨㄣˋ綁ㄅㄤˇ繩ㄕㄥˊ枝ㄓ覆ㄈㄨˋ吟ㄧㄣˊ誦ㄙㄨㄥˋ迷ㄇㄧˊ聰ㄘㄨㄥ狐ㄏㄨˊ狸ㄌㄧˊ黎ㄌㄧˊ啼ㄊㄧˊ花ㄏㄨㄚ飄ㄆㄧㄠ愚ㄩˊ蠢ㄔㄨㄣˇ頓ㄉㄨㄣˋ游ㄧㄡˊ泳ㄩㄥˇ履ㄌㄩˇ努ㄋㄨˇ程ㄔㄥˊ狹ㄒㄧㄚˊ窄ㄓㄞˇ座ㄗㄨㄛˋ橋ㄑㄧㄠˊ樸ㄆㄨˇ素ㄙㄨˋ俏ㄑㄧㄠˋ講ㄐㄧㄤˇ燦ㄘㄢˋ爛ㄌㄢˋ雜ㄗㄚˊ餵ㄨㄟˋ慰ㄨㄟˋ輸ㄕㄨ盒ㄏㄜˊ十ㄕˊ衝ㄔㄨㄥ向ㄒㄧㄤˋ逃ㄊㄠˊ脫ㄊㄨㄛ捕ㄅㄨˇ柔ㄖㄡˊ跛ㄅㄛˇ良ㄌㄧㄤˊ嫉ㄐㄧˊ妒ㄉㄨˋ羨ㄒㄧㄢˋ慕ㄇㄨˋ妹ㄇㄟˋ愉ㄩˊ趣ㄑㄩˋ興ㄒㄧㄥˋ識ㄕˊ極ㄐㄧˊ廚ㄔㄨˊ奮ㄈㄣˋ狄ㄉㄧˊ煙ㄧㄢ招ㄓㄠ脖ㄅㄛˊ黑ㄏㄟ鬍ㄏㄨˊ鬚ㄒㄩ桶ㄊㄨㄥˇ污ㄨ漬ㄗˋ土ㄊㄨˇ托ㄊㄨㄛ葡ㄆㄨˊ萄ㄊㄠˊ噴ㄆㄣ嚏ㄊㄧˋ言ㄧㄢˊ雄ㄒㄩㄥˊ固ㄍㄨˋ底ㄉㄧˇ符ㄈㄨˊ修ㄒㄧㄡ劃ㄏㄨㄚˋ抄ㄔㄠ支ㄓ持ㄔˊ至ㄓˋ集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
 const ZY = {}; (function () { const re = /([一-鿿])([ㄅ-ㄯˊˇˋ˙]+)/g; let m; while ((m = re.exec(ZYD))) ZY[m[1]] = m[2]; })();
 /* 破音字／輕聲詞：[正規表示式, 該詞每個字的注音] */
 const ZYP = [
@@ -6012,7 +6013,7 @@ function phLearnBody(topic) {
 }
 /* ----- 註冊 ----- */
 const PH_COUNT = gmKeys('ph', PHT);
-GMC.ph = { master: '拼讀小達人', pre: 'ph', title: '自然拼讀與拼字', subt: 'Phonics & Spelling', label: '拼讀：', intro: '12/10 小考：拼字、結尾字母組合、雙字尾子音、字首和字尾變化。先搭鷹架、再項目精熟、最後應用！', topics: PHT, count: PH_COUNT,
+GMC.ph = { master: '拼讀小達人', pre: 'ph', title: '自然拼讀與拼字', subt: 'Phonics & Spelling', label: '拼讀：', intro: '12/10 小考：拼字、結尾字母組合、雙字尾子音、字首和字尾變化；期末考：Module 4 Week 1–3 拼字。先搭鷹架、再項目精熟、最後應用！', topics: PHT, count: PH_COUNT,
   modeT: { drill: '項目精熟', exam: '拼讀檢核卷', fix: '圈出拼錯的字' }, learn: phLearnBody, drill: phDrill, exam: phExam, fix: phFix, guide: phGuide,
   applyCards: [['exam', '📝', '拼讀・拼字檢核卷', '像小考一樣：聽寫、圈拼錯字、押韻、字尾、單字變化（手打），共 18 題，答對 16 題拿星星'], ['fix', '🔎', '圈出拼錯的字', '句子裡有一個單字拼錯了，選出正確拼法，共 8 題，答對 6 題拿星星']] };
 (function () { const st = document.createElement('style'); st.textContent = `.phw{margin:2px 4px 2px 0}.phw.star{border-color:#e0a800;background:#fff6d6}.gvc h4{margin:10px 0 4px;font-family:var(--f-display)}`; document.head.appendChild(st); })();
@@ -7108,6 +7109,112 @@ ART.coverWr = () => svgWrap(`<rect width="400" height="560" fill="#2b7fb8"/><cir
   <g stroke="${OUT}" stroke-width="4" stroke-linejoin="round"><rect x="85" y="195" width="230" height="280" rx="14" fill="#fff"/></g>
   <g stroke="#2b7fb8" stroke-width="7" stroke-linecap="round"><path d="M120 250h160M120 290h160M120 330h120M120 370h160M120 410h90"/></g>
   <g stroke="${OUT}" stroke-width="3" stroke-linejoin="round"><path d="M290 385l50-50 22 22-50 50-28 6z" fill="#ffd966"/><path d="M340 335l12-12 22 22-12 12z" fill="#ff8a8a"/></g>`, '封面：寫作訓練', '0 0 400 560');
+/* ============ Module 4 期末考：閱讀單字 W1–W3、自然拼讀拼字 ============ */
+(function () {
+  const V = VCW;
+  VWEEKS.push(
+    { id: 'm4w1', mod: 4, t: 'Module 4 · Week 1', sub: '期末考 Week 1 單字表', words: [
+      V('barge', 'barging', 'v.', 'bɑrdʒ', '闖入、莽撞地擠進', 'barging', 'Please stop ____ into the room without knocking.', '請不要沒敲門就闖進房間。', { v: ['barges', 'barged', 'barged', 'barging'] }),
+      V('clue', 'clue', 'n.', 'klu', '線索', 'clue', 'The muddy footprints are a ____ about who came in.', '泥巴腳印是誰進來過的線索。', { pl: 'clues' }),
+      V('cozy', 'cozy', 'adj.', 'ˈkoʊzi', '溫暖舒適的', 'cozy', 'We sat by the fire in the ____ room.', '我們坐在舒適的房間裡烤火。', { cmp: ['cozier', 'coziest'] }),
+      V('disturb', 'disturb', 'v.', 'dɪˈstɝb', '打擾', 'disturb', 'Please do not ____ the baby while she sleeps.', '寶寶睡覺的時候請不要吵她。', { v: ['disturbs', 'disturbed', 'disturbed', 'disturbing'] }),
+      V('expression', 'expression', 'n.', 'ɪkˈsprɛʃən', '表情；表達', 'expression', 'He had a happy ____ on his face.', '他臉上帶著開心的表情。', { pl: 'expressions' }),
+      V('groggy', 'groggy', 'adj.', 'ˈɡrɑɡi', '昏昏沉沉的', 'groggy', 'I felt ____ when I just woke up.', '我剛睡醒的時候覺得昏昏沉沉的。', { cmp: ['groggier', 'groggiest'] }),
+      V('pause', 'pause', 'v.', 'pɔz', '暫停', 'pause', 'Please ____ the video for a minute.', '請把影片暫停一分鐘。', { v: ['pauses', 'paused', 'paused', 'pausing'], pl: 'pauses' }),
+      V('position', 'positioned', 'v.', 'pəˈzɪʃən', '把…放在某個位置', 'positioned', 'The photographer ____ us in front of the tree.', '攝影師讓我們站在樹前面的位置。', { v: ['positions', 'positioned', 'positioned', 'positioning'], pl: 'positions' }),
+      V('rattle', 'rattled', 'v.', 'ˈrætl', '發出嘎啦聲；使不安', 'rattled', 'The strong wind ____ the windows all night.', '強風整晚把窗戶吹得嘎啦作響。', { v: ['rattles', 'rattled', 'rattled', 'rattling'], pl: 'rattles' }),
+      V('sense', 'sense', 'n.', 'sɛns', '感覺；理解', 'sense', 'Dogs have a good ____ of smell.', '狗的嗅覺很靈敏。', { pl: 'senses' }),
+      V('steam', 'steaming', 'v.', 'stim', '冒蒸氣', 'steaming', 'A ____ bowl of soup sat on the table.', '一碗冒著熱氣的湯放在桌上。', { v: ['steams', 'steamed', 'steamed', 'steaming'] }),
+      V('tackle', 'tackled', 'v.', 'ˈtækl', '撲倒；著手處理', 'tackled', 'The player ____ the boy who had the ball.', '那位球員撲倒了拿著球的男孩。', { v: ['tackles', 'tackled', 'tackled', 'tackling'] }),
+      V('traipse', 'traipsing', 'v.', 'treɪps', '拖著腳步走、閒晃', 'traipsing', 'We were ____ through the mud all afternoon.', '我們整個下午都在泥巴裡拖著腳步走。', { v: ['traipses', 'traipsed', 'traipsed', 'traipsing'] }),
+      V('vary', 'varying', 'v.', 'ˈvɛri', '變化、各不相同', 'varying', 'The shop sells hats of ____ sizes.', '那家店賣各種不同尺寸的帽子。', { v: ['varies', 'varied', 'varied', 'varying'] }),
+    ] },
+    { id: 'm4w2', mod: 4, t: 'Module 4 · Week 2', sub: '期末考 Week 2 單字表', words: [
+      V('believe', 'believe', 'v.', 'bɪˈliv', '相信', 'believe', 'Do you ____ in magic?', '你相信魔法嗎？', { v: ['believes', 'believed', 'believed', 'believing'] }),
+      V('bind', 'bind', 'v.', 'baɪnd', '綁、捆', 'bind', 'Dad will ____ the sticks together with a rope.', '爸爸要用繩子把樹枝綁在一起。', { v: ['binds', 'bound', 'bound', 'binding'], irr: true }),
+      V('chant', 'chant', 'v.', 'tʃænt', '反覆呼喊、吟誦', 'chant', 'The fans began to ____ the name of the team.', '球迷開始反覆呼喊球隊的名字。', { v: ['chants', 'chanted', 'chanted', 'chanting'], pl: 'chants' }),
+      V('clever', 'clever', 'adj.', 'ˈklɛvɚ', '聰明的', 'clever', 'The ____ fox found a way out.', '那隻聰明的狐狸找到了出路。', { cmp: ['cleverer', 'cleverest'] }),
+      V('dawn', 'dawn', 'n.', 'dɔn', '黎明', 'dawn', 'The rooster crows at ____.', '公雞在黎明時啼叫。', { pl: 'dawns' }),
+      V('flake', 'flakes', 'n.', 'fleɪk', '薄片、雪花', 'flakes', 'Snow ____ fell softly on my coat.', '雪花輕輕飄落在我的外套上。', { pl: 'flakes' }),
+      V('foolish', 'foolish', 'adj.', 'ˈfulɪʃ', '愚蠢的', 'foolish', 'It is ____ to swim right after a big meal.', '大吃一頓後馬上去游泳是很愚蠢的。', {}),
+      V('fulfill', 'fulfill', 'v.', 'fʊlˈfɪl', '實現、履行', 'fulfill', 'She worked hard to ____ her dream.', '她努力要實現自己的夢想。', { v: ['fulfills', 'fulfilled', 'fulfilled', 'fulfilling'] }),
+      V('journey', 'journey', 'n.', 'ˈdʒɝni', '旅程', 'journey', 'The ____ to the mountain took two days.', '到山上的旅程花了兩天。', { pl: 'journeys' }),
+      V('narrow', 'narrow', 'adj.', 'ˈnæroʊ', '狹窄的', 'narrow', 'The bridge is too ____ for a big truck.', '這座橋對大卡車來說太窄了。', { cmp: ['narrower', 'narrowest'] }),
+      V('plain', 'plain', 'adj.', 'pleɪn', '樸素的、不花俏的', 'plain', 'She wore a ____ white dress.', '她穿著一件樸素的白洋裝。', { cmp: ['plainer', 'plainest'] }),
+      V('satisfied', 'satisfied', 'adj.', 'ˈsætɪsˌfaɪd', '滿意的', 'satisfied', 'The teacher was ____ with our work.', '老師對我們的作品很滿意。', {}),
+      V('special', 'special', 'adj.', 'ˈspɛʃəl', '特別的', 'special', 'Today is a ____ day for our family.', '今天對我們一家人來說是特別的日子。', {}),
+      V('speech', 'speech', 'n.', 'spitʃ', '演講', 'speech', 'He gave a short ____ at the party.', '他在派對上發表了一段簡短的演說。', { pl: 'speeches' }),
+    ] },
+    { id: 'm4w3', mod: 4, t: 'Module 4 · Week 3', sub: '期末考 Week 3 單字表', words: [
+      V('beam', 'beamed', 'v.', 'bim', '微笑；發光', 'beamed', 'She ____ with joy when she saw the cake.', '她看到蛋糕時開心地笑得很燦爛。', { v: ['beams', 'beamed', 'beamed', 'beaming'], pl: 'beams' }),
+      V('chore', 'chore', 'n.', 'tʃɔr', '家事、雜務', 'chore', 'My ____ is to feed the dog every day.', '我每天的家事是餵狗。', { pl: 'chores' }),
+      V('console', 'console', 'v.', 'kənˈsoʊl', '安慰', 'console', 'Mom tried to ____ me when I lost the game.', '我輸了比賽的時候，媽媽試著安慰我。', { v: ['consoles', 'consoled', 'consoled', 'consoling'] }),
+      V('contain', 'contained', 'v.', 'kənˈteɪn', '包含、裝有', 'contained', 'The box ____ ten new pencils.', '這個盒子裡裝著十枝新鉛筆。', { v: ['contains', 'contained', 'contained', 'containing'] }),
+      V('dash', 'dashed', 'v.', 'dæʃ', '衝、猛跑', 'dashed', 'We ____ to the bus stop in the rain.', '我們在雨中衝向公車站。', { v: ['dashes', 'dashed', 'dashed', 'dashing'], pl: 'dashes' }),
+      V('escape', 'escaping', 'v.', 'ɪˈskeɪp', '逃脫', 'escaping', 'The little mouse is ____ from the trap.', '小老鼠正從捕鼠器逃脫。', { v: ['escapes', 'escaped', 'escaped', 'escaping'] }),
+      V('gently', 'gently', 'adv.', 'ˈdʒɛntli', '輕柔地', 'gently', 'Pat the puppy ____, please.', '請輕輕地拍拍小狗。', {}),
+      V('hobble', 'hobbled', 'v.', 'ˈhɑbl', '一跛一跛地走', 'hobbled', 'The old man ____ across the room.', '那位老先生一跛一跛地走過房間。', { v: ['hobbles', 'hobbled', 'hobbled', 'hobbling'] }),
+      V('indigestion', 'indigestion', 'n.', 'ˌɪndaɪˈdʒɛstʃən', '消化不良', 'indigestion', 'Eating too fast gave him ____.', '吃太快害他消化不良。', { unc: true }),
+      V('jealous', 'jealous', 'adj.', 'ˈdʒɛləs', '嫉妒的', 'jealous', 'Ben felt ____ of his sister’s new bike.', 'Ben 很羨慕嫉妒妹妹的新腳踏車。', {}),
+      V('pleasure', 'pleasure', 'n.', 'ˈplɛʒɚ', '愉快、樂趣', 'pleasure', 'It was a ____ to meet you.', '很高興認識你。', { unc: true }),
+      V('superb', 'superb', 'adj.', 'suˈpɝb', '極好的', 'superb', 'The chef made a ____ dinner.', '主廚做了一頓超棒的晚餐。', {}),
+      V('thrilled', 'thrilled', 'adj.', 'θrɪld', '非常興奮的', 'thrilled', 'She was ____ to win the prize.', '她得獎了，非常興奮。', {}),
+      V('literary', 'literary', 'adj.', 'ˈlɪtəˌrɛri', '文學的', 'literary', 'Dickens is a famous ____ writer.', '狄更斯是有名的文學作家。', {}),
+    ] });
+  VWEEKS.push({ id: 'm4all', mod: 4, t: 'Module 4 · 全部總複習', sub: '期末考前：Week 1–3 單字混在一起', words: VWEEKS.filter(w => w.mod === 4 && !/all$/.test(w.id)).flatMap(w => w.words) });
+  VWEEKS.filter(w => w.mod === 4).forEach(w => VMODES.forEach(m => VC_COUNT.push({ pid: `vc.${w.id}.${m.k}` })));
+})();
+/* ---------- 期末拼字（Module 4 W1–W3） ---------- */
+const PH_M4 = [
+  { id: 'w1', t: 'Week 1', note: '結尾子音：<b>-ck</b>（trick、neck）、<b>-sk</b>（ask）、<b>-lk</b>（milk），還有長音 <b>o_e</b>（smoke）', words: [
+    ['milk', '牛奶', 'lk', 'I drink a glass of milk every morning.'], ['ask', '問', 'sk', 'May I ask you a question?'], ['smoke', '煙', 'o_e', 'Smoke came out of the chimney.'], ['trick', '把戲、花招', 'ck', 'The magician did a magic trick.'],
+    ['neck', '脖子', 'ck', 'A giraffe has a very long neck.'], ['black', '黑色的', 'ck', 'The cat has soft black fur.'], ['pocket', '口袋', 'ck', 'I put the coin in my pocket.'], ['whiskers', '鬍鬚', 'sk', 'The cat has long whiskers.']] },
+  { id: 'w2', t: 'Week 2', note: '長音 a：<b>ai</b> 通常在字的<b>中間</b>（pail、wait），<b>ay</b> 通常在字的<b>最後</b>（clay、away）', words: [
+    ['pail', '水桶', 'ai', 'The child filled a pail with sand.'], ['wait', '等待', 'ai', 'Please wait for me at the gate.'], ['stain', '污漬', 'ai', 'There is a stain on my shirt.'], ['clay', '黏土', 'ay', 'We made a bowl out of clay.'],
+    ['tray', '托盤', 'ay', 'She carried a tray of cups.'], ['away', '離開、遠離', 'ay', 'The bird flew away.'], ['raisin', '葡萄乾', 'ai', 'I like raisin bread.'], ['birthday', '生日', 'ay', 'Today is my birthday.']] },
+  { id: 'w3', t: 'Week 3', note: '長音 e：<b>ee</b>（teeth、wheel）和 <b>ea</b>（each、please）都發 /i/ 的音，要靠背單字來分', words: [
+    ['teeth', '牙齒', 'ee', 'Brush your teeth every day.'], ['wheel', '輪子', 'ee', 'The bike has a flat wheel.'], ['sneeze', '打噴嚏', 'ee', 'Cover your nose when you sneeze.'], ['please', '請', 'ea', 'Please sit down.'],
+    ['each', '每一個', 'ea', 'Each child has a book.'], ['weave', '編織', 'ea', 'Grandma can weave a basket.'], ['between', '在…之間', 'ee', 'The cat sits between two chairs.'], ['reason', '原因', 'ea', 'What is the reason for this?']] },
+];
+const PH_4 = PH_M4.flatMap(g => g.words.map(([w, zh, pat, s]) => ({ w, zh, pat, s, wk: g.id })));
+PH_4.forEach(x => { PH_ZH[x.w] = x.zh; PH_SENT[x.w] = x.s; });
+const PH4_OPTS = { w1: ['ck', 'sk', 'lk', 'o_e'], w2: ['ai', 'ay'], w3: ['ee', 'ea'] };
+const ph4Fix = q => Object.assign(q, { topic: 'sp4', tag: 'sp4.' + (q.tag || '').replace(/^spell\./, '') });
+function ph4Dict(it, clue) { const q = ph4Fix(phQDict(it, clue)); q.explain = `<b>${esc(it.w)}</b>（${esc(it.zh)}）——這個字有 <b>${esc(it.pat.replace('_', '＿'))}</b><br>${esc(it.s)}`; q.hintHtml = `<div class="vhint">💡 ${esc(it.zh)}。第一個字母是 <b>${esc(it.w[0])}</b>，一共 ${it.w.length} 個字母。</div>`; return q; }
+function ph4Mis(it) { const q = ph4Fix(phQMis(it)); q.hintHtml = `<div class="vhint">💡 ${esc(it.zh)}。想想看 <b>${esc(it.pat.replace('_', '＿'))}</b> 是怎麼拼的？</div>`; return q; }
+function ph4Sort(it) {
+  const o = PH4_OPTS[it.wk];
+  return { kind: 'wb', topic: 'sp4', tag: 'sp4.' + it.pat, ans: it.pat, opts: o.map(e => ({ id: e, a: e === 'o_e' ? 'o＿e（smoke 型）' : /^(ck|sk|lk)$/.test(e) ? '-' + e : e })),
+    prompt: `<p class="qtext vbig">${esc(it.w)} ${phSay(it.w)}</p><p class="qzh">${esc(it.zh)}</p><p class="qzh">這個單字用哪一組字母？</p>`,
+    explain: `<b>${esc(it.w)}</b>（${esc(it.zh)}）用 <b>${esc(it.pat.replace('_', '＿'))}</b>。`, hintHtml: `<div class="vhint">💡 想一想這個字怎麼拼：${esc(PH_M4.find(g => g.id === it.wk).note.replace(/<[^>]+>/g, ''))}</div>` };
+}
+function ph4Drill() {
+  const pk = (n) => phPick(PH_4, n);
+  return vcSh(pk(4).map(ph4Sort).concat(pk(4).map(x => ph4Dict(x, true)), phPick(PH_4, 2).map(ph4Mis)));
+}
+function ph4Guide() {
+  const S = (prompt, opts, ans, explain, extra = {}) => Object.assign({ prompt, opts: opts.map(o => (typeof o === 'string' ? { id: o, a: o } : o)), ans, explain }, extra);
+  return phPick(PH_4, 5).map(it => {
+    const w = it.w, o = PH4_OPTS[it.wk], sp = vcSh([w].concat(phWrongs(w))).map(x => ({ id: x, a: x }));
+    return { topic: 'sp4', say: w, head: `<p class="qtext vbig">🎧 ${phSay(w)} ${phSaySent(w)}</p><p class="qzh">中文：${esc(it.zh)}</p>`, done: `<b>${esc(w)}</b>（${esc(it.zh)}）<br>${esc(it.s)}`, steps: [
+      S('第 1 步：這個字的重點字母是哪一組？', o.map(e => ({ id: e, a: e === 'o_e' ? 'o＿e（smoke 型）' : e })), it.pat, `<b>${esc(w)}</b> 用 <b>${esc(it.pat.replace('_', '＿'))}</b>。`, { wb: true }),
+      S('第 2 步：哪一個拼法正確？', sp, w, `正確拼法是 <b>${esc(w)}</b>。`),
+      S('第 3 步：自己把單字拼出來', [], w, `<b>${esc(w)}</b>（${esc(it.zh)}）`, { typed: true })] };
+  });
+}
+function ph4Learn() {
+  return `<div class="gvc"><h3>🎓 期末考拼字：Module 4 Week 1–3</h3><p>老師會唸單字，你要把它<b>拼出來</b>。每週 8 個字，共 24 個。點 🔊 先聽幾遍，再用手指在桌上寫一寫。</p></div>
+  ${PH_M4.map(g => `<div class="gvc"><h3>${g.t}</h3><p>${g.note}</p><p>${phChips(g.words)}</p></div>`).join('')}
+  <div class="gvc"><h3>⚠️ 容易拼錯的字</h3><p><b>whiskers</b>（是 sk，不是 sc）、<b>pocket</b>（-ck）、<b>raisin</b>（ai，不是 ay）、<b>birthday</b>（ay 在最後）、<b>between</b>（ee）、<b>reason</b>（ea）、<b>weave</b>（ea＋e）。<br>拼完要<b>檢查兩次</b>。</p></div>`;
+}
+PHT.push({ id: 'sp4', t: '期末拼字（M4 W1–3）', en: 'Module 4 spelling', ic: '🎓' });
+['ph.sp4.guide', 'ph.sp4.drill'].forEach(pid => PH_COUNT.push({ pid }));
+(function () {
+  const d = GMC.ph.drill, g = GMC.ph.guide, l = GMC.ph.learn;
+  GMC.ph.drill = t => t === 'sp4' ? ph4Drill() : d(t);
+  GMC.ph.guide = t => t === 'sp4' ? ph4Guide() : g(t);
+  GMC.ph.learn = t => t === 'sp4' ? ph4Learn() : l(t);
+})();
 /* ============ 書櫃與開始 ============ */
 const BOOKS = [
   { id: 'lol', kp: 'lol-', title: 'Big Red Lollipop', zh: '大紅棒棒糖', author: 'Rukhsana Khan', pages: 'pp.204–224', when: '上一課', cover: 'cover2', coverBg: '#b3302b', qmode: 'unscramble', startId: 'b1', spreads: SPREADS2, qs: QS2, rt: RT2 },
