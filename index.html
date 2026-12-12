@@ -3722,7 +3722,8 @@ function frameHtml(q) {
 }
 function bankHtml(q) {
   const st = QSTATE[q.pid];
-  return q.shuf.map(w => `<button class="chip${st.fills.includes(w) ? ' used' : ''}" data-act="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('');
+  const left = {}; st.fills.forEach(f => { if (f != null) left[f] = (left[f] || 0) + 1; });
+  return q.shuf.map(w => { const u = left[w] > 0; if (u) left[w]--; return `<button class="chip${u ? ' used' : ''}" data-act="chip" data-w="${esc(w)}">${esc(w)}</button>`; }).join('');
 }
 const isPunct = t => /^[.,!?]$/.test(t);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -3989,7 +3990,7 @@ function rtOpt(R, k, x, v, label, type) {
   return `<button class="ropt${cls}" data-act="rtans" data-n="${k}" data-t="${type}" data-v="${v}" ${sub ? 'disabled' : ''}>${label}</button>`;
 }
 function leftRt(sp) {
-  const R = rtState(sp), rt = sp.rt, L = ['a', 'b', 'c'], s = rtScore(sp);
+  const R = rtState(sp), rt = sp.rt, L = ['a', 'b', 'c', 'd', 'e'], s = rtScore(sp);
   const qline = (k, q) => `<div class="rqt"><span class="n">${k}</span><button class="rqs" data-act="rtspeak" data-n="${k}">${esc(q)}</button></div>`;
   let h = `<div class="rtp"><div class="qbadge">Reading Test 閱讀測驗 · 滿分 14</div>`;
   if (R.sub) {
