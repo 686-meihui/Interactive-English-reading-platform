@@ -3355,6 +3355,10 @@ function prepBook(bk) {
       } else sp._re = null;
     }
   });
+  if (typeof MINDMAPS !== 'undefined' && MINDMAPS[bk.id] && !bk.spreads.some(x => x.kind === 'mm')) {
+    let li = -1; bk.spreads.forEach((x, k) => { if (x.kind === 'read') li = k; });
+    bk.spreads.splice(li + 1, 0, { id: 'mm', pid: bk.kp + 'mm', kind: 'mm', label: '思維導圖 Mind Map', mm: MINDMAPS[bk.id] });
+  }
   const newT = () => ({ vals: [], res: [], hm: [], done: false, shown: false, zh: false });
   bk.qs.forEach(q => {
     q.pid = bk.kp + 'q' + q.no;
@@ -3872,6 +3876,7 @@ function render(dir = 0) {
   S.sel = null;
   if (sp.kind === 'cover') { L.className = 'page left coverpg'; L.style.background = BOOK.coverBg; L.innerHTML = leftCover(); R.innerHTML = rightCover(); }
   else if (sp.kind === 'read') { L.innerHTML = leftRead(sp); R.innerHTML = rightRead(sp); }
+  else if (sp.kind === 'mm') { L.innerHTML = leftMm(sp); R.innerHTML = rightMm(sp); }
   else if (sp.kind === 'tpintro') { L.innerHTML = leftTp(); R.innerHTML = rightTp(); }
   else if (sp.kind === 'rt') { L.innerHTML = leftRt(sp); R.innerHTML = rightRt(sp); }
   else { L.innerHTML = leftQ(sp); R.innerHTML = rightQ(sp); }
@@ -3922,7 +3927,7 @@ const go = d => goTo(S.i + d, d);
 function openToc() {
   const grp = (t, ids) => `<h4>${t}</h4>` + ids.map(sp => { const idx = SPREADS.indexOf(sp); return `<button class="toc-item${idx === S.i ? ' cur' : ''}" data-act="tocgo" data-i="${idx}"><span class="t">${esc(sp.label)}</span>${(sp.kind === 'read' || sp.kind === 'q' || sp.kind === 'rt') ? starsHtml(P.done[sp.pid]) : ''}</button>`; }).join('');
   $('#tocPanel').innerHTML = `<h2>目錄</h2><button class="btn sm" data-act="tocclose" style="margin-bottom:6px">關閉</button>` +
-    grp('封面', SPREADS.filter(s => s.kind === 'cover')) + grp('課前準備與課文', SPREADS.filter(s => s.kind === 'read')) + grp('考前練習（口試十一題）', SPREADS.filter(s => s.kind === 'tpintro' || s.kind === 'q')) + grp('閱讀測驗', SPREADS.filter(s => s.kind === 'rt'));
+    grp('封面', SPREADS.filter(s => s.kind === 'cover')) + grp('課前準備與課文', SPREADS.filter(s => s.kind === 'read')) + grp('思維導圖', SPREADS.filter(s => s.kind === 'mm')) + grp('考前練習（口試十一題）', SPREADS.filter(s => s.kind === 'tpintro' || s.kind === 'q')) + grp('閱讀測驗', SPREADS.filter(s => s.kind === 'rt'));
   $('#toc').hidden = false;
 }
 
@@ -4050,6 +4055,10 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) { if (!e.target.closest('.vw')) $('#gloss').hidden = true; return; }
   const a = t.dataset.act, sp = SP();
   switch (a) {
+    case 'mmhide': { S.mmHide = !S.mmHide; $('#pgL').innerHTML = leftMm(sp); break; }
+    case 'mmcard': { const bx = $('#mmBox'); if (bx && bx.classList.contains('hide')) t.classList.toggle('show'); break; }
+    case 'mmsay': speakQuick(t.dataset.t); break;
+    case 'mmall': { stopAll(); const items = []; sp.mm.br.forEach(b => { items.push({ text: b[1] }); b[3].forEach(x => items.push({ text: x.split('｜')[0].replace(/^\d\s/, '') })); }); playItems(items, { mark: false, useMine: false }); break; }
     case 'vw': { const v = sp.vocab[+t.dataset.k]; if (v) showGloss(t, v); e.stopPropagation(); speakQuick(t.textContent); break; }
     case 'sent': { const i = +t.dataset.i; S.sel = i; $$('.sent.sel').forEach(x => x.classList.remove('sel')); const s = $('#s-' + i); if (s) s.classList.add('sel'); updDock(); playItems([sp.sents[i]]); break; }
     case 'playpage': { const ok = await playItems(sp.sents); if (ok) award(sp.pid); break; }
@@ -7759,6 +7768,188 @@ function vcMakeBank(wk, N) {
   VMODES.splice(i + 1, 0, { k: 'bank', t: '字庫填句', sub: '從該週單字庫選字，把句子補完整（學校考法）', ic: '📝', n: 10 });
   VWEEKS.forEach(w => { VC_COUNT.push({ pid: `vc.${w.id}.bank` }); });
 })();
+/* ============ 思維導圖：每本閱讀書讀完課文後，幫助複習 ============ */
+/* br: 分支 [圖示, 英文標題, 中文標題, [ '英文｜中文', ... ]]；say: 說說看的三句 [英文, 中文] */
+const MINDMAPS = {
+  lol: { tag: 'Realistic fiction 寫實小說', br: [
+    ['📖', 'Genre', '文體', ['Realistic fiction｜寫實小說', 'Made up, but could happen in real life｜編的，但現實生活可能發生']],
+    ['👥', 'Characters', '角色', ['Rubina｜大姊，說故事的人', 'Sana｜妹妹，什麼都想要', 'Ami｜媽媽', 'Maryam｜最小的妹妹']],
+    ['📍', 'Setting', '時間地點', ['Modern times｜現代', 'Home and birthday parties｜家裡和生日派對']],
+    ['⚡', 'Problem', '問題', ['Ami makes Rubina take Sana to the party｜媽媽要 Rubina 帶妹妹去派對', 'Sana eats Rubina’s big red lollipop｜Sana 吃掉 Rubina 的大紅棒棒糖']],
+    ['🧩', 'Events', '事件', ['Beginning: Rubina is invited to a party｜開頭：Rubina 受邀去生日派對', 'Middle: Sana acts like a baby; Rubina is upset｜中間：Sana 像個小寶寶，Rubina 很生氣', 'End: Rubina helps Sana later; they become friends｜結尾：Rubina 後來幫了 Sana，兩人成為朋友']],
+    ['✅', 'Solution', '解決', ['Rubina shows kindness and empathy｜Rubina 展現善意和同理心', 'Sana gives her a green lollipop｜Sana 送她一支綠色棒棒糖']],
+    ['💡', 'Theme', '主題', ['Be kind and understand others｜要善良，也要體諒別人', 'Compromise: meet in the middle｜互相讓步：折衷一下']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To entertain and show a lesson｜讓讀者開心，也傳達一個道理']]],
+    say: [['Big Red Lollipop is realistic fiction.', 'Big Red Lollipop 是寫實小說。'], ['The problem is that Rubina has to take Sana to the party.', '問題是 Rubina 得帶 Sana 去派對。'], ['The theme is to be kind and understand other people.', '主題是要善良、體諒別人。']],
+    ask: '請孩子說說：Rubina 一開始為什麼生氣？後來她為什麼願意幫 Sana？' },
+  wwo: { tag: 'Informational text 說明文', br: [
+    ['📖', 'Genre', '文體', ['Informational text｜說明文', 'Nonfiction: gives facts about a topic｜非虛構：提供關於主題的事實']],
+    ['🎯', 'Main topic', '主要主題', ['Solving conflicts with others｜和別人一起解決衝突', 'Teamwork and cooperation｜團隊合作']],
+    ['😠', 'When people are angry', '生氣的時候', ['Yell, scream, or hit: does not solve it｜大叫、尖叫、打人：不能解決', 'Walk away: okay at first, but not enough｜先走開：一開始可以，但還不夠', 'Talk about feelings: this helps｜說出感受：這樣才有用']],
+    ['🗣️', 'How to solve conflicts', '怎麼解決', ['Take turns talking｜輪流說話', 'Listen and ask questions｜聽別人說、提問題', 'Use respectful words, say sorry｜用有禮貌的話，做錯要道歉', 'Ask an adult, or compromise｜請大人幫忙，或各讓一步']],
+    ['🌬️', 'Dealing with anger', '處理憤怒', ['Take deep breaths｜深呼吸', 'Write or draw｜寫下來、畫畫', 'Listen to music, read, take a walk｜聽音樂、看書、散步']],
+    ['🧭', 'Text features', '文章特色', ['Headings that stand out｜醒目的標題', 'Photographs｜照片']],
+    ['💡', 'Central idea', '中心思想', ['Talk it out and work together｜把話說開，一起合作', 'Then everyone will be happy｜這樣大家都會開心']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To inform and teach｜告訴讀者資訊並教導方法']]],
+    say: [['This text is informational. It gives facts about solving conflicts.', '這篇是說明文，提供解決衝突的資訊。'], ['Yelling and hitting do not solve conflicts.', '大叫和打人不能解決衝突。'], ['The author wants us to talk it out and work together.', '作者希望我們把話說開，一起合作。']],
+    ask: '請孩子說說：生氣的時候，哪些做法不好？哪些做法比較好？' },
+  gb: { tag: 'Biography 傳記', br: [
+    ['📖', 'Genre', '文體', ['Biography｜傳記', 'Tells about a real person’s life｜寫真人的故事']],
+    ['👥', 'Who', '人物', ['The gingerbread baker｜薑餅師傅', 'General Washington｜華盛頓將軍', 'The hungry soldiers｜挨餓的士兵', 'The king of England｜英國國王']],
+    ['📍', 'Where and when', '時間地點', ['Philadelphia｜費城', 'The American Revolution｜美國獨立戰爭', 'The thirteen colonies｜十三個殖民地']],
+    ['⚡', 'Problem', '問題', ['The soldiers are hungry and want to leave｜士兵吃不飽，想離開', 'The king hires other armies｜英國國王雇用別國的軍隊']],
+    ['🧩', 'Events', '事件', ['Beginning: the baker feeds children, then joins Washington｜開頭：師傅餵飽孩子，然後去找華盛頓', 'Middle: he bakes for the army and talks to the hired soldiers｜中間：他為軍隊烤餅乾，並去勸說被雇來的士兵', 'End: the British surrender; America wins｜結尾：英軍投降，美國贏了']],
+    ['✅', 'Solution', '解決', ['Gingerbread and kind words win the soldiers over｜薑餅和善意的話打動了士兵']],
+    ['💡', 'Theme', '主題', ['Everyone can help in their own way｜每個人都能用自己的方式幫忙', 'Small kindness can make a big difference｜小小的善意能帶來大改變']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To inform and entertain｜告訴讀者歷史，也讓故事好看']]],
+    say: [['This is a biography about a gingerbread baker.', '這是一篇關於薑餅師傅的傳記。'], ['The soldiers were hungry, so the baker gave them food.', '士兵們很餓，所以師傅給他們食物。'], ['The baker made a difference in the revolution.', '這位師傅在獨立戰爭中帶來了改變。']],
+    ask: '請孩子說說：師傅為什麼說 “No empty bellies here”？他是怎麼幫助軍隊的？' },
+  pb: { tag: 'Realistic fiction 寫實小說', br: [
+    ['📖', 'Genre', '文體', ['Realistic fiction｜寫實小說', 'Characters talk and act like real people｜角色說話做事像真人']],
+    ['👥', 'Characters', '角色', ['Pepita｜主角，新轉學生', 'Babette｜愛欺負人的同學', 'Miss Chu｜老師', 'Mrs. Green｜鄰居']],
+    ['📍', 'Setting', '時間地點', ['Pepper Street and a new school｜Pepper 街和新學校', 'The playground｜操場']],
+    ['⚡', 'Problem', '問題', ['Babette makes fun of Pepita’s name, dog, and braids｜Babette 嘲笑 Pepita 的名字、小狗和辮子', 'Pepita does not want to go back to school｜Pepita 不想再去上學']],
+    ['🧩', 'Events', '事件', ['Beginning: three bad days at the new school｜開頭：新學校的三個糟糕日子', 'Middle: Mrs. Green says her name is not funny｜中間：Green 太太說她的名字一點也不好笑', 'End: Pepita tells Babette to stop being mean｜結尾：Pepita 叫 Babette 別再刻薄']],
+    ['✅', 'Solution', '解決', ['Pepita speaks up, then invites Babette to play｜Pepita 勇敢說出來，然後邀 Babette 一起玩']],
+    ['💡', 'Theme', '主題', ['Be kind, and stand up for yourself｜要友善，也要為自己說話', 'Talking can solve a problem｜用說的可以解決問題']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To entertain and show how to handle a bully｜讓讀者開心，也示範怎麼面對霸凌']]],
+    say: [['Pepita and the Bully is realistic fiction.', 'Pepita and the Bully 是寫實小說。'], ['Babette is mean to Pepita.', 'Babette 對 Pepita 很壞。'], ['Pepita speaks up and Babette plays with her.', 'Pepita 勇敢說出來，Babette 也一起玩了。']],
+    ask: '請孩子說說：Babette 說了哪三件讓 Pepita 生氣的事？Pepita 最後怎麼做？' },
+  hr: { tag: 'Infographic 資訊圖表', br: [
+    ['📖', 'Genre', '文體', ['Infographic｜資訊圖表', 'Pictures, symbols, and words work together｜圖片、符號和文字一起傳達']],
+    ['🎯', 'Main topic', '主要主題', ['How to solve problems with others｜怎麼和別人解決問題', 'Captain Problem Solver gives tips｜問題解決隊長給你小撇步']],
+    ['1️⃣', 'Tips 1–3', '小撇步 1–3', ['1. Identify the problem｜找出問題', '2. Think about the problem｜想一想問題', '3. Attack the problem, not the person｜對事不對人']],
+    ['2️⃣', 'Tips 4–6', '小撇步 4–6', ['4. Listen and have an open mind｜傾聽、心胸開放', '5. Be respectful of feelings｜尊重別人的感受', '6. Own up to mistakes｜承認自己的錯']],
+    ['💥', 'Enemies to stop', '要阻止的壞習慣', ['Hitting, pushing, bullying｜打人、推人、霸凌', 'Name-calling, making threats｜罵人、威脅', 'Making excuses, not listening, mean faces｜找藉口、不聽、擺臭臉']],
+    ['🧭', 'Text features', '圖文特色', ['Numbered tips｜編號的小撇步', 'POW! and bold words stand out｜POW! 和粗體字很醒目']],
+    ['💡', 'Central idea', '中心思想', ['Use the six tips to solve problems peacefully｜用六個小撇步和平解決問題']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To teach kids how to solve problems｜教小朋友怎麼解決問題']]],
+    say: [['This infographic gives tips for solving problems.', '這張資訊圖表提供解決問題的小撇步。'], ['Attack the problem, not the person.', '要對付問題，不要對付人。'], ['The author wants kids to work it out peacefully.', '作者希望孩子們和平解決問題。']],
+    ask: '請孩子說說：六個小撇步裡，自己最容易做到的是哪一個？' },
+  m4a: { tag: 'Recipe + Fairy tale 食譜與童話', br: [
+    ['📖', 'Genre', '文體', ['Short read: a recipe and a story｜短文：一份食譜加一個故事', 'The story is a fairy tale｜故事是童話']],
+    ['🥣', 'Ingredients', '材料', ['castle, dragon｜城堡、龍', 'prince, princess, picnic basket｜王子、公主、野餐籃', 'a little bit of silliness｜一點點搞笑']],
+    ['🍳', 'Directions', '步驟', ['Take the castle and the dragon｜拿城堡和龍', 'Add a prince, a princess, a basket｜加王子、公主和野餐籃', 'Sprinkle in silliness, then stir｜灑一點搞笑，攪一攪']],
+    ['👥', 'Characters', '角色', ['The lonely dragon｜孤單的龍', 'A brave prince and a daring princess｜勇敢的王子和公主', 'The villagers｜村民']],
+    ['⚡', 'Problem', '問題', ['The villagers think the dragon is mean｜村民以為龍很兇', 'The kingdom is frightened｜王國的人很害怕']],
+    ['✅', 'Solution', '解決', ['They bring a picnic basket｜他們帶了野餐籃', 'The dragon opens the door and they share lunch｜龍開門，大家一起吃午餐']],
+    ['🌟', 'Fairy tale clues', '童話線索', ['Once upon a time｜從前從前', 'Make-believe: a talking dragon｜虛構：會說話的龍', 'Lived happily ever after｜從此過著幸福快樂的日子']],
+    ['💡', 'Theme', '主題', ['Do not judge too fast｜不要太快下判斷', 'A kind act can make a friend｜友善的舉動可以交到朋友']]],
+    say: [['This text has a recipe and a fairy tale.', '這篇有一份食譜和一個童話。'], ['The dragon is lonely, so he opens the door.', '龍很孤單，所以他打開了門。'], ['They lived happily ever after.', '他們從此過著幸福快樂的日子。']],
+    ask: '請孩子說說：食譜裡要放哪些材料？故事的結局是什麼？' },
+  m4b: { tag: 'Procedural text 步驟說明文', br: [
+    ['📖', 'Genre', '文體', ['Procedural text｜步驟說明文', 'Tells readers how to do something｜教讀者怎麼做一件事']],
+    ['🎯', 'Main topic', '主要主題', ['How to read a story with a buddy｜怎麼和朋友一起讀故事']],
+    ['1️⃣', 'Before reading (Steps 1–4)', '讀之前（步驟 1–4）', ['1 Find a story｜找一本好故事', '2 Find a reading buddy｜找一個閱讀夥伴', '3 Find a cozy spot｜找舒服的地方', '4 Look at the cover｜看封面，猜一猜']],
+    ['2️⃣', 'While reading (Steps 5–9)', '讀的時候（步驟 5–9）', ['5 Read in a loud, clear voice｜用清楚的聲音讀', '6 Match each character’s voice｜配合角色換聲音', '7 Show the pictures to your buddy｜讓夥伴看到圖', '8 Sound out hard words; pause and predict｜不會的字拼拼看，停下來猜猜看', '9 Exciting parts: exciting voice｜精彩處用興奮的聲音']],
+    ['3️⃣', 'After reading (Step 10)', '讀完以後（步驟 10）', ['Say “The End”｜說 “The End”', 'If it was really good, start again｜如果真的很好看，再從頭讀一次']],
+    ['🧭', 'Text features', '文章特色', ['STEP numbers show the order｜STEP 數字顯示順序', 'Pictures and words work together｜圖片和文字一起幫助理解']],
+    ['💡', 'Central idea', '中心思想', ['Reading is fun, especially with a buddy｜閱讀很有趣，和夥伴一起更棒', 'A good story is read again and again｜好故事會一讀再讀']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To teach, and to show she loves reading｜教你方法，也表達對閱讀的喜愛']]],
+    say: [['This is a procedural text. It tells how to read a story.', '這是步驟說明文，教我們怎麼讀故事。'], ['First, find a story. Next, find a reading buddy.', '首先找一個故事，接著找一個閱讀夥伴。'], ['The author loves reading.', '作者很愛閱讀。']],
+    ask: '請孩子說說：讀故事前要準備哪三樣？讀的時候要注意什麼？' },
+  m4c: { tag: 'Drama 劇本・Fables 寓言', br: [
+    ['📖', 'Genre', '文體', ['Drama: a play to read and perform｜劇本：用來讀和演的戲', 'Two fables with animal characters｜兩則動物寓言']],
+    ['🧭', 'Drama features', '劇本特色', ['Setting｜時間和地點', 'Narrator reads what characters do not say｜旁白說角色沒說的話', 'List of characters (cast)｜角色表', '(Words in parentheses) show actions｜（括號）寫動作']],
+    ['🦁', 'Fable 1: Lion and Mouse', '寓言一：獅子與老鼠', ['Where: a sunny plain in Kenya｜地點：肯亞的大草原', 'Problem: hunters trap Lion with a rope｜問題：獵人用繩子困住獅子', 'Solution: Mouse chews the rope｜解決：老鼠咬斷繩子']],
+    ['💡', 'Lesson 1', '教訓一', ['A small friend can help a big one｜小朋友也能幫大忙', 'Kindness comes back to you｜善意會回到自己身上']],
+    ['🐦', 'Fable 2: Crow and Pitcher', '寓言二：烏鴉與水壺', ['When: the hottest day of summer｜時間：夏天最熱的一天', 'Problem: the opening is too narrow to drink｜問題：瓶口太窄喝不到水', 'Solution: drop pebbles so the water rises｜解決：丟小石頭讓水升高']],
+    ['💡', 'Lesson 2', '教訓二', ['Be clever and think of a way｜要動腦筋想辦法']],
+    ['👥', 'Characters', '角色', ['Narrator, Lion, Mouse, Hunter 1, Hunter 2｜旁白、獅子、老鼠、獵人一、獵人二', 'Narrator, Crow 1, Crow 2｜旁白、烏鴉一、烏鴉二']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To entertain and teach lessons｜讓讀者開心，也教我們道理']]],
+    say: [['A drama is a play. It has a narrator and a list of characters.', '劇本是一齣戲，有旁白和角色表。'], ['Lion learns that Mouse is a better friend than a meal.', '獅子學到：老鼠是比一頓大餐更好的朋友。'], ['The lesson of the second fable is to be clever.', '第二則寓言的教訓是要聰明、動腦筋。']],
+    ask: '請孩子說說：兩個故事各遇到什麼問題？各是怎麼解決的？' },
+  m4d: { tag: 'Fantasy 幻想故事', br: [
+    ['📖', 'Genre', '文體', ['Fantasy｜幻想故事', 'Animals talk and act like people｜動物會說話、像人一樣做事', 'Told in letters and diary entries｜用信和日記來寫']],
+    ['👥', 'Characters', '角色', ['Chicken Lily｜主角，想當演員的母雞', 'Luz Cruz｜好萊塢的經紀人', 'Slim the Worm｜蟲蟲 Slim，愛開玩笑', 'Lil’ Red｜家鄉的朋友']],
+    ['📍', 'Setting', '時間地點', ['A farm in the green hills｜綠色山丘上的農場', 'Then Hollywood, the big city｜後來到大城市好萊塢']],
+    ['⚡', 'Problem', '問題', ['Lily thinks farm life is dull｜Lily 覺得農場生活很無聊', 'In Hollywood she worries she does not fit in｜到了好萊塢，她擔心自己不合群', 'Slim’s jokes hurt her feelings｜Slim 的玩笑傷了她的心']],
+    ['🧩', 'Events', '事件', ['Beginning: Lily leaves the farm for Hollywood｜開頭：Lily 離開農場去好萊塢', 'Middle: she gets the lead role; the movie is a hit｜中間：她拿到主角，電影大受歡迎', 'End: she gets a star on the Walk of Fame｜結尾：她在星光大道得到一顆星']],
+    ['✅', 'Solution', '解決', ['Lily talks to Slim and shares her story｜Lily 和 Slim 談一談，說出自己的故事', 'She promises to help his dreams come true｜她說要幫他實現夢想']],
+    ['💡', 'Theme', '主題', ['Follow your dreams and work hard｜追逐夢想，努力練習', 'Talk it out to solve problems｜把話說出來，解決問題']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To entertain, with a message about dreams｜讓讀者開心，也傳達追夢的訊息']]],
+    say: [['Hollywood Chicken is a fantasy.', 'Hollywood Chicken 是幻想故事。'], ['Lily wants to be an actress in Hollywood.', 'Lily 想在好萊塢當演員。'], ['She talks to Slim and solves the problem.', '她和 Slim 談一談，解決了問題。']],
+    ask: '請孩子說說：Lily 為什麼離開農場？她後來怎麼和 Slim 變成朋友？' },
+  m4e: { tag: 'Fairy tales 童話・Two versions', br: [
+    ['📖', 'Genre', '文體', ['Fairy tale｜童話故事', 'Make-believe events and happy endings｜虛構的事件，快樂的結局']],
+    ['👧', 'Story 1: Zoey', '故事一：Zoey', ['Setting: today, with laptops and a bus｜時間：現代，有筆電和公車', 'Problem: Finn tricks Zoey; she must mow the lawn｜問題：Finn 整她，她得去割草', 'Magic helper: Mrs. Fortuna｜魔法幫手：Fortuna 太太', 'Ending: Randall welcomes her and everyone takes off one shoe｜結局：Randall 歡迎她，大家都脫掉一隻鞋']],
+    ['👧', 'Story 2: Kwan (Korea)', '故事二：Kwan（韓國）', ['Setting: long, long ago｜時間：很久很久以前', 'Problem: stepmother and Hee are unkind｜問題：繼母和 Hee 對她不好', 'Magic helpers: a cow and songbirds｜魔法幫手：牛和小鳥', 'Ending: the prince finds her slipper and she marries him｜結局：王子找到她的鞋，兩人結婚']],
+    ['🟰', 'Alike', '相同', ['A girl treated unfairly by her stepfamily｜被繼親欺負的女孩', 'A magic helper｜魔法幫手', 'A lost shoe｜掉了一隻鞋', 'A happy ending｜快樂的結局']],
+    ['↔️', 'Different', '不同', ['Time: today vs. long ago｜時間：現代與很久以前', 'Helpers: Mrs. Fortuna vs. cow and birds｜幫手：Fortuna 太太與牛和小鳥', 'Ending: a party vs. marrying a prince｜結局：派對與嫁給王子']],
+    ['💡', 'Theme', '主題', ['Kindness and strength are rewarded｜善良和堅強會得到回報']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To entertain, and to compare two versions｜讓讀者開心，也比較兩個版本']]],
+    say: [['These are two Cinderella stories.', '這是兩個灰姑娘的故事。'], ['Both girls lose a shoe and have a happy ending.', '兩個女孩都掉了一隻鞋，也都有快樂的結局。'], ['One story is set today. The other is set long ago.', '一個故事發生在現代，另一個發生在很久以前。']],
+    ask: '請孩子說說：兩個故事哪裡一樣？哪裡不一樣？' },
+  m4f: { tag: 'Video 影片', br: [
+    ['📖', 'Genre', '文體', ['Video｜影片', 'A short movie that informs or entertains｜提供資訊或娛樂的短片']],
+    ['🎯', 'Topic', '主題', ['Crows and their behavior｜烏鴉和牠們的行為', 'Are crows clever? You decide!｜烏鴉聰明嗎？由你來決定！']],
+    ['🧭', 'How a video works', '影片怎麼表達', ['Pictures, sounds, and words work together｜畫面、聲音和文字一起說明', 'Notice the tone or mood｜注意影片的語氣和氣氛']],
+    ['🔗', 'Cause and effect', '因果關係', ['Cause: what makes something happen｜原因：讓事情發生的事', 'Effect: what happens because of it｜結果：因此發生的事', 'Ask: What happens? Why?｜問：發生什麼事？為什麼？']],
+    ['💡', 'Think', '想一想', ['Use what you see to decide if crows are clever｜用看到的畫面判斷烏鴉聰不聰明']],
+    ['✍️', 'Author’s purpose', '作者目的', ['To inform and entertain｜提供資訊，也讓人覺得有趣']]],
+    say: [['This is a video about crows.', '這是一支關於烏鴉的影片。'], ['A cause is what makes something happen.', '原因是讓某件事發生的事。'], ['I think crows are clever because …', '我覺得烏鴉很聰明，因為……']],
+    ask: '請孩子說說：影片裡的烏鴉做了什麼？你覺得牠們聰明嗎？為什麼？' },
+  m4g: { tag: 'Module 4 Wrap Up 單元總複習', br: [
+    ['❓', 'Essential question', '核心問題', ['What lessons can we learn from the characters in stories?｜我們能從故事角色身上學到什麼道理？']],
+    ['🥣', 'Recipe for a Fairy Tale', '童話食譜', ['Do not judge too fast; be a friend｜不要太快下判斷，要交朋友']],
+    ['📚', 'How to Read a Story', '怎麼讀故事', ['Reading is fun with a buddy｜和夥伴一起讀很有趣']],
+    ['🦁', 'Fables', '寓言', ['Lion and Mouse: kindness comes back｜獅子與老鼠：善意會回報', 'Crow and Pitcher: be clever｜烏鴉與水壺：要動腦筋']],
+    ['🐔', 'Hollywood Chicken', '好萊塢小雞', ['Follow your dreams; talk it out｜追夢，並把話說開']],
+    ['👠', 'Two Cinderella stories', '兩個灰姑娘', ['Kindness and strength are rewarded｜善良和堅強會得到回報']],
+    ['🔑', 'Big Idea words', '關鍵字', ['moral｜寓意、教訓', 'relate｜聯想到自己的經驗', 'version｜版本']],
+    ['✏️', 'Pick an activity', '選一個活動', ['Learn Your Lesson: write your own fable or fairy tale｜寫自己的寓言或童話', 'Story Catalog: draw and label characters, settings, objects｜畫出並標示角色、場景和物品']]],
+    say: [['A fable teaches a lesson.', '寓言會教我們一個道理。'], ['The moral of this story is …', '這個故事的寓意是……'], ['I can relate to this character because …', '我可以體會這個角色，因為……']],
+    ask: '請孩子挑一個故事，說說從角色身上學到什麼道理。' },
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.mm h3{margin-top:0}.mmsub{font-family:var(--f-ui);font-size:.55em;color:#5b6b80;margin:-4px 0 8px;line-height:1.5}
+.mmtop{display:flex;align-items:center;gap:12px;justify-content:center;background:#fff;border:3px solid #1d2433;border-radius:22px;padding:8px 14px;margin:6px auto 0;max-width:92%;position:relative;z-index:2;box-shadow:0 3px 0 #1d2433}
+.mmcov{width:46px;height:64px;flex:none;border-radius:4px;overflow:hidden;border:1px solid #1d2433}.mmcov svg{width:100%;height:100%;display:block}
+.mmtop b{display:block;font-family:var(--f-ui);font-size:.74em;line-height:1.2}.mmtop span{display:block;font-family:var(--f-ui);font-size:.52em;color:#5b6b80;margin-top:2px}
+.mmgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;position:relative;padding:14px 0 6px;font-family:var(--f-ui)}
+.mmgrid::before{content:"";position:absolute;left:50%;top:0;bottom:12px;width:4px;margin-left:-2px;background:#1d2433;border-radius:2px;opacity:.85}
+.mmc{--c:#2f6fc0;position:relative;border:2.5px solid var(--c);border-radius:14px;background:#fff;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}.mmc .h{border-radius:11px 11px 0 0}
+.mmc:nth-child(odd)::after{content:"";position:absolute;right:-14px;top:18px;width:14px;height:4px;background:var(--c)}
+.mmc:nth-child(even)::after{content:"";position:absolute;left:-14px;top:18px;width:14px;height:4px;background:var(--c)}
+.mmc .h{background:var(--c);color:#fff;padding:3px 8px;display:flex;align-items:center;gap:5px;line-height:1.2}
+.mmc .h b{font-size:.62em;font-family:var(--f-ui)}.mmc .h small{font-size:.5em;opacity:.95;margin-left:auto;font-weight:700;font-family:var(--f-ui)}
+.mmc ul{list-style:none;margin:0;padding:5px 8px 6px;display:flex;flex-direction:column;gap:4px}
+.mmc li{line-height:1.25}.mmc li .e{display:block;font-size:.56em;font-weight:700;font-family:var(--f-read)}.mmc li .z{display:block;font-size:.47em;color:#4a5a70;font-family:var(--f-ui)}
+.mm.hide .mmc:not(.show) li{filter:blur(6px);opacity:.55;user-select:none}.mm.hide .mmc:not(.show)::before{content:"點一下看答案";position:absolute;inset:26px 0 0;display:flex;align-items:center;justify-content:center;font-size:.5em;font-weight:800;color:#1d2433;z-index:2;text-shadow:0 0 4px #fff}
+.mmkw{margin-top:8px;font-family:var(--f-ui);font-size:.55em}.mmkw b{margin-right:4px}.mmkw button{margin:2px 3px 2px 0;border:1.5px solid #b7c4d6;background:#fff;border-radius:999px;padding:2px 9px;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:760px){.mmgrid{gap:10px 20px}}`;
+  document.head.appendChild(st);
+})();
+const MM_COL = ['#2f6fc0', '#c2410c', '#237a45', '#8a3aa6', '#b8860b', '#0e7490', '#be185d', '#475569'];
+function mmWords() {
+  const seen = new Set(), out = [];
+  BOOK.spreads.forEach(s => { if (s.kind === 'read') (s.vocab || []).forEach(v => { const w = v[0]; if (!seen.has(w) && out.length < 10) { seen.add(w); out.push(w); } }); });
+  return out;
+}
+function leftMm(sp) {
+  const m = sp.mm, hide = !!S.mmHide;
+  const cards = m.br.map((b, i) => `<div class="mmc" style="--c:${MM_COL[i % MM_COL.length]}" data-act="mmcard"><div class="h"><span>${b[0]}</span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div><ul>${b[3].map(t => { const [e, z] = t.split('｜'); return `<li><span class="e">${esc(e)}</span><span class="z">${esc(z || '')}</span></li>`; }).join('')}</ul></div>`).join('');
+  const kw = mmWords();
+  return `<div class="read mm${hide ? ' hide' : ''}" id="mmBox"><h3>🧠 Mind Map 思維導圖</h3>
+  <p class="mmsub">讀完課文，用這張圖複習。先看一遍，再按「遮起來」，一塊一塊自己說說看。</p>
+  <div class="mmtop"><div class="mmcov">${ART[BOOK.cover]()}</div><div><b>${esc(BOOK.title)}</b><span>${esc(BOOK.zh)}</span><span>${esc(m.tag)}</span></div></div>
+  <div class="mmgrid">${cards}</div>
+  ${kw.length ? `<div class="mmkw"><b>🔤 重點單字</b>${kw.map(w => `<button data-act="vspeak" data-w="${esc(w)}" data-ex="">${esc(w)}</button>`).join('')}</div>` : ''}
+  <div class="tctl" style="margin-top:10px"><button class="btn pri" data-act="mmhide">${hide ? '👀 全部顯示' : '🙈 遮起來考自己'}</button><button class="btn sm" data-act="mmall">🔊 聽整張圖</button></div></div>`;
+}
+function rightMm(sp) {
+  const m = sp.mm;
+  return `<div class="rh"><h2>教師手冊</h2><span>思維導圖</span></div>
+  <div class="sec"><h3>怎麼用這張圖</h3><ol class="steps">
+   <li><span><b>看：</b>順著每一個分支看一遍，邊看邊小聲唸英文。</span></li>
+   <li><span><b>遮：</b>按「遮起來考自己」，每一塊先自己用中文說一說，再點卡片對答案。</span></li>
+   <li><span><b>說：</b>看右邊的三句話，用這幾句英文把書的重點說出來。</span></li>
+   <li><span><b>找：</b>忘記的地方，回左邊翻到課文找答案，再回來看一次。</span></li></ol></div>
+  <div class="sec"><h3>用英文說重點 <small>點一句可以聽</small></h3>${m.say.map(x => `<button class="tr" data-act="mmsay" data-t="${esc(x[0])}"><span class="en">${esc(x[0])}</span><span class="zh">${esc(x[1])}</span></button>`).join('')}</div>
+  <div class="sec exam"><h3>跟考試的關係</h3><p>這張圖的分支，就是考前練習和閱讀測驗常問的重點：<b>文體 Genre</b>、<b>主題 Theme／中心思想</b>、<b>作者目的 Author’s purpose</b>、<b>問題與解決 Problem and solution</b>。考前把這張圖說得出來，答題會輕鬆很多。</p></div>
+  <div class="sec parent"><h3>家長怎麼帶 <small>不需要懂英文也能做</small></h3><p>${esc(m.ask)}孩子說中文就可以，說對了再讓他跟著按鈕唸英文。每次只考三、四個分支，不用一次全部考完。</p></div>`;
+}
 /* ============ 書櫃與開始 ============ */
 const BOOKS = [
   { id: 'lol', kp: 'lol-', title: 'Big Red Lollipop', zh: '大紅棒棒糖', author: 'Rukhsana Khan', pages: 'pp.204–224', when: '上一課', cover: 'cover2', coverBg: '#b3302b', qmode: 'unscramble', startId: 'b1', spreads: SPREADS2, qs: QS2, rt: RT2 },
