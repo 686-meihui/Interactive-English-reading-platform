@@ -5028,7 +5028,7 @@ document.addEventListener('keydown', e => { if (S.view === 'vc' && e.key === 'En
 
 
 /* ============ 注音（ㄅㄆㄇ）============ */
-const ZYD = `嬤ㄇㄚ棄ㄑㄧˋ逗ㄉㄡˋ阿ㄚ批ㄆㄧ刮ㄍㄨㄚ咕ㄍㄨ嘀ㄉㄧ娛ㄩˊ嫌ㄒㄧㄢˊ存ㄘㄨㄣˊ孫ㄙㄨㄣ幼ㄧㄡˋ廳ㄊㄧㄥ彈ㄊㄢˊ忽ㄏㄨ惜ㄒㄧˊ憶ㄧˋ扣ㄎㄡˋ控ㄎㄨㄥˋ損ㄙㄨㄣˇ曲ㄑㄩ樓ㄌㄡˊ歲ㄙㄨㄟˋ珍ㄓㄣ痕ㄏㄣˊ皮ㄆㄧˊ碰ㄆㄥˋ磨ㄇㄛˊ穩ㄨㄣˇ腐ㄈㄨˇ腕ㄨㄢˋ臭ㄔㄡˋ蓋ㄍㄞˋ蕩ㄉㄤˋ裙ㄑㄩㄣˊ褲ㄎㄨˋ豆ㄉㄡˋ遙ㄧㄠˊ革ㄍㄜˊ鴨ㄧㄚ坡ㄆㄛ擴ㄎㄨㄛˋ梨ㄌㄧˊ毫ㄏㄠˊ評ㄆㄧㄥˊ調ㄉㄧㄠˋ扭ㄋㄧㄡˇ描ㄇㄧㄠˊ藍ㄌㄢˊ騰ㄊㄥˊ嗨ㄏㄞ慧ㄏㄨㄟˋ擦ㄘㄚ淚ㄌㄟˋ滴ㄉㄧ絡ㄌㄨㄛˋ聯ㄌㄧㄢˊ誼ㄧˋ齣ㄔㄨ坦ㄊㄢˇ遼ㄌㄧㄠˊ臺ㄊㄞˊ襪ㄨㄚˋ巨ㄐㄩˋ血ㄒㄧㄝˇ框ㄎㄨㄤ曬ㄕㄞˋ貼ㄊㄧㄝ葵ㄎㄨㄟˊ醬ㄐㄧㄤˋ澡ㄗㄠˇ盆ㄆㄣˊ防ㄈㄤˊ察ㄔㄚˊ頻ㄆㄧㄣˊ蔬ㄕㄨ菜ㄘㄞˋ培ㄆㄟˊ香ㄒㄧㄤ欄ㄌㄢˊ普ㄆㄨˇ霄ㄒㄧㄠ谷ㄍㄨˇ弟ㄉㄧˋ哥ㄍㄜ雷ㄌㄟˊ累ㄌㄟˋ暴ㄅㄠˋ趕ㄍㄢˇ拾ㄕˊ鬧ㄋㄠˋ購ㄍㄡˋ屋ㄨ髒ㄗㄤ兮ㄒㄧ叔ㄕㄨˊ商ㄕㄤ佈ㄅㄨˋ謎ㄇㄧˊ窩ㄨㄛ伍ㄨˇ崎ㄑㄧˊ嶇ㄑㄩ橄ㄍㄢˇ欖ㄌㄢˇ沾ㄓㄢ緞ㄉㄨㄢˋ眾ㄓㄨㄥˋ棍ㄍㄨㄣˋ醫ㄧ洗ㄒㄧˇ兔ㄊㄨˋ籠ㄌㄨㄥˊ您ㄋㄧㄣˊ區ㄑㄩ度ㄉㄨˋ仙ㄒㄧㄢ夫ㄈㄨ統ㄊㄨㄥˇ輯ㄐㄧˊ插ㄔㄚ童ㄊㄨㄥˊ譜ㄆㄨˇ材ㄘㄞˊ龍ㄌㄨㄥˊ堡ㄅㄠˇ金ㄐㄧㄣ野ㄧㄝˇ撒ㄙㄚˇ傻ㄕㄚˇ攪ㄐㄧㄠˇ村ㄘㄨㄣ民ㄇㄧㄣˊ膽ㄉㄢˇ欺ㄑㄧ呢˙ㄋㄜ孤ㄍㄨ此ㄘˇ福ㄈㄨˊ活ㄏㄨㄛˊ巫ㄨ夥ㄏㄨㄛˇ軟ㄖㄨㄢˇ厚ㄏㄡˋ毛ㄇㄠˊ遮ㄓㄜ陽ㄧㄤˊ吊ㄉㄧㄠˋ迎ㄧㄥˊ涼ㄌㄧㄤˊ檸ㄋㄧㄥˊ檬ㄇㄥˊ激ㄐㄧ慢ㄇㄢˋ獅ㄕ拯ㄓㄥˇ救ㄐㄧㄡˋ肚ㄉㄨˋ嗶ㄅㄧˋ耐ㄋㄞˋ煩ㄈㄢˊ燒ㄕㄠ休ㄒㄧㄡ息ㄒㄧˊ聊ㄌㄧㄠˊ馴ㄒㄩㄣˊ娶ㄑㄩˇ彩ㄘㄞˇ洞ㄉㄨㄥˋ穴ㄒㄩㄝˊ低ㄉㄧ啊˙ㄚ零ㄌㄧㄥˊ辦ㄅㄢˋ壓ㄧㄚ秒ㄇㄧㄠˇ翻ㄈㄢ場ㄔㄤˇ彼ㄅㄧˇ劇ㄐㄩˋ寓ㄩˋ鴉ㄧㄚ嚕ㄌㄨ奈ㄋㄞˋ洛ㄌㄨㄛˋ拜ㄅㄞˋ託ㄊㄨㄛ呵ㄏㄜ欠ㄑㄧㄢˋ險ㄒㄧㄢˇ利ㄌㄧˋ麻ㄇㄚˊ啃ㄎㄣˇ兄ㄒㄩㄥ慚ㄘㄢˊ愧ㄎㄨㄟˋ困ㄎㄨㄣˋ呀˙ㄧㄚ咬ㄧㄠˇ夏ㄒㄧㄚˋ翅ㄔˋ膀ㄅㄤˇ嘴ㄗㄨㄟˇ伸ㄕㄣ辣ㄌㄚˋ渴ㄎㄜˇ盯ㄉㄧㄥ石ㄕˊ希ㄒㄧ望ㄨㄤˋ撿ㄐㄧㄢˇ汽ㄑㄧˋ搆ㄍㄡˋ升ㄕㄥ佩ㄆㄟˋ哇ㄨㄚ吐ㄊㄨˇ終ㄓㄨㄥ啜ㄔㄨㄛˋ寬ㄎㄨㄢ幻ㄏㄨㄢˋ萊ㄌㄞˊ塢ㄨˋ及ㄐㄧˊ舍ㄕㄜˋ丘ㄑㄧㄡ無ㄨˊ農ㄋㄨㄥˊ田ㄊㄧㄢˊ玉ㄩˋ紫ㄗˇ誠ㄔㄥˊ摯ㄓˋ取ㄑㄩˇ閃ㄕㄢˇ鄉ㄒㄧㄤ廣ㄍㄨㄤˇ漠ㄇㄛˋ鎮ㄓㄣˋ伯ㄅㄛˊ班ㄅㄢ抵ㄉㄧˇ麗ㄌㄧˋ築ㄓㄨˋ秋ㄑㄧㄡ松ㄙㄨㄥ鏡ㄐㄧㄥˋ豔ㄧㄢˋ遲ㄔˊ驕ㄐㄧㄠ傲ㄠˋ孔ㄎㄨㄥˇ雀ㄑㄩㄝˋ榮ㄖㄨㄥˊ庭ㄊㄧㄥˊ融ㄖㄨㄥˊ蟲ㄔㄨㄥˊ惱ㄋㄠˇ委ㄨㄟˇ頒ㄅㄢ碎ㄙㄨㄟˋ嗯ㄣˋ鼓ㄍㄨˇ訝ㄧㄚˋ緊ㄐㄧㄣˇ議ㄧˋ摟ㄌㄡˇ懷ㄏㄨㄞˊ疑ㄧˊ途ㄊㄨˊ鞋ㄒㄧㄝˊ灰ㄏㄨㄟ姑ㄍㄨ娘ㄋㄧㄤˊ韓ㄏㄢˊ育ㄩˋ科ㄎㄜ捉ㄓㄨㄛ弄ㄋㄨㄥˋ登ㄉㄥ密ㄇㄧˋ碼ㄇㄚˇ允ㄩㄣˇ割ㄍㄜ鄰ㄌㄧㄣˊ祕ㄇㄧˋ坪ㄆㄧㄥˊ藝ㄧˋ剪ㄐㄧㄢˇ願ㄩㄢˋ鮮ㄒㄧㄢ酷ㄎㄨˋ切ㄑㄧㄝ蠟ㄌㄚˋ燭ㄓㄨˊ熄ㄒㄧˊ堅ㄐㄧㄢ世ㄕˋ婚ㄏㄨㄣ悅ㄩㄝˋ姊ㄐㄧㄝˇ春ㄔㄨㄣ敬ㄐㄧㄥˋ拔ㄅㄚˊ淨ㄐㄧㄥˋ棕ㄗㄨㄥ鳥ㄋㄧㄠˇ漂ㄆㄧㄠˋ袍ㄆㄠˊ河ㄏㄜˊ絆ㄅㄢˋ跤ㄐㄧㄠ舊ㄐㄧㄡˋ湊ㄘㄡˋ湍ㄊㄨㄢ宣ㄒㄩㄢ嫁ㄐㄧㄚˋ顯ㄒㄧㄢˇ鬼ㄍㄨㄟˇ煥ㄏㄨㄢˋ酸ㄙㄨㄢ婆ㄆㄛˊ耳ㄦˇ莊ㄓㄨㄤ景ㄐㄧㄥˇ環ㄏㄨㄢˊ周ㄓㄡ詩ㄕ嘩ㄏㄨㄚ籤ㄑㄧㄢ青ㄑㄧㄥ蛙ㄨㄚ卵ㄌㄨㄢˇ產ㄔㄢˇ供ㄍㄨㄥ折ㄓㄜˊ敘ㄒㄩˋ虛ㄒㄩ構ㄍㄡˋ艾ㄞˋ堆ㄉㄨㄟ幕ㄇㄨˋ凌ㄌㄧㄥˊ疊ㄉㄧㄝˊ塔ㄊㄚˇ哎ㄞ木ㄇㄨˋ啄ㄓㄨㄛˊ趾ㄓˇ髮ㄈㄚˇ爬ㄆㄚˊ鼻ㄅㄧˊ館ㄍㄨㄢˇ嶺ㄌㄧㄥˇ馱ㄊㄨㄛˋ載ㄗㄞˋ付ㄈㄨˋ攻ㄍㄨㄥ擊ㄐㄧˊ吸ㄒㄧ彎ㄨㄢ腰ㄧㄠ伊ㄧ森ㄙㄣ嘆ㄊㄢˋ費ㄈㄟˋ傅ㄈㄨˋ華ㄏㄨㄚˊ盛ㄕㄥˋ將ㄐㄧㄤ軍ㄐㄩㄣ渡ㄉㄨˋ灣ㄨㄢ飢ㄐㄧ兵ㄅㄧㄥ藤ㄊㄥˊ甜ㄊㄧㄢˊ戴ㄉㄞˋ虹ㄏㄨㄥˊ喚ㄏㄨㄢˋ鍋ㄍㄨㄛ摺ㄓㄜˊ艘ㄙㄡ蝌ㄎㄜ蚪ㄉㄡˇ鰓ㄙㄞ腿ㄊㄨㄟˇ坑ㄎㄥ南ㄋㄢˊ剉ㄘㄨㄛˋ溜ㄌㄧㄡ梯ㄊㄧ摘ㄓㄞ偵ㄓㄣ探ㄊㄢˋ隱ㄧㄣˇ恭ㄍㄨㄥ九ㄐㄧㄡˇ螢ㄧㄥˊ徵ㄓㄥ晴ㄑㄧㄥˊ朗ㄌㄤˇ肯ㄎㄣˇ突ㄊㄨ臂ㄅㄟˋ噢ㄛ擔ㄉㄢ互ㄏㄨˋ壞ㄏㄨㄞˋ偶ㄡˇ爾ㄦˇ流ㄌㄧㄡˊ永ㄩㄥˇ尤ㄧㄡˊ猜ㄘㄞ扯ㄔㄜˇ舉ㄐㄩˇ證ㄓㄥˋ據ㄐㄩˋ群ㄑㄩㄣˊ巢ㄔㄠˊ倍ㄅㄟˋ負ㄈㄨˋ挖ㄨㄚ顧ㄍㄨˋ月ㄩㄝˋ雖ㄙㄨㄟ介ㄐㄧㄝˋ紹ㄕㄠˋ預ㄩˋ足ㄗㄨˊ夠ㄍㄡˋ莉ㄌㄧˋ亞ㄧㄚˋ厄ㄜˋ哈ㄏㄚ駕ㄐㄧㄚˋ駛ㄕˇ勇ㄩㄥˇ晨ㄔㄣˊ趟ㄊㄤˋ驚ㄐㄧㄥ俯ㄈㄨˇ朵ㄉㄨㄛˇ又ㄧㄡˋ追ㄓㄨㄟ真ㄓㄣ曾ㄘㄥˊ護ㄏㄨˋ許ㄒㄩˇ美ㄇㄟˇ勢ㄕˋ何ㄏㄜˊ沛ㄆㄟˋ神ㄕㄣˊ靜ㄐㄧㄥˋ燙ㄊㄤˋ偷ㄊㄡ治ㄓˋ半ㄅㄢˋ難ㄋㄢˊ刷ㄕㄨㄚ聖ㄕㄥˋ誕ㄉㄢˋ搖ㄧㄠˊ寒ㄏㄢˊ冷ㄌㄥˇ毯ㄊㄢˇ巧ㄑㄧㄠˇ克ㄎㄜˋ豬ㄓㄨ抱ㄅㄠˋ摔ㄕㄨㄞ床ㄔㄨㄤˊ冬ㄉㄨㄥ夜ㄧㄝˋ份ㄈㄣˋ即ㄐㄧˊ腦ㄋㄠˇ震ㄓㄣˋ橫ㄏㄥˊ亂ㄌㄨㄢˋ七ㄑㄧ八ㄅㄚ齊ㄑㄧˊ擺ㄅㄞˇ鑰ㄧㄠˋ匙˙ㄕ深ㄕㄣ縷ㄌㄩˇ術ㄕㄨˋ抽ㄔㄡ入ㄖㄨˋ莽ㄇㄤˇ泥ㄋㄧˊ溫ㄨㄣ暖ㄋㄨㄢˇ舒ㄕㄨ坐ㄗㄨㄛˋ烤ㄎㄠˇ火ㄏㄨㄛˇ擾ㄖㄠˇ寶ㄅㄠˇ臉ㄌㄧㄢˇ昏ㄏㄨㄣ醒ㄒㄧㄥˇ暫ㄓㄢˋ片ㄆㄧㄢˋ攝ㄕㄜˋ站ㄓㄢˋ樹ㄕㄨˋ嘎ㄍㄚ啦ㄌㄚ吹ㄔㄨㄟ靈ㄌㄧㄥˊ敏ㄇㄧㄣˇ蒸ㄓㄥ碗ㄨㄢˇ熱ㄖㄜˋ湯ㄊㄤ撲ㄆㄨ店ㄉㄧㄢˋ賣ㄇㄞˋ尺ㄔˇ寸ㄘㄨㄣˋ綁ㄅㄤˇ繩ㄕㄥˊ枝ㄓ覆ㄈㄨˋ吟ㄧㄣˊ誦ㄙㄨㄥˋ迷ㄇㄧˊ聰ㄘㄨㄥ狐ㄏㄨˊ狸ㄌㄧˊ黎ㄌㄧˊ啼ㄊㄧˊ花ㄏㄨㄚ飄ㄆㄧㄠ愚ㄩˊ蠢ㄔㄨㄣˇ頓ㄉㄨㄣˋ游ㄧㄡˊ泳ㄩㄥˇ履ㄌㄩˇ努ㄋㄨˇ程ㄔㄥˊ狹ㄒㄧㄚˊ窄ㄓㄞˇ座ㄗㄨㄛˋ橋ㄑㄧㄠˊ樸ㄆㄨˇ素ㄙㄨˋ俏ㄑㄧㄠˋ講ㄐㄧㄤˇ燦ㄘㄢˋ爛ㄌㄢˋ雜ㄗㄚˊ餵ㄨㄟˋ慰ㄨㄟˋ輸ㄕㄨ盒ㄏㄜˊ十ㄕˊ衝ㄔㄨㄥ向ㄒㄧㄤˋ逃ㄊㄠˊ脫ㄊㄨㄛ捕ㄅㄨˇ柔ㄖㄡˊ跛ㄅㄛˇ良ㄌㄧㄤˊ嫉ㄐㄧˊ妒ㄉㄨˋ羨ㄒㄧㄢˋ慕ㄇㄨˋ妹ㄇㄟˋ愉ㄩˊ趣ㄑㄩˋ興ㄒㄧㄥˋ識ㄕˊ極ㄐㄧˊ廚ㄔㄨˊ奮ㄈㄣˋ狄ㄉㄧˊ煙ㄧㄢ招ㄓㄠ脖ㄅㄛˊ黑ㄏㄟ鬍ㄏㄨˊ鬚ㄒㄩ桶ㄊㄨㄥˇ污ㄨ漬ㄗˋ土ㄊㄨˇ托ㄊㄨㄛ葡ㄆㄨˊ萄ㄊㄠˊ噴ㄆㄣ嚏ㄊㄧˋ言ㄧㄢˊ雄ㄒㄩㄥˊ固ㄍㄨˋ底ㄉㄧˇ符ㄈㄨˊ修ㄒㄧㄡ劃ㄏㄨㄚˋ抄ㄔㄠ支ㄓ持ㄔˊ至ㄓˋ集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
+const ZYD = `京ㄐㄧㄥ串ㄔㄨㄢˋ擎ㄑㄧㄥˊ攤ㄊㄢ狀ㄓㄨㄤˋ系ㄒㄧˋ陣ㄓㄣˋ嬤ㄇㄚ棄ㄑㄧˋ逗ㄉㄡˋ阿ㄚ批ㄆㄧ刮ㄍㄨㄚ咕ㄍㄨ嘀ㄉㄧ娛ㄩˊ嫌ㄒㄧㄢˊ存ㄘㄨㄣˊ孫ㄙㄨㄣ幼ㄧㄡˋ廳ㄊㄧㄥ彈ㄊㄢˊ忽ㄏㄨ惜ㄒㄧˊ憶ㄧˋ扣ㄎㄡˋ控ㄎㄨㄥˋ損ㄙㄨㄣˇ曲ㄑㄩ樓ㄌㄡˊ歲ㄙㄨㄟˋ珍ㄓㄣ痕ㄏㄣˊ皮ㄆㄧˊ碰ㄆㄥˋ磨ㄇㄛˊ穩ㄨㄣˇ腐ㄈㄨˇ腕ㄨㄢˋ臭ㄔㄡˋ蓋ㄍㄞˋ蕩ㄉㄤˋ裙ㄑㄩㄣˊ褲ㄎㄨˋ豆ㄉㄡˋ遙ㄧㄠˊ革ㄍㄜˊ鴨ㄧㄚ坡ㄆㄛ擴ㄎㄨㄛˋ梨ㄌㄧˊ毫ㄏㄠˊ評ㄆㄧㄥˊ調ㄉㄧㄠˋ扭ㄋㄧㄡˇ描ㄇㄧㄠˊ藍ㄌㄢˊ騰ㄊㄥˊ嗨ㄏㄞ慧ㄏㄨㄟˋ擦ㄘㄚ淚ㄌㄟˋ滴ㄉㄧ絡ㄌㄨㄛˋ聯ㄌㄧㄢˊ誼ㄧˋ齣ㄔㄨ坦ㄊㄢˇ遼ㄌㄧㄠˊ臺ㄊㄞˊ襪ㄨㄚˋ巨ㄐㄩˋ血ㄒㄧㄝˇ框ㄎㄨㄤ曬ㄕㄞˋ貼ㄊㄧㄝ葵ㄎㄨㄟˊ醬ㄐㄧㄤˋ澡ㄗㄠˇ盆ㄆㄣˊ防ㄈㄤˊ察ㄔㄚˊ頻ㄆㄧㄣˊ蔬ㄕㄨ菜ㄘㄞˋ培ㄆㄟˊ香ㄒㄧㄤ欄ㄌㄢˊ普ㄆㄨˇ霄ㄒㄧㄠ谷ㄍㄨˇ弟ㄉㄧˋ哥ㄍㄜ雷ㄌㄟˊ累ㄌㄟˋ暴ㄅㄠˋ趕ㄍㄢˇ拾ㄕˊ鬧ㄋㄠˋ購ㄍㄡˋ屋ㄨ髒ㄗㄤ兮ㄒㄧ叔ㄕㄨˊ商ㄕㄤ佈ㄅㄨˋ謎ㄇㄧˊ窩ㄨㄛ伍ㄨˇ崎ㄑㄧˊ嶇ㄑㄩ橄ㄍㄢˇ欖ㄌㄢˇ沾ㄓㄢ緞ㄉㄨㄢˋ眾ㄓㄨㄥˋ棍ㄍㄨㄣˋ醫ㄧ洗ㄒㄧˇ兔ㄊㄨˋ籠ㄌㄨㄥˊ您ㄋㄧㄣˊ區ㄑㄩ度ㄉㄨˋ仙ㄒㄧㄢ夫ㄈㄨ統ㄊㄨㄥˇ輯ㄐㄧˊ插ㄔㄚ童ㄊㄨㄥˊ譜ㄆㄨˇ材ㄘㄞˊ龍ㄌㄨㄥˊ堡ㄅㄠˇ金ㄐㄧㄣ野ㄧㄝˇ撒ㄙㄚˇ傻ㄕㄚˇ攪ㄐㄧㄠˇ村ㄘㄨㄣ民ㄇㄧㄣˊ膽ㄉㄢˇ欺ㄑㄧ呢˙ㄋㄜ孤ㄍㄨ此ㄘˇ福ㄈㄨˊ活ㄏㄨㄛˊ巫ㄨ夥ㄏㄨㄛˇ軟ㄖㄨㄢˇ厚ㄏㄡˋ毛ㄇㄠˊ遮ㄓㄜ陽ㄧㄤˊ吊ㄉㄧㄠˋ迎ㄧㄥˊ涼ㄌㄧㄤˊ檸ㄋㄧㄥˊ檬ㄇㄥˊ激ㄐㄧ慢ㄇㄢˋ獅ㄕ拯ㄓㄥˇ救ㄐㄧㄡˋ肚ㄉㄨˋ嗶ㄅㄧˋ耐ㄋㄞˋ煩ㄈㄢˊ燒ㄕㄠ休ㄒㄧㄡ息ㄒㄧˊ聊ㄌㄧㄠˊ馴ㄒㄩㄣˊ娶ㄑㄩˇ彩ㄘㄞˇ洞ㄉㄨㄥˋ穴ㄒㄩㄝˊ低ㄉㄧ啊˙ㄚ零ㄌㄧㄥˊ辦ㄅㄢˋ壓ㄧㄚ秒ㄇㄧㄠˇ翻ㄈㄢ場ㄔㄤˇ彼ㄅㄧˇ劇ㄐㄩˋ寓ㄩˋ鴉ㄧㄚ嚕ㄌㄨ奈ㄋㄞˋ洛ㄌㄨㄛˋ拜ㄅㄞˋ託ㄊㄨㄛ呵ㄏㄜ欠ㄑㄧㄢˋ險ㄒㄧㄢˇ利ㄌㄧˋ麻ㄇㄚˊ啃ㄎㄣˇ兄ㄒㄩㄥ慚ㄘㄢˊ愧ㄎㄨㄟˋ困ㄎㄨㄣˋ呀˙ㄧㄚ咬ㄧㄠˇ夏ㄒㄧㄚˋ翅ㄔˋ膀ㄅㄤˇ嘴ㄗㄨㄟˇ伸ㄕㄣ辣ㄌㄚˋ渴ㄎㄜˇ盯ㄉㄧㄥ石ㄕˊ希ㄒㄧ望ㄨㄤˋ撿ㄐㄧㄢˇ汽ㄑㄧˋ搆ㄍㄡˋ升ㄕㄥ佩ㄆㄟˋ哇ㄨㄚ吐ㄊㄨˇ終ㄓㄨㄥ啜ㄔㄨㄛˋ寬ㄎㄨㄢ幻ㄏㄨㄢˋ萊ㄌㄞˊ塢ㄨˋ及ㄐㄧˊ舍ㄕㄜˋ丘ㄑㄧㄡ無ㄨˊ農ㄋㄨㄥˊ田ㄊㄧㄢˊ玉ㄩˋ紫ㄗˇ誠ㄔㄥˊ摯ㄓˋ取ㄑㄩˇ閃ㄕㄢˇ鄉ㄒㄧㄤ廣ㄍㄨㄤˇ漠ㄇㄛˋ鎮ㄓㄣˋ伯ㄅㄛˊ班ㄅㄢ抵ㄉㄧˇ麗ㄌㄧˋ築ㄓㄨˋ秋ㄑㄧㄡ松ㄙㄨㄥ鏡ㄐㄧㄥˋ豔ㄧㄢˋ遲ㄔˊ驕ㄐㄧㄠ傲ㄠˋ孔ㄎㄨㄥˇ雀ㄑㄩㄝˋ榮ㄖㄨㄥˊ庭ㄊㄧㄥˊ融ㄖㄨㄥˊ蟲ㄔㄨㄥˊ惱ㄋㄠˇ委ㄨㄟˇ頒ㄅㄢ碎ㄙㄨㄟˋ嗯ㄣˋ鼓ㄍㄨˇ訝ㄧㄚˋ緊ㄐㄧㄣˇ議ㄧˋ摟ㄌㄡˇ懷ㄏㄨㄞˊ疑ㄧˊ途ㄊㄨˊ鞋ㄒㄧㄝˊ灰ㄏㄨㄟ姑ㄍㄨ娘ㄋㄧㄤˊ韓ㄏㄢˊ育ㄩˋ科ㄎㄜ捉ㄓㄨㄛ弄ㄋㄨㄥˋ登ㄉㄥ密ㄇㄧˋ碼ㄇㄚˇ允ㄩㄣˇ割ㄍㄜ鄰ㄌㄧㄣˊ祕ㄇㄧˋ坪ㄆㄧㄥˊ藝ㄧˋ剪ㄐㄧㄢˇ願ㄩㄢˋ鮮ㄒㄧㄢ酷ㄎㄨˋ切ㄑㄧㄝ蠟ㄌㄚˋ燭ㄓㄨˊ熄ㄒㄧˊ堅ㄐㄧㄢ世ㄕˋ婚ㄏㄨㄣ悅ㄩㄝˋ姊ㄐㄧㄝˇ春ㄔㄨㄣ敬ㄐㄧㄥˋ拔ㄅㄚˊ淨ㄐㄧㄥˋ棕ㄗㄨㄥ鳥ㄋㄧㄠˇ漂ㄆㄧㄠˋ袍ㄆㄠˊ河ㄏㄜˊ絆ㄅㄢˋ跤ㄐㄧㄠ舊ㄐㄧㄡˋ湊ㄘㄡˋ湍ㄊㄨㄢ宣ㄒㄩㄢ嫁ㄐㄧㄚˋ顯ㄒㄧㄢˇ鬼ㄍㄨㄟˇ煥ㄏㄨㄢˋ酸ㄙㄨㄢ婆ㄆㄛˊ耳ㄦˇ莊ㄓㄨㄤ景ㄐㄧㄥˇ環ㄏㄨㄢˊ周ㄓㄡ詩ㄕ嘩ㄏㄨㄚ籤ㄑㄧㄢ青ㄑㄧㄥ蛙ㄨㄚ卵ㄌㄨㄢˇ產ㄔㄢˇ供ㄍㄨㄥ折ㄓㄜˊ敘ㄒㄩˋ虛ㄒㄩ構ㄍㄡˋ艾ㄞˋ堆ㄉㄨㄟ幕ㄇㄨˋ凌ㄌㄧㄥˊ疊ㄉㄧㄝˊ塔ㄊㄚˇ哎ㄞ木ㄇㄨˋ啄ㄓㄨㄛˊ趾ㄓˇ髮ㄈㄚˇ爬ㄆㄚˊ鼻ㄅㄧˊ館ㄍㄨㄢˇ嶺ㄌㄧㄥˇ馱ㄊㄨㄛˋ載ㄗㄞˋ付ㄈㄨˋ攻ㄍㄨㄥ擊ㄐㄧˊ吸ㄒㄧ彎ㄨㄢ腰ㄧㄠ伊ㄧ森ㄙㄣ嘆ㄊㄢˋ費ㄈㄟˋ傅ㄈㄨˋ華ㄏㄨㄚˊ盛ㄕㄥˋ將ㄐㄧㄤ軍ㄐㄩㄣ渡ㄉㄨˋ灣ㄨㄢ飢ㄐㄧ兵ㄅㄧㄥ藤ㄊㄥˊ甜ㄊㄧㄢˊ戴ㄉㄞˋ虹ㄏㄨㄥˊ喚ㄏㄨㄢˋ鍋ㄍㄨㄛ摺ㄓㄜˊ艘ㄙㄡ蝌ㄎㄜ蚪ㄉㄡˇ鰓ㄙㄞ腿ㄊㄨㄟˇ坑ㄎㄥ南ㄋㄢˊ剉ㄘㄨㄛˋ溜ㄌㄧㄡ梯ㄊㄧ摘ㄓㄞ偵ㄓㄣ探ㄊㄢˋ隱ㄧㄣˇ恭ㄍㄨㄥ九ㄐㄧㄡˇ螢ㄧㄥˊ徵ㄓㄥ晴ㄑㄧㄥˊ朗ㄌㄤˇ肯ㄎㄣˇ突ㄊㄨ臂ㄅㄟˋ噢ㄛ擔ㄉㄢ互ㄏㄨˋ壞ㄏㄨㄞˋ偶ㄡˇ爾ㄦˇ流ㄌㄧㄡˊ永ㄩㄥˇ尤ㄧㄡˊ猜ㄘㄞ扯ㄔㄜˇ舉ㄐㄩˇ證ㄓㄥˋ據ㄐㄩˋ群ㄑㄩㄣˊ巢ㄔㄠˊ倍ㄅㄟˋ負ㄈㄨˋ挖ㄨㄚ顧ㄍㄨˋ月ㄩㄝˋ雖ㄙㄨㄟ介ㄐㄧㄝˋ紹ㄕㄠˋ預ㄩˋ足ㄗㄨˊ夠ㄍㄡˋ莉ㄌㄧˋ亞ㄧㄚˋ厄ㄜˋ哈ㄏㄚ駕ㄐㄧㄚˋ駛ㄕˇ勇ㄩㄥˇ晨ㄔㄣˊ趟ㄊㄤˋ驚ㄐㄧㄥ俯ㄈㄨˇ朵ㄉㄨㄛˇ又ㄧㄡˋ追ㄓㄨㄟ真ㄓㄣ曾ㄘㄥˊ護ㄏㄨˋ許ㄒㄩˇ美ㄇㄟˇ勢ㄕˋ何ㄏㄜˊ沛ㄆㄟˋ神ㄕㄣˊ靜ㄐㄧㄥˋ燙ㄊㄤˋ偷ㄊㄡ治ㄓˋ半ㄅㄢˋ難ㄋㄢˊ刷ㄕㄨㄚ聖ㄕㄥˋ誕ㄉㄢˋ搖ㄧㄠˊ寒ㄏㄢˊ冷ㄌㄥˇ毯ㄊㄢˇ巧ㄑㄧㄠˇ克ㄎㄜˋ豬ㄓㄨ抱ㄅㄠˋ摔ㄕㄨㄞ床ㄔㄨㄤˊ冬ㄉㄨㄥ夜ㄧㄝˋ份ㄈㄣˋ即ㄐㄧˊ腦ㄋㄠˇ震ㄓㄣˋ橫ㄏㄥˊ亂ㄌㄨㄢˋ七ㄑㄧ八ㄅㄚ齊ㄑㄧˊ擺ㄅㄞˇ鑰ㄧㄠˋ匙˙ㄕ深ㄕㄣ縷ㄌㄩˇ術ㄕㄨˋ抽ㄔㄡ入ㄖㄨˋ莽ㄇㄤˇ泥ㄋㄧˊ溫ㄨㄣ暖ㄋㄨㄢˇ舒ㄕㄨ坐ㄗㄨㄛˋ烤ㄎㄠˇ火ㄏㄨㄛˇ擾ㄖㄠˇ寶ㄅㄠˇ臉ㄌㄧㄢˇ昏ㄏㄨㄣ醒ㄒㄧㄥˇ暫ㄓㄢˋ片ㄆㄧㄢˋ攝ㄕㄜˋ站ㄓㄢˋ樹ㄕㄨˋ嘎ㄍㄚ啦ㄌㄚ吹ㄔㄨㄟ靈ㄌㄧㄥˊ敏ㄇㄧㄣˇ蒸ㄓㄥ碗ㄨㄢˇ熱ㄖㄜˋ湯ㄊㄤ撲ㄆㄨ店ㄉㄧㄢˋ賣ㄇㄞˋ尺ㄔˇ寸ㄘㄨㄣˋ綁ㄅㄤˇ繩ㄕㄥˊ枝ㄓ覆ㄈㄨˋ吟ㄧㄣˊ誦ㄙㄨㄥˋ迷ㄇㄧˊ聰ㄘㄨㄥ狐ㄏㄨˊ狸ㄌㄧˊ黎ㄌㄧˊ啼ㄊㄧˊ花ㄏㄨㄚ飄ㄆㄧㄠ愚ㄩˊ蠢ㄔㄨㄣˇ頓ㄉㄨㄣˋ游ㄧㄡˊ泳ㄩㄥˇ履ㄌㄩˇ努ㄋㄨˇ程ㄔㄥˊ狹ㄒㄧㄚˊ窄ㄓㄞˇ座ㄗㄨㄛˋ橋ㄑㄧㄠˊ樸ㄆㄨˇ素ㄙㄨˋ俏ㄑㄧㄠˋ講ㄐㄧㄤˇ燦ㄘㄢˋ爛ㄌㄢˋ雜ㄗㄚˊ餵ㄨㄟˋ慰ㄨㄟˋ輸ㄕㄨ盒ㄏㄜˊ十ㄕˊ衝ㄔㄨㄥ向ㄒㄧㄤˋ逃ㄊㄠˊ脫ㄊㄨㄛ捕ㄅㄨˇ柔ㄖㄡˊ跛ㄅㄛˇ良ㄌㄧㄤˊ嫉ㄐㄧˊ妒ㄉㄨˋ羨ㄒㄧㄢˋ慕ㄇㄨˋ妹ㄇㄟˋ愉ㄩˊ趣ㄑㄩˋ興ㄒㄧㄥˋ識ㄕˊ極ㄐㄧˊ廚ㄔㄨˊ奮ㄈㄣˋ狄ㄉㄧˊ煙ㄧㄢ招ㄓㄠ脖ㄅㄛˊ黑ㄏㄟ鬍ㄏㄨˊ鬚ㄒㄩ桶ㄊㄨㄥˇ污ㄨ漬ㄗˋ土ㄊㄨˇ托ㄊㄨㄛ葡ㄆㄨˊ萄ㄊㄠˊ噴ㄆㄣ嚏ㄊㄧˋ言ㄧㄢˊ雄ㄒㄩㄥˊ固ㄍㄨˋ底ㄉㄧˇ符ㄈㄨˊ修ㄒㄧㄡ劃ㄏㄨㄚˋ抄ㄔㄠ支ㄓ持ㄔˊ至ㄓˋ集ㄐㄧˊ視ㄕˋ義ㄧˋ篇ㄆㄧㄢ版ㄅㄢˇ鈕ㄋㄧㄡˇ囉˙ㄌㄨㄛ搞ㄍㄠˇ懂ㄉㄨㄥˇ代ㄉㄞˋ久ㄐㄧㄡˇ獨ㄉㄨˊ基ㄐㄧ礎ㄔㄨˇ危ㄨㄟˊ典ㄉㄧㄢˇ充ㄔㄨㄥ故ㄍㄨˋ命ㄇㄧㄥˋ被ㄅㄟˋ該ㄍㄞ仔ㄗˇ細ㄒㄧˋ各ㄍㄜˋ某ㄇㄡˇ局ㄐㄩˊ顏ㄧㄢˊ路ㄌㄨˋ頂ㄉㄧㄥˇ門ㄇㄣˊ價ㄐㄧㄚˋ家ㄐㄧㄚ窗ㄔㄨㄤ戶ㄏㄨˋ準ㄓㄨㄣˇ左ㄗㄨㄛˇ值ㄓˊ實ㄕˊ際ㄐㄧˋ語ㄩˇ另ㄌㄧㄥˋ魔ㄇㄛˊ林ㄌㄧㄣˊ歷ㄌㄧˋ史ㄕˇ幅ㄈㄨˊ黃ㄏㄨㄤˊ辨ㄅㄧㄢˋ影ㄧㄥˇ象ㄒㄧㄤˋ受ㄕㄡˋ律ㄌㄩˋ替ㄊㄧˋ報ㄅㄠˋ慣ㄍㄨㄢˋ喜ㄒㄧˇ歡ㄏㄨㄢ內ㄋㄟˋ冰ㄅㄧㄥ刀ㄉㄠ司ㄙ品ㄆㄧㄣˇ圖ㄊㄨˊ城ㄔㄥˊ壽ㄕㄡˋ市ㄕˋ帽ㄇㄠˋ序ㄒㄩˋ汁ㄓ淇ㄑㄧˊ淋ㄌㄧㄣˊ牙ㄧㄚˊ牛ㄋㄧㄡˊ球ㄑㄧㄡˊ番ㄈㄢ算ㄙㄨㄢˋ米ㄇㄧˇ紙ㄓˇ綿ㄇㄧㄢˊ羊ㄧㄤˊ肉ㄖㄡˋ茄ㄑㄧㄝˊ葉ㄧㄝˋ薯ㄕㄨˇ蘋ㄆㄧㄥˊ蛋ㄉㄢˋ蜂ㄈㄥ蜜ㄇㄧˋ貓ㄇㄠ錢ㄑㄧㄢˊ錶ㄅㄧㄠˇ陳ㄔㄣˊ雪ㄒㄩㄝˇ順ㄕㄨㄣˋ食ㄕˊ飯ㄈㄢˋ飲ㄧㄣˇ馬ㄇㄚˇ魚ㄩˊ鹿ㄌㄨˋ麵ㄇㄧㄢˋ齒ㄔˇ且ㄑㄧㄝˇ丟ㄉㄧㄡ乎ㄏㄨ交ㄐㄧㄠ似ㄙˋ保ㄅㄠˇ停ㄊㄧㄥˊ傷ㄕㄤ划ㄏㄨㄚˊ助ㄓㄨˋ匆ㄘㄨㄥ協ㄒㄧㄝˊ叉ㄔㄚ吼ㄏㄡˇ哭ㄎㄨ問ㄨㄣˋ喊ㄏㄢˇ嘗ㄔㄤˊ嚐ㄔㄤˊ妥ㄊㄨㄛˇ居ㄐㄩ展ㄓㄢˇ微ㄨㄟˊ必ㄅㄧˋ怎ㄗㄣˇ愛ㄞˋ慶ㄑㄧㄥˋ抓ㄓㄨㄚ捲ㄐㄩㄢˇ掃ㄙㄠˇ掛ㄍㄨㄚˋ揉ㄖㄡˊ握ㄨㄛˋ揮ㄏㄨㄟ收ㄕㄡ敗ㄅㄞˋ敲ㄑㄧㄠ料ㄌㄧㄠˋ旅ㄌㄩˇ歉ㄑㄧㄢˋ止ㄓˇ死ㄙˇ殺ㄕㄚ決ㄐㄩㄝˊ滑ㄏㄨㄚˊ滾ㄍㄨㄣˇ由ㄧㄡˊ留ㄌㄧㄡˊ知ㄓ祝ㄓㄨˋ笑ㄒㄧㄠˋ等ㄉㄥˇ管ㄍㄨㄢˇ糖ㄊㄤˊ置ㄓˋ航ㄏㄤˊ落ㄌㄨㄛˋ薑ㄐㄧㄤ見ㄐㄧㄢˋ談ㄊㄢˊ諒ㄌㄧㄤˋ警ㄐㄧㄥˇ資ㄗ贏ㄧㄥˊ跌ㄉㄧㄝ跺ㄉㄨㄛˋ踢ㄊㄧ躲ㄉㄨㄛˇ迫ㄆㄛˋ遞ㄉㄧˋ阻ㄗㄨˇ雇ㄍㄨˋ電ㄉㄧㄢˋ非ㄈㄟ須ㄒㄩ黏ㄋㄧㄢˊ奔ㄅㄣ沏ㄑㄧ迅ㄒㄩㄣˋ備ㄅㄟˋ計ㄐㄧˋ約ㄩㄝ觀ㄍㄨㄢ旨ㄓˇ者ㄓㄜˇ弱ㄖㄨㄛˋ補ㄅㄨˇ鬆ㄙㄨㄥ理ㄌㄧˇ早ㄗㄠˇ睡ㄕㄨㄟˋ覺ㄐㄧㄠˋ任ㄖㄣˋ務ㄨˋ勾ㄍㄡ距ㄐㄩˋ辛ㄒㄧㄣ苦ㄎㄨˇ其ㄑㄧˊ飽ㄅㄠˇ鉛ㄑㄧㄢ然ㄖㄢˊ組ㄗㄨˇ雙ㄕㄨㄤ露ㄌㄨˋ營ㄧㄥˊ喝ㄏㄜ打ㄉㄚˇ獵ㄌㄧㄝˋ尋ㄒㄩㄣˊ池ㄔˊ塘ㄊㄤˊ年ㄋㄧㄢˊ輕ㄑㄧㄥ洋ㄧㄤˊ裝ㄓㄨㄤ親ㄑㄧㄣ吻ㄨㄣˇ灑ㄙㄚˇ增ㄗㄥ址ㄓˇ胸ㄒㄩㄥ膛ㄊㄤˊ箱ㄒㄧㄤ瘦ㄕㄡˋ薄ㄅㄠˊ當ㄉㄤ拇ㄇㄨˇ類ㄌㄟˋ少ㄕㄠˇ量ㄌㄧㄤˋ沙ㄕㄚ團ㄊㄨㄢˊ寄ㄐㄧˋ送ㄙㄨㄥˋ風ㄈㄥ刺ㄘˋ痛ㄊㄨㄥˋ歌ㄍㄜ國ㄍㄨㄛˊ王ㄨㄤˊ戒ㄐㄧㄝˋ唱ㄔㄤˋ強ㄑㄧㄤˊ壯ㄓㄨㄤˋ垃ㄌㄜˋ圾ㄙㄜˋ眨ㄓㄚˇ眼ㄧㄢˇ粉ㄈㄣˇ銀ㄧㄣˊ槽ㄘㄠˊ謝ㄒㄧㄝˋ跳ㄊㄧㄠˋ檯ㄊㄞˊ燈ㄉㄥ撞ㄓㄨㄤˋ郵ㄧㄡˊ票ㄆㄧㄠˋ潮ㄔㄠˊ濕ㄕ課ㄎㄜˋ簡ㄐㄧㄢˇ訊ㄒㄩㄣˋ印ㄧㄣˋ咆ㄆㄠˊ哮ㄒㄧㄠˋ帳ㄓㄤˋ篷ㄆㄥˊ植ㄓˊ荷ㄏㄜˊ螞ㄇㄚˇ蟻ㄧˇ娃ㄨㄚˊ滿ㄇㄢˇ山ㄕㄢ棋ㄑㄧˊ闆ㄅㄢˇ奇ㄑㄧˊ懸ㄒㄩㄢˊ崖ㄧㄚˊ聞ㄨㄣˊ嗅ㄒㄧㄡˋ體ㄊㄧˇ員ㄩㄢˊ工ㄍㄨㄥ嗡ㄨㄥ爵ㄐㄩㄝˊ士ㄕˋ冒ㄇㄠˋ鎖ㄙㄨㄛˇ平ㄆㄧㄥˊ安ㄢ善ㄕㄢˋ幸ㄒㄧㄥˋ運ㄩㄣˋ李ㄌㄧˇ拆ㄔㄞ播ㄅㄛ建ㄐㄧㄢˋ新ㄒㄧㄣ述ㄕㄨˋ油ㄧㄡˊ漆ㄑㄧ唸ㄋㄧㄢˋ押ㄧㄚ韻ㄩㄣˋ圈ㄑㄩㄢ相ㄒㄧㄤ反ㄈㄢˇ根ㄍㄣ頁ㄧㄝˋ遍ㄅㄧㄢˋ範ㄈㄢˋ圍ㄨㄟˊ特ㄊㄜˋ遇ㄩˋ依ㄧ照ㄓㄠˋ布ㄅㄨˋ果ㄍㄨㄛˇ拍ㄆㄞ註ㄓㄨˋ冊ㄘㄜˋ核ㄏㄜˊ搭ㄉㄚ鷹ㄧㄥ架ㄐㄧㄚˋ精ㄐㄧㄥ應ㄧㄥˋ格ㄍㄜˊ庫ㄎㄨˋ女ㄋㄩˇ隻ㄓ物ㄨˋ東ㄉㄨㄥ西ㄒㄧ節ㄐㄧㄝˊ主ㄓㄨˇ誰ㄕㄟˊ擁ㄩㄥ遠ㄩㄢˇ處ㄔㄨˋ幫ㄅㄤ括ㄍㄨㄚˋ號ㄏㄠˋ改ㄍㄞˇ誤ㄨˋ引ㄧㄣˇ導ㄉㄠˇ索ㄙㄨㄛˇ如ㄖㄨˊ告ㄍㄠˋ訴ㄙㄨˋ撇ㄆㄧㄝˇ牠ㄊㄚ縮ㄙㄨㄛ事ㄕˋ些ㄒㄧㄝ訣ㄐㄩㄝˊ忘ㄨㄤˋ驟ㄓㄡˋ住ㄓㄨˋ模ㄇㄛˊ擬ㄋㄧˇ卷ㄐㄩㄢˋ藏ㄘㄤˊ並ㄅㄧㄥˋ判ㄆㄢˋ斷ㄉㄨㄢˋ倒ㄉㄠˋ剛ㄍㄤ輪ㄌㄨㄣˊ一ㄧ注ㄓㄨˋ三ㄙㄢ上ㄕㄤˋ下ㄒㄧㄚˋ不ㄅㄨˋ中ㄓㄨㄥ也ㄧㄝˇ乾ㄍㄢ了˙ㄌㄜ享ㄒㄧㄤˇ亮ㄌㄧㄤˋ人ㄖㄣˊ什ㄕㄣˊ今ㄐㄧㄣ他ㄊㄚ以ㄧˇ件ㄐㄧㄢˋ伴ㄅㄢˋ但ㄉㄢˋ位ㄨㄟˋ作ㄗㄨㄛˋ你ㄋㄧˇ佳ㄐㄧㄚ使ㄕˇ來ㄌㄞˊ例ㄌㄧˋ係ㄒㄧˋ個˙ㄍㄜ們˙ㄇㄣ候ㄏㄡˋ做ㄗㄨㄛˋ傘ㄙㄢˇ傳ㄔㄨㄢˊ像ㄒㄧㄤˋ先ㄒㄧㄢ光ㄍㄨㄤ兒ㄦˊ全ㄑㄩㄢˊ公ㄍㄨㄥ共ㄍㄨㄥˋ具ㄐㄩˋ再ㄗㄞˋ出ㄔㄨ分ㄈㄣ列ㄌㄧㄝˋ別ㄅㄧㄝˊ到ㄉㄠˋ刻ㄎㄜˋ則ㄗㄜˊ前ㄑㄧㄢˊ力ㄌㄧˋ加ㄐㄧㄚ動ㄉㄨㄥˋ包ㄅㄠ化ㄏㄨㄚˋ午ㄨˇ卡ㄎㄚˇ原ㄩㄢˊ去ㄑㄩˋ參ㄘㄢ友ㄧㄡˇ口ㄎㄡˇ句ㄐㄩˋ只ㄓˇ叫ㄐㄧㄠˋ可ㄎㄜˇ台ㄊㄞˊ右ㄧㄡˋ吃ㄔ合ㄏㄜˊ同ㄊㄨㄥˊ名ㄇㄧㄥˊ吧˙ㄅㄚ含ㄏㄢˊ吵ㄔㄠˇ呼ㄏㄨ和ㄏㄢˋ哪ㄋㄚˇ喔ㄛ單ㄉㄢ嗎˙ㄇㄚ嘯ㄒㄧㄠˋ器ㄑㄧˋ嚇ㄒㄧㄚˋ四ㄙˋ回ㄏㄨㄟˊ因ㄧㄣ園ㄩㄢˊ在ㄗㄞˋ地ㄉㄧˋ型ㄒㄧㄥˊ塊ㄎㄨㄞˋ塞ㄙㄜˋ填ㄊㄧㄢˊ壺ㄏㄨˊ外ㄨㄞˋ多ㄉㄨㄛ夢ㄇㄥˋ大ㄉㄚˋ天ㄊㄧㄢ太ㄊㄞˋ失ㄕ奏ㄗㄡˋ套ㄊㄠˋ奶ㄋㄞˇ她ㄊㄚ好ㄏㄠˇ姐ㄐㄧㄝˇ威ㄨㄟ媽ㄇㄚ嬰ㄧㄥ子ㄗˇ字ㄗˋ孩ㄏㄞˊ學ㄒㄩㄝˊ它ㄊㄚ定ㄉㄧㄥˋ客ㄎㄜˋ室ㄕˋ容ㄖㄨㄥˊ寫ㄒㄧㄝˇ專ㄓㄨㄢ尊ㄗㄨㄣ對ㄉㄨㄟˋ小ㄒㄧㄠˇ尖ㄐㄧㄢ就ㄐㄧㄡˋ尾ㄨㄟˇ屬ㄕㄨˇ差ㄔㄚ己ㄐㄧˇ已ㄧˇ巴ㄅㄚ巾ㄐㄧㄣ師ㄕ帶ㄉㄞˋ幽ㄧㄡ幾ㄐㄧˇ式ㄕˋ形ㄒㄧㄥˊ往ㄨㄤˇ待ㄉㄞˋ很ㄏㄣˇ後ㄏㄡˋ得ㄉㄜˊ從ㄘㄨㄥˊ心ㄒㄧㄣ忙ㄇㄤˊ快ㄎㄨㄞˋ怕ㄆㄚˋ思ㄙ急ㄐㄧˊ性ㄒㄧㄥˋ怪ㄍㄨㄞˋ悶ㄇㄣˋ情ㄑㄧㄥˊ想ㄒㄧㄤˇ意ㄧˋ感ㄍㄢˇ態ㄊㄞˋ懇ㄎㄣˇ成ㄔㄥˊ我ㄨㄛˇ戰ㄓㄢˋ房ㄈㄤˊ所ㄙㄨㄛˇ手ㄕㄡˇ才ㄘㄞˊ找ㄓㄠˇ承ㄔㄥˊ技ㄐㄧˋ把ㄅㄚˇ拉ㄌㄚ拖ㄊㄨㄛ拼ㄆㄧㄣ拿ㄋㄚˊ挑ㄊㄧㄠ挪ㄋㄨㄛˊ捆ㄎㄨㄣˇ掉ㄉㄧㄠˋ排ㄆㄞˊ掠ㄌㄩㄝˋ接ㄐㄧㄝ推ㄊㄨㄟ提ㄊㄧˊ搬ㄅㄢ擠ㄐㄧˇ放ㄈㄤˋ教ㄐㄧㄠˋ敢ㄍㄢˇ整ㄓㄥˇ數ㄕㄨˋ文ㄨㄣˊ於ㄩˊ旁ㄆㄤˊ日ㄖˋ昂ㄤˊ明ㄇㄧㄥˊ易ㄧˋ星ㄒㄧㄥ昨ㄗㄨㄛˊ是ㄕˋ時ㄕˊ晃ㄏㄨㄤˋ晚ㄨㄢˇ更ㄍㄥˋ書ㄕㄨ最ㄗㄨㄟˋ會ㄏㄨㄟˋ有ㄧㄡˇ朋ㄆㄥˊ服ㄈㄨˊ期ㄑㄧˊ末ㄇㄛˋ本ㄅㄣˇ杯ㄅㄟ板ㄅㄢˇ查ㄔㄚˊ校ㄒㄧㄠˋ案ㄢˋ桌ㄓㄨㄛ梭ㄙㄨㄛ棒ㄅㄤˋ椅ㄧˇ楚ㄔㄨˇ業ㄧㄝˋ概ㄍㄞˋ樂ㄌㄜˋ標ㄅㄧㄠ樣ㄧㄤˋ檢ㄐㄧㄢˇ次ㄘˋ正ㄓㄥˋ步ㄅㄨˋ段ㄉㄨㄢˋ母ㄇㄨˇ每ㄇㄟˇ比ㄅㄧˇ氣ㄑㄧˋ水ㄕㄨㄟˇ求ㄑㄧㄡˊ沉ㄔㄣˊ沒ㄇㄟˊ沖ㄔㄨㄥ沿ㄧㄢˊ況ㄎㄨㄤˋ法ㄈㄚˇ泡ㄆㄠˋ洪ㄏㄨㄥˊ派ㄆㄞˋ浪ㄌㄤˋ浮ㄈㄨˊ海ㄏㄞˇ混ㄏㄨㄣˋ清ㄑㄧㄥ演ㄧㄢˇ漫ㄇㄢˋ為ㄨㄟˋ烏ㄨ熟ㄕㄨˊ爭ㄓㄥ爸ㄅㄚˋ爺ㄧㄝˊ犯ㄈㄢˋ狗ㄍㄡˇ猛ㄇㄥˇ猶ㄧㄡˊ玩ㄨㄢˊ現ㄒㄧㄢˋ琴ㄑㄧㄣˊ生ㄕㄥ用ㄩㄥˋ男ㄋㄢˊ畫ㄏㄨㄚˋ疲ㄆㄧˊ發ㄈㄚ的˙ㄉㄜ皺ㄓㄡˋ盡ㄐㄧㄣˋ目ㄇㄨˋ直ㄓˊ眉ㄇㄟˊ看ㄎㄢˋ短ㄉㄨㄢˇ破ㄆㄛˋ確ㄑㄩㄝˋ示ㄕˋ禮ㄌㄧˇ移ㄧˊ種ㄓㄨㄥˇ稱ㄔㄥ稻ㄉㄠˋ空ㄎㄨㄥ穿ㄔㄨㄢ立ㄌㄧˋ章ㄓㄤ第ㄉㄧˋ筋ㄐㄧㄣ答ㄉㄚˊ籃ㄌㄢˊ糊ㄏㄨˊ糕ㄍㄠ糟ㄗㄠ紅ㄏㄨㄥˊ紋ㄨㄣˊ級ㄐㄧˊ結ㄐㄧㄝˊ給ㄍㄟˇ經ㄐㄧㄥ綜ㄗㄨㄥ編ㄅㄧㄢ練ㄌㄧㄢˋ總ㄗㄨㄥˇ績ㄐㄧˋ織ㄓ繞ㄖㄠˋ習ㄒㄧˊ老ㄌㄠˇ考ㄎㄠˇ而ㄦˊ聲ㄕㄥ聽ㄊㄧㄥ背ㄅㄟˋ能ㄋㄥˊ脅ㄒㄧㄝˊ腳ㄐㄧㄠˇ自ㄗˋ舞ㄨˇ般ㄅㄢ船ㄔㄨㄢˊ英ㄧㄥ茶ㄔㄚˊ草ㄘㄠˇ著˙ㄓㄜ藉ㄐㄧㄝˋ蛇ㄕㄜˊ蜒ㄧㄢˊ蜿ㄨㄢ街ㄐㄧㄝ衣ㄧ表ㄅㄧㄠˇ衫ㄕㄢ袋ㄉㄞˋ裡ㄌㄧˇ複ㄈㄨˋ襯ㄔㄣˋ要ㄧㄠˋ規ㄍㄨㄟ角ㄐㄧㄠˇ解ㄐㄧㄝˇ訓ㄒㄩㄣˋ記ㄐㄧˋ詞ㄘˊ試ㄕˋ話ㄏㄨㄚˋ認ㄖㄣˋ說ㄕㄨㄛ請ㄑㄧㄥˇ論ㄌㄨㄣˋ讀ㄉㄨˊ變ㄅㄧㄢˋ讓ㄖㄤˋ豫ㄩˋ貌ㄇㄠˋ貪ㄊㄢ責ㄗㄜˊ買ㄇㄞˇ賽ㄙㄞˋ走ㄗㄡˇ起ㄑㄧˇ越ㄩㄝˋ跑ㄆㄠˇ跟ㄍㄣ踏ㄊㄚˋ身ㄕㄣ車ㄔㄜ較ㄐㄧㄠˋ輛ㄌㄧㄤˋ近ㄐㄧㄣˋ這ㄓㄜˋ逛ㄍㄨㄤˋ速ㄙㄨˋ造ㄗㄠˋ週ㄓㄡ進ㄐㄧㄣˋ過ㄍㄨㄛˋ道ㄉㄠˋ適ㄕˋ選ㄒㄩㄢˇ邀ㄧㄠ邊ㄅㄧㄢ那ㄋㄚˋ部ㄅㄨˋ都ㄉㄡ配ㄆㄟˋ醞ㄩㄣˋ釀ㄋㄧㄤˋ釋ㄕˋ重ㄓㄨㄥˋ鈴ㄌㄧㄥˊ鋼ㄍㄤ錄ㄌㄨˋ錯ㄘㄨㄛˋ長ㄔㄤˊ開ㄎㄞ閒ㄒㄧㄢˊ間ㄐㄧㄢ閱ㄩㄝˋ闊ㄎㄨㄛˋ闖ㄔㄨㄤˇ關ㄍㄨㄢ附ㄈㄨˋ院ㄩㄢˋ陪ㄆㄟˊ隆ㄌㄨㄥˊ隊ㄉㄨㄟˋ雞ㄐㄧ離ㄌㄧˊ雨ㄩˇ雲ㄩㄣˊ需ㄒㄩ靠ㄎㄠˋ面ㄇㄧㄢˋ音ㄧㄣ響ㄒㄧㄤˇ項ㄒㄧㄤˋ頭ㄊㄡˊ顆ㄎㄜ題ㄊㄧˊ飛ㄈㄟ餅ㄅㄧㄥˇ餐ㄘㄢ餓ㄜˋ首ㄕㄡˇ騎ㄑㄧˊ高ㄍㄠ麼˙ㄇㄜ默ㄇㄛˋ點ㄉㄧㄢˇ鼠ㄕㄨˇ之ㄓ二ㄦˋ五ㄨˇ俄ㄜˊ信ㄒㄧㄣˋ兩ㄌㄧㄤˇ六ㄌㄧㄡˋ券ㄑㄩㄢˋ剩ㄕㄥˋ功ㄍㄨㄥ厲ㄌㄧˋ圓ㄩㄢˊ始ㄕˇ完ㄨㄢˊ害ㄏㄞˋ封ㄈㄥ常ㄔㄤˊ張ㄓㄤ或ㄏㄨㄛˋ戲ㄒㄧˋ指ㄓˇ按ㄢˋ換ㄏㄨㄢˋ斯ㄙ方ㄈㄤ旋ㄒㄩㄢˊ智ㄓˋ曆ㄌㄧˋ束ㄕㄨˋ條ㄊㄧㄠˊ櫃ㄍㄨㄟˋ消ㄒㄧㄠ測ㄘㄜˋ獎ㄐㄧㄤˇ白ㄅㄞˊ盃ㄅㄟ益ㄧˋ盤ㄆㄢˊ筆ㄅㄧˇ紀ㄐㄧˋ綠ㄌㄩˋ線ㄒㄧㄢˋ繼ㄐㄧˋ續ㄒㄩˋ羅ㄌㄨㄛˊ與ㄩˇ色ㄙㄜˋ行ㄒㄧㄥˊ衛ㄨㄟˋ賺ㄗㄨㄢˋ超ㄔㄠ轉ㄓㄨㄢˇ退ㄊㄨㄟˋ通ㄊㄨㄥ連ㄌㄧㄢˊ遊ㄧㄡˊ達ㄉㄚˊ還ㄏㄞˊ鍵ㄐㄧㄢˋ鐘ㄓㄨㄥ除ㄔㄨˊ驗ㄧㄢˋ隨ㄙㄨㄟˊ機ㄐㄧ階ㄐㄧㄝ`;
 const ZY = {}; (function () { const re = /([一-鿿])([ㄅ-ㄯˊˇˋ˙]+)/g; let m; while ((m = re.exec(ZYD))) ZY[m[1]] = m[2]; })();
 /* 破音字／輕聲詞：[正規表示式, 該詞每個字的注音] */
 const ZYP = [
@@ -7093,6 +7093,11 @@ function wrPlan(E) {
   <div class="tctl"><button class="btn pri" data-y="eview" ${wrReady(st) ? '' : 'disabled'}>看我的作文 →</button>${wrReady(st) ? '' : '<small>先選題目，並把六個格子都填好。</small>'}</div>${WR.act ? wrKbHtml() : ''}`;
 }
 function wrView(E) {
+  const st = wrSt(E.id);
+  if (!(st.sbn > 0)) return `<div class="tctl"><button class="btn sm" data-y="eedit">← 回去改規劃表</button><span class="gvprog">題目 ${E.n}：組句練習</span></div>` + sbGate('ess:' + E.id, '這篇作文', essUnits(E, st).length, 0);
+  return wrViewFull(E) + `<div class="gvc"><p>🧩 已重組 <b>${st.sbn}</b> 次。<button class="btn sm" data-sb="start" data-src="ess:${E.id}">🔁 再重組一次</button></p></div>`;
+}
+function wrViewFull(E) {
   const st = wrSt(E.id), A = wrAuto(E, st), all = wrEssay(E, st), key = 'wr.' + E.id;
   const row = (ok, t, note) => `<div class="wrck ${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><div>${t}${note ? `<small>${note}</small>` : ''}</div></div>`;
   const man = (k, t) => `<div class="wrck ${st.ck[k] ? 'ok' : ''}"><button class="wrtick" data-y="eck" data-k="${k}">${st.ck[k] ? '✅' : '⬜'}</button><div>${t}</div></div>`;
@@ -7137,21 +7142,23 @@ WR_S.push(
   { p: 6, cue: '有趣', tpl: '____ is interesting.', zh: '____很有趣。', ex: 'Singapore is interesting.' },
   { p: 6, cue: '想去', tpl: 'I really want to go there.', zh: '我真的很想去那裡。', ex: 'I really want to go there.' }
 );
-WR_COUNT.push(...['wr.p4', 'wr.p5', 'wr.p6', 'wr.desc', 'wr.fo'].map(pid => ({ pid })));
+WR_COUNT.push(...['wr.p4', 'wr.p5', 'wr.p6', 'wr.desc', 'wr.d_sg', 'wr.d_pa', 'wr.d_sy', 'wr.d_tk', 'wr.fo'].map(pid => ({ pid })));
 /* ---- 描述文地點 ---- */
 const DADJ = new Set('stunning tasty spooky beautiful famous interesting fun huge colorful tall bright amazing delicious yummy sweet big green old busy sandy small hot warm cool nice lovely exciting cute'.split(' '));
 const DPL = {
-  sg: { n: 'Singapore', zh: '新加坡', icon: '🦁', foods: [{ w: 'chicken rice', pl: 0 }, { w: 'chili crab', pl: 0 }], sights: ['Marina Bay Sands', 'Merlion Park', 'Orchard Road'], pls: ['tall buildings', 'shopping malls', 'green parks'], fun: [{ n: 'zoo', th: ['lions', 'monkeys', 'alligators'] }, { n: 'Grand Prix race', th: ['fast cars', 'bright lights', 'big crowds'] }],
+  sg: { n: 'Singapore', zn: '新加坡', zh: '新加坡', icon: '🦁', foods: [{ w: 'chicken rice', pl: 0 }, { w: 'chili crab', pl: 0 }], sights: ['Marina Bay Sands', 'Merlion Park', 'Orchard Road'], pls: ['tall buildings', 'shopping malls', 'green parks'], fun: [{ n: 'zoo', th: ['lions', 'monkeys', 'alligators'] }, { n: 'Grand Prix race', th: ['fast cars', 'bright lights', 'big crowds'] }],
     tab: [['Country', 'Singapore is a city and a country.'], ['Famous Places', 'Marina Bay Sands, Merlion Park'], ['Tasty Foods', 'Chicken rice, chili crab'], ['Special Events', 'Singapore Grand Prix, Diwali'], ['Fun Fact', 'Singapore is also known as the “Garden City” because of its green spaces.'], ['Fun Things to Do', 'Visit the Singapore Zoo, shop at Orchard Road']] },
-  pa: { n: 'Paris', zh: '巴黎（練習用，自己編的資料表）', icon: '🗼', foods: [{ w: 'croissants', pl: 1 }, { w: 'baguettes', pl: 1 }, { w: 'cheese', pl: 0 }], sights: ['the Eiffel Tower', 'the Louvre Museum'], pls: ['old buildings', 'small cafes', 'beautiful bridges'], fun: [{ n: 'museum', th: ['old paintings', 'big statues', 'long halls'] }, { n: 'river', th: ['boats', 'bridges', 'ducks'] }],
+  pa: { n: 'Paris', zn: '巴黎', zh: '巴黎（練習用，自己編的資料表）', icon: '🗼', foods: [{ w: 'croissants', pl: 1 }, { w: 'baguettes', pl: 1 }, { w: 'cheese', pl: 0 }], sights: ['the Eiffel Tower', 'the Louvre Museum'], pls: ['old buildings', 'small cafes', 'beautiful bridges'], fun: [{ n: 'museum', th: ['old paintings', 'big statues', 'long halls'] }, { n: 'river', th: ['boats', 'bridges', 'ducks'] }],
     tab: [['Country', 'Paris is the capital city of France.'], ['Famous Places', 'the Eiffel Tower, the Louvre Museum'], ['Tasty Foods', 'croissants, baguettes, cheese'], ['Fun Things to Do', 'Visit a museum, take a boat on the river']] },
-  sy: { n: 'Sydney', zh: '雪梨（練習用，自己編的資料表）', icon: '🐨', foods: [{ w: 'meat pies', pl: 1 }, { w: 'fish and chips', pl: 1 }, { w: 'ice cream', pl: 0 }], sights: ['the Opera House', 'the Harbour Bridge'], pls: ['sandy beaches', 'tall buildings', 'big boats'], fun: [{ n: 'zoo', th: ['koalas', 'kangaroos', 'parrots'] }, { n: 'beach', th: ['waves', 'surfers', 'seagulls'] }],
+  sy: { n: 'Sydney', zn: '雪梨', zh: '雪梨（練習用，自己編的資料表）', icon: '🐨', foods: [{ w: 'meat pies', pl: 1 }, { w: 'fish and chips', pl: 1 }, { w: 'ice cream', pl: 0 }], sights: ['the Opera House', 'the Harbour Bridge'], pls: ['sandy beaches', 'tall buildings', 'big boats'], fun: [{ n: 'zoo', th: ['koalas', 'kangaroos', 'parrots'] }, { n: 'beach', th: ['waves', 'surfers', 'seagulls'] }],
     tab: [['Country', 'Sydney is a big city in Australia.'], ['Famous Places', 'the Opera House, the Harbour Bridge'], ['Tasty Foods', 'meat pies, fish and chips, ice cream'], ['Fun Things to Do', 'Visit the zoo, play at the beach']] }
+  ,tk: { n: 'Tokyo', zn: '東京', zh: '東京（練習用，自己編的資料表）', icon: '🗾', foods: [{ w: 'sushi', pl: 0 }, { w: 'ramen', pl: 0 }, { w: 'rice balls', pl: 1 }], sights: ['Tokyo Tower', 'Shibuya Crossing'], pls: ['tall buildings', 'busy streets', 'quiet parks'], fun: [{ n: 'zoo', th: ['pandas', 'lions', 'birds'] }, { n: 'park', th: ['cherry trees', 'ducks', 'boats'] }],
+    tab: [['Country', 'Tokyo is the capital city of Japan.'], ['Famous Places', 'Tokyo Tower, Shibuya Crossing'], ['Tasty Foods', 'sushi, ramen, rice balls'], ['Fun Things to Do', 'Visit a zoo, walk in a park']] }
 };
 const DA = ['stunning', 'amazing', 'beautiful', 'huge', 'colorful', 'bright', 'exciting', 'interesting'];
 const DAF = ['tasty', 'yummy', 'sweet', 'delicious', 'hot', 'colorful'];
 const DAX = ['fun', 'spooky', 'exciting', 'amazing', 'beautiful', 'big'];
-const dsSt = () => { P.wr = P.wr || { es: {} }; P.wr.ds = P.wr.ds || { pl: 'sg', s: {}, ck: {} }; return P.wr.ds; };
+const dsSt = () => { P.wr = P.wr || { es: {} }; P.wr.dsx = P.wr.dsx || {}; const pl = P.wr.dpl || 'sg'; const o = P.wr.dsx[pl] = P.wr.dsx[pl] || { s: {}, ck: {}, done: false, sbn: 0 }; o.pl = pl; return o; };
 const dsCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const dsArt = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
 function dsEssay(D, s) {
@@ -7186,7 +7193,7 @@ function wrDesc() {
   <p><small>老師的評分表都有：問句開頭、三段要縮排、大寫／標點／空格、拼字、形容詞。</small></p></div>`;
   const mod = `<div class="gvc"><h3>📖 範例：Visiting Singapore City（Tobias 的作文，得 25/25）</h3><p><small>顏色說明：🟡 底線＝形容詞　🔴 紅字＝there + be。下面是我整理好的樣子，拼字已修正。</small></p>${dsMark(DPL.sg, { food: 1, sight: 1, pl: 1, fun: 0, th: 0, a1: 'stunning', a2: 'tasty', a3: 'fun' })}
   <p><small>他的做法：先看老師給的「事實表＋照片」，從 Famous Places、Tasty Foods、Fun Things to Do 各挑一個，再套上面那些句型。</small></p></div>`;
-  const places = `<div class="gvc"><h3>🏙️ 自己寫一篇</h3><p><small>① 選地點（考試時老師會給一張事實表）</small></p><div>${Object.entries(DPL).map(([k, d]) => `<button class="btn sm wrcp${s.pl === k ? ' pri' : ''}" data-q="dpl" data-v="${k}">${d.icon} ${d.n}</button>`).join(' ')}</div>
+  const places = `<div class="gvc"><h3>🏙️ 四道描述文題目</h3><p>題目：<b>Write a descriptive essay about a place you want to visit.</b>（寫一篇你想去的地方的描述文）。<small>① 選一題，看事實表（考試時老師會給）→ ② 選細節 → ③ 一句一句組出來 → ④ 手抄。</small></p><div>${Object.entries(DPL).map(([k, d]) => `<button class="btn sm wrcp${s.pl === k ? ' pri' : ''}" data-q="dpl" data-v="${k}">${d.icon} ${d.n} ${P.done['wr.d_' + k] ? '⭐' : ''}</button>`).join(' ')}</div>
   <p><small>${esc(D.zh)}</small></p><table class="gvtab">${D.tab.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`;
   const sel = `<div class="gvc"><h3>② 選細節，組成三段</h3>
   <p><small>第一段：There are so many ___ things to see.</small></p><div>${wrChipQ(DA, s.s.a1, 'a1')}</div>
@@ -7199,7 +7206,8 @@ function wrDesc() {
   return out;
 }
 function wrDescView(D, s) {
-  const A = dsAuto(D, s.s), key = 'wr.desc';
+  if (!(s.sbn > 0)) return sbGate('desc', '這篇作文', dsUnits(D, s.s).length, 0);
+  const A = dsAuto(D, s.s), key = 'wr.d_' + s.pl;
   const row = (ok, t, n) => `<div class="wrck ${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><div>${t}${n ? `<small>${n}</small>` : ''}</div></div>`;
   const man = (k, t) => `<div class="wrck ${s.ck[k] ? 'ok' : ''}"><button class="wrtick" data-q="dck" data-k="${k}">${s.ck[k] ? '✅' : '⬜'}</button><div>${t}</div></div>`;
   const ok = A.adjs.length >= 3 && A.tb >= 2 && s.ck.indent && s.ck.m2 && s.ck.spell && s.ck.punct;
@@ -7208,7 +7216,7 @@ function wrDescView(D, s) {
   ${row(true, '問句開頭（Have you ever been to …?）')}${row(true, '寫了三個細節（吃、地方、玩）')}
   ${row(A.tb >= 2, `there + be + 名詞 至少兩次（目前 ${A.tb} 次）`)}${row(A.adjs.length >= 3, `至少三個不同的形容詞：${esc(A.adjs.join('、'))}`)}
   ${man('indent', '三段開頭都空兩格（手寫時再檢查）')}${man('m2', '用了至少兩個 Module 2 單字（翻 M2 單字表，在作文裡加進去圈起來）')}${man('spell', '單字都拼對了（museums、drawings、beautiful、interesting、delicious）')}${man('punct', '每句開頭大寫、句尾有標點、句號後空一格、主詞和動詞配對（There is / There are）')}
-  </div><div class="gvc"><h3>✍️ 最後一步：用手抄在紙上</h3><p>考試是手寫。用鉛筆把這篇抄一遍，三段開頭各空兩格。</p>
+  </div><div class="gvc"><p>🧩 已重組 <b>${s.sbn}</b> 次。<button class="btn sm" data-sb="start" data-src="desc">🔁 再重組一次</button></p></div><div class="gvc"><h3>✍️ 最後一步：用手抄在紙上</h3><p>考試是手寫。用鉛筆把這篇抄一遍，三段開頭各空兩格。</p>
   <div class="wrck ${s.done ? 'ok' : ''}"><button class="wrtick" data-q="ddone" ${ok ? '' : 'disabled'}>${s.done ? '✅' : '⬜'}</button><div>我已經用手寫抄好了${ok ? '' : '<small>上面全部打勾後才能按。</small>'}</div></div>${P.done[key] ? `<p>${starsHtml(true)} 描述文完成！${P.reps[key] ? '🏅 ' + P.reps[key] : ''}</p>` : ''}</div>`;
 }
 /* ---- 事實與意見 ---- */
@@ -7246,7 +7254,7 @@ const WPLAN = [
   ['12/23', '三', [WPL('f1', '說服文：背第二段句型', { keys: ['wr.p2'], go: ['mem', 2] }), WPL('f2', '說服文：題目 1（點心）填規劃表＋手抄', { keys: ['wr.e1'], go: ['essay'] })]],
   ['12/24', '四', [WPL('g1', '描述文：換 Paris 組一篇，手抄在紙上', { go: ['dessay'] }), WPL('g2', '手抄後對照檢核表自己打分', {})]],
   ['12/25', '五', [WPL('h1', '說服文：題目 3（好朋友），自己填規劃表', { keys: ['wr.e3'], go: ['essay'] }), WPL('h2', '描述文：三段句型各默寫一次', { go: ['dmem', 4] })]],
-  ['12/26', '六', [WPL('i1', '模擬考：描述文 Sydney，不看範例手寫（30 分鐘）', { keys: ['wr.desc'], go: ['dessay'] }), WPL('i2', '用老師評分表檢查', {})]],
+  ['12/26', '六', [WPL('i1', '模擬考：描述文 Sydney，不看範例手寫（30 分鐘）', { keys: ['wr.d_sy'], go: ['dessay'] }), WPL('i2', '用老師評分表檢查', {})]],
   ['12/27', '日', [WPL('j1', '模擬考：說服文題目 4（英雄），不看資料', { keys: ['wr.e4'], go: ['essay'] }), WPL('j2', '把常寫錯的字再寫 3 遍（museums、drawings、persuade、exhausted、respectful、practice）', { go: ['vocab'] })]],
   ['12/28', '一', [WPL('m1', '輕鬆複習：兩種作文各默寫「第一段」一次，所有句型 🔊 各聽一遍，不加新東西', { go: ['mem', 1] }), WPL('m2', '拿舊作文（Singapore、Hamsters）對照評分表看一遍；整理文具、早點睡覺 🌙', {})]]
 ];
@@ -7266,10 +7274,10 @@ document.addEventListener('click', e => {
   const t = e.target.closest('#gv [data-q]'); if (!t || S.view !== 'wr') return; const a = t.dataset.q, s = dsSt(); let rr = true;
   if (a === 'wpchk') { P.wpl = P.wpl || {}; P.wpl[t.dataset.id] = !P.wpl[t.dataset.id]; }
   else if (a === 'wpgo') { const task = WPLAN.flatMap(x => x[2]).find(x => x.id === t.dataset.id), g = task && task.go; if (!g) return; WR.tab = g[0]; if (g[1]) WR.pi = g[1]; WR.mq = null; WR.ei = null; WR.ev = false; WR.act = null; }
-  else if (a === 'dpl') { s.pl = t.dataset.v; s.s = {}; s.ck = {}; s.done = false; }
+  else if (a === 'dpl') { P.wr.dpl = t.dataset.v; }
   else if (a === 'ds') { const k = t.dataset.k, v = t.dataset.v; s.s[k] = /^(food|sight|pl|fun|th)$/.test(k) ? +v : v; if (k === 'fun') delete s.s.th; s.done = false; }
   else if (a === 'dck') { s.ck[t.dataset.k] = !s.ck[t.dataset.k]; }
-  else if (a === 'ddone') { s.done = !s.done; if (s.done) { const key = 'wr.desc', first = !P.done[key]; P.done[key] = 1; P.reps[key] = (P.reps[key] || 0) + 1; logWin('寫作：描述文', P.reps[key]); saveP(); updStars(); wrRender(true); celebrate('🏆 描述文完成！', first ? '得到一顆星星！' : '練習章 +1 🏅', 40); return; } }
+  else if (a === 'ddone') { s.done = !s.done; if (s.done) { const key = 'wr.d_' + s.pl, first = !P.done[key]; P.done[key] = 1; P.reps[key] = (P.reps[key] || 0) + 1; logWin('寫作：描述文', P.reps[key]); saveP(); updStars(); wrRender(true); celebrate('🏆 描述文完成！', first ? '得到一顆星星！' : '練習章 +1 🏅', 40); return; } }
   else if (a === 'fostart') { WR.fo = foMake(); }
   else if (a === 'foans') { const z = WR.fo, q = z.qs[z.i]; if (z.st) return; const ok = t.dataset.v === q.a; z.r[z.i] = ok; z.st = ok ? 'ok' : 'no'; }
   else if (a === 'fonext') { const z = WR.fo; z.st = null; if (z.i < z.qs.length - 1) z.i++; else { z.done = true; const n = z.r.filter(x => x).length; if (n >= 18) { const key = 'wr.fo', first = !P.done[key]; P.done[key] = 1; P.reps[key] = (P.reps[key] || 0) + 1; logWin('寫作：事實與意見', P.reps[key]); saveP(); updStars(); wrRender(); celebrate('🏆 分得真準！', first ? '得到一顆星星！' : '練習章 +1 🏅', 40); return; } } }
@@ -7339,6 +7347,8 @@ function wrLetter() {
     ${man('indent', '三段開頭都空兩格，稱呼和結尾靠左邊（手寫時檢查）')}${man('punct', '每句開頭大寫、句尾有標點；稱呼和結尾後面是逗號')}${man('name', '人名（Mia、Tobias）、電影名稱都大寫，電影名稱加引號')}</div>
     <div class="gvc"><h3>✍️ 最後一步：手抄在紙上</h3><p>用鉛筆把整封信抄一遍。注意稱呼和結尾的逗號，還有三段空兩格。</p><div class="wrck ${s.done ? 'ok' : ''}"><button class="wrtick" data-q="ltdone" ${ok ? '' : 'disabled'}>${s.done ? '✅' : '⬜'}</button><div>我已經用手寫抄好了${ok ? '' : '<small>上面全部打勾後才能按。</small>'}</div></div>${P.done[key] ? `<p>${starsHtml(true)} 書信完成！${P.reps[key] ? '🏅 ' + P.reps[key] : ''}</p>` : ''}</div>`;
   }
+  if (s.r.length === 2 && !(s.sbn > 0)) view = sbGate('letter', '這封信', ltUnits(s).length, 0);
+  else if (s.r.length === 2) view += `<div class="gvc"><p>🧩 已重組 <b>${s.sbn}</b> 次。<button class="btn sm" data-sb="start" data-src="letter">🔁 再重組一次</button></p></div>`;
   return intro + fmt + quiz + build + view;
 }
 document.addEventListener('click', e => {
@@ -7355,17 +7365,163 @@ document.addEventListener('click', e => {
 });
 (function () { const st = document.createElement('style'); st.textContent = `.ltg,.ltc,.ltn{margin:6px 0;font-weight:700}.ltp{text-indent:2em;margin:6px 0;line-height:1.8}.ltc{margin-top:14px}`; document.head.appendChild(st); })();
 
+/* ============ 句子重組引擎 SB：打亂字塊、原形判斷、標點判斷 ============ */
+const SB_V = {}, SB_N = {};
+const sbReg = b => ({ s: /([sxz]|ch|sh|o)$/.test(b) ? b + 'es' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ies' : b + 's', d: /e$/.test(b) ? b + 'd' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ied' : b + 'ed', g: /ee$|[^e]e$/.test(b) && !/ee$/.test(b) ? b.slice(0, -1) + 'ing' : b + 'ing' });
+(function () {
+  const irr = 'be|am,is,are,was,were,been,being;have|has,had,having;do|does,did,done,doing;go|goes,went,gone,going;make|makes,made,making;bring|brings,brought,bringing;see|sees,saw,seen,seeing;hear|hears,heard,hearing;give|gives,gave,given,giving;come|comes,came,coming;run|runs,ran,running;take|takes,took,taken,taking;keep|keeps,kept,keeping;feel|feels,felt,feeling;think|thinks,thought,thinking;know|knows,knew,known,knowing;teach|teaches,taught,teaching;get|gets,got,getting;sing|sings,sang,sung,singing;sleep|sleeps,slept,sleeping;read|reads,reading;eat|eats,ate,eaten,eating;fly|flies,flew,flying;swim|swims,swam,swimming;meet|meets,met,meeting;build|builds,built,building;hold|holds,held,holding;say|says,said,saying;pop|pops,popped,popping;stop|stops,stopped,stopping;rise|rises,rose,rising;grow|grows,grew,grown,growing;try|tries,tried,trying;stay|stays,stayed,staying;let|lets,letting;put|puts,putting;win|wins,won,winning'.split(';');
+  irr.forEach(r => { const [b, f] = r.split('|'); const forms = [b, ...f.split(',')]; add(b, forms); });
+  'look help love like want need play watch jump walk talk laugh smile share invite practice wander scurry whiz weave strut learn work believe explain persuade agree belong protect save enjoy join listen cross climb bake disappear start finish call ask fill show laugh clean feed wash visit'.split(' ').forEach(b => { if (!SB_V[b]) { const r = sbReg(b); add(b, [b, r.s, r.d, r.g]); } });
+  function add(b, forms) { const u = [...new Set(forms)]; u.forEach(f => { if (!SB_V[f]) SB_V[f] = { b, forms: u, t: 'v' }; }); }
+  const nreg = w => /([sxz]|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
+  'chick friend kid cookie cupcake pancake muffin lollipop game race rabbit hamster bird dog cat firefighter teacher doctor player fan rule skill eye ear tail wing voice movie story road thing place park mall building beach museum drawing planet bone shark treat team sport pet hero croissant baguette boat bridge duck statue painting hall wave surfer seagull lion monkey alligator car light crowd koala kangaroo parrot'.split(' ').forEach(w => { const pl = nreg(w), f = [w, pl]; if (!SB_V[w]) SB_N[w] = { b: w, forms: f, t: 'n', sg: true }; if (!SB_V[pl]) SB_N[pl] = { b: w, forms: f, t: 'n', sg: false }; });
+  [['person', 'people'], ['child', 'children'], ['man', 'men'], ['woman', 'women'], ['mouse', 'mice']].forEach(([a, b]) => { SB_N[a] = { b: a, forms: [a, b], t: 'n', sg: true }; SB_N[b] = { b: a, forms: [a, b], t: 'n', sg: false }; });
+})();
+const sbCap = w => w.charAt(0).toUpperCase() + w.slice(1);
+function sbTokens(text) {
+  const raw = text.match(/[“"]?[A-Za-z0-9]+(?:[’'-][A-Za-z]+)*[”"]?|[,.?!:;]/g) || [], out = []; let inQ = false;
+  raw.forEach((w, i) => {
+    if (/^[,.?!:;]$/.test(w)) { out.push({ txt: w, k: 'p' }); return; }
+    const open = /^[“"]/.test(w), close = /[”"]$/.test(w); if (open) inQ = true;
+    const core = w.replace(/^[“"]|[”"]$/g, ''), low = core.toLowerCase(); let ent = null;
+    if (!inQ && !/^(I|I’m|I'm)$/.test(core) && !(i > 0 && /^[A-Z]/.test(core))) ent = SB_V[low] || SB_N[low] || null;
+    if (core === 'I') ent = null;
+    if (close) inQ = false;
+    if (ent) { const cap = /^[A-Z]/.test(core) && i === 0; const f = ent.forms.map(x => cap ? sbCap(x) : x); out.push({ txt: core, k: 'f', base: f[0], forms: f, ent, low }); }
+    else out.push({ txt: w, k: 'w' });
+  });
+  return out;
+}
+function sbHint(tk, prev) {
+  const e = tk.ent, c = tk.low, b = e.b, p = (prev || '').toLowerCase();
+  if (e.t === 'n') return e.forms[1] === c ? '前面有 many / lots of / two / some，或是在說很多個，名詞要變複數（加 s / es）。' : '只有一個（a / an / one / 這個）時，名詞用單數。';
+  if (b === 'be') return c === 'is' ? '主詞是單數（it / he / she / 一個東西）時，用 is。' : c === 'are' ? '主詞是 you、we、they 或很多個時，用 are。' : c === 'am' ? '主詞是 I 時，用 am。' : '說過去的事，用 was / were。';
+  const f = e.forms;
+  if (c === b) return '前面有 can / will / should / to / do not / does not / let me / please 等，或主詞是 I / you / we / they / 很多個時，動詞用原形。';
+  if (c === f[1]) return '現在的事，主詞是單數（it / he / she / 一個人或東西）時，動詞要加 s 或 es（三單）。';
+  if (/(^| )(have|has|had)( |$)/.test(p) && c !== f[3]) return 'have / has 後面接過去分詞（動作已經發生）。';
+  if (c === f[f.length - 1] || /ing$/.test(c)) return '前面有 be 動詞（is / are）或介系詞（after / about …），動詞可能要加 ing。';
+  return '這件事是過去發生的，動詞用過去式。';
+}
+function sbUnit(u) {
+  const toks = sbTokens(u.t), pool = []; let id = 0;
+  const expect = toks.map(t => Object.assign({ id: id++ }, t));
+  expect.forEach(t => pool.push(Object.assign({}, t, { label: t.k === 'f' ? t.base : t.txt })));
+  const endIdx = expect.length - 1, endTok = expect[endIdx].txt;
+  (u.kind === 'line' ? [',', '.', '!'] : ['.', '?', '!']).filter(m => m !== endTok).forEach(m => pool.push({ id: id++, txt: m, k: 'p', label: m, decoy: true }));
+  return { expect, pool: wrSh(pool), placed: [], tries: 0, st: null, msg: '', pick: null, show: false, bad: [] };
+}
+function sbOpen(cfg) {
+  const units = cfg.units; WR.sb = { tab: WR.tab, cfg, units, i: 0, res: [], done: false, cur: sbUnit(units[0]) };
+}
+const sbShown = (t, ch) => t.k === 'f' ? ch : t.txt;
+function sbLine(arr) { let s = ''; arr.forEach((x, i) => { const p = /^[,.?!:;]$/.test(x); s += (i && !p ? ' ' : '') + x; }); return s.replace(/“ /g, '“'); }
+function sbView() {
+  const Z = WR.sb, N = Z.units.length;
+  if (Z.done) return sbSummary();
+  const u = Z.units[Z.i], c = Z.cur;
+  const built = Z.units.slice(0, Z.i).filter(x => x.para === u.para).map(x => x.t).join(' ');
+  const placedIds = new Set(c.placed.map(p => p.id));
+  const line = c.placed.map((p, i) => { const t = c.pool.find(x => x.id === p.id), shown = sbShown(t, p.form || t.base), bad = c.bad.includes(i); return `<button class="sbt ${t.k === 'f' ? 'sbf' : ''}${bad ? ' bad' : ''}${c.st === 'ok' ? ' ok' : ''}" data-sb="rm" data-i="${i}" ${c.st === 'ok' ? 'disabled' : ''}>${esc(shown)}</button>`; }).join('');
+  const pool = c.pool.filter(t => !placedIds.has(t.id)).map(t => `<button class="sbt ${t.k === 'f' ? 'sbf' : t.k === 'p' ? 'sbp' : ''}" data-sb="tile" data-id="${t.id}">${t.k === 'f' ? '🔧 ' : ''}${esc(t.label)}</button>`).join('');
+  const chooser = c.pick != null ? (() => { const t = c.pool.find(x => x.id === c.pick); return `<div class="gvfb"><b>🔧 ${esc(t.base)}</b>（原形）— 這個字放進句子裡，要變成哪一個？<div class="sbopts">${t.forms.map(f => `<button class="sbt" data-sb="form" data-v="${esc(f)}">${esc(f)}</button>`).join('')}</div><button class="btn sm" data-sb="fcancel">取消</button></div>`; })() : '';
+  const msg = c.st === 'ok' ? `<div class="gvfb ok"><b>🎉 ${c.tries ? '排對了！' : '一次就對！'}</b><p>${esc(u.t)}</p><div class="tctl"><button class="btn sm" data-y="say" data-s="${esc(u.t)}">🔊 聽聽看</button><button class="btn pri" data-sb="next">${Z.i === N - 1 ? '看成績 →' : '下一句 →'}</button></div></div>`
+    : c.msg ? `<div class="gvfb no"><b>🌱 還沒對</b><p>${c.msg}</p></div>` : '';
+  const acts = c.st === 'ok' ? '' : `<div class="tctl"><button class="btn pri" data-sb="check" ${c.placed.length ? '' : 'disabled'}>✅ 檢查</button><button class="btn" data-sb="reset">↩ 重排</button>${c.tries >= 3 ? '<button class="btn sm" data-sb="reveal">看答案並繼續</button>' : ''}</div>`;
+  return `<div class="tctl"><button class="btn sm" data-sb="quit">← 離開</button><span class="gvprog">${esc(Z.cfg.title)}・${esc(u.label)}・第 ${Z.i + 1} / ${N} 句</span></div><div class="gvbar"><i style="width:${Z.i / N * 100}%"></i></div>
+  ${built ? `<div class="gvc"><p><small>這一段目前寫好的：</small></p><p class="sbbuilt">${esc(built)}</p></div>` : ''}
+  <div class="gvc"><p class="wrcue2">${esc(u.zh)}</p>
+  <p><small>① 照順序點字塊排成句子　② 有 🔧 的字是<b>原形</b>，要自己判斷變成哪一個（三單、過去式、複數…）　③ 句尾和中間的標點也要自己選</small></p>
+  <div class="sbline">${line || '<span class="wph">點下面的字塊，排在這裡</span>'}</div>${chooser}${msg}${acts}
+  ${c.st === 'ok' ? '' : `<div class="sbpool">${pool}</div>`}</div>`;
+}
+function sbSummary() {
+  const Z = WR.sb, R = Z.res, ok = R.filter(r => !r.tries).length;
+  return `<div class="gvc gvwin"><h3>🧩 ${esc(Z.cfg.title)}：完成</h3><p class="gvbig">${ok} <small>/ ${R.length}（一次就對）</small></p><p>${ok === R.length ? '🌟 全部一次就對！' : '🌱 再重組一次，錯過的句子會越來越熟。多練幾次就會精熟。'}</p>
+  <div class="gvlist">${R.map((r, i) => `<div class="gvrow ${!r.tries ? 'ok' : 'bad'}"><span>${!r.tries ? '✅' : '🌱'}</span><div>${esc(Z.units[i].t)}${r.tries ? `<small>　（改了 ${r.tries} 次${r.rev ? '，看了答案' : ''}）</small>` : ''}</div></div>`).join('')}</div>
+  <div class="tctl"><button class="btn" data-sb="quit">回到作文</button><button class="btn pri" data-sb="again">🔁 再重組一次（順序會重新打亂）</button></div></div>`;
+}
+function sbCheck() {
+  const Z = WR.sb, c = Z.cur, u = Z.units[Z.i], ex = c.expect;
+  const got = c.placed.map(p => { const t = c.pool.find(x => x.id === p.id); return sbShown(t, p.form || t.base); }), want = ex.map(t => sbShown(t, t.txt));
+  const bad = []; for (let i = 0; i < Math.max(got.length, want.length); i++) if (got[i] !== want[i]) bad.push(i);
+  if (!bad.length) { c.st = 'ok'; c.msg = ''; c.bad = []; Z.res[Z.i] = { tries: c.tries, rev: c.show }; return; }
+  c.tries++; c.bad = bad.filter(i => i < got.length);
+  const hints = [];
+  bad.forEach(i => { const e = ex[i]; if (e && e.k === 'f' && c.placed[i]) { const pt = c.pool.find(x => x.id === c.placed[i].id); if (pt && pt.k === 'f' && pt.base === e.base && got[i] !== want[i]) hints.push(`第 ${i + 1} 個字（${esc(e.base)}）形狀不對：${esc(sbHint(e, ex.slice(Math.max(0, i - 2), i).map(x => x.txt).join(' ')))}`); } });
+  let m = got.length < want.length ? `還少 ${want.length - got.length} 個字塊（含標點）。` : got.length > want.length ? `字塊多放了 ${got.length - want.length} 個。` : `有 ${bad.length} 個位置不對（紅色）。`;
+  if (c.tries >= 2 && !hints.length) { const fi = ex.findIndex((e, i) => got[i] !== want[i]); if (fi >= 0) m += ` 提示：第 ${fi + 1} 個字塊想一想。`; }
+  c.msg = esc(m) + (hints.length ? '<br>' + hints.join('<br>') : '') + (c.tries >= 3 ? '<br>已經試了 3 次，可以按「看答案並繼續」。' : '');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('#gv [data-sb]'); if (!t || S.view !== 'wr') return; const a = t.dataset.sb, Z = WR.sb;
+  if (a === 'start') { sbStartSrc(t.dataset.src); wrRender(); return; }
+  if (!Z) return; const c = Z.cur; let keep = true;
+  if (a === 'tile') { if (c.st === 'ok') return; const id = +t.dataset.id, tk = c.pool.find(x => x.id === id); if (tk.k === 'f') { c.pick = id; } else { c.placed.push({ id }); c.msg = ''; c.bad = []; } }
+  else if (a === 'form') { const id = c.pick; c.placed.push({ id, form: t.dataset.v }); c.pick = null; c.msg = ''; c.bad = []; }
+  else if (a === 'fcancel') { c.pick = null; }
+  else if (a === 'rm') { c.placed.splice(+t.dataset.i, 1); c.msg = ''; c.bad = []; }
+  else if (a === 'reset') { c.placed = []; c.msg = ''; c.bad = []; c.pick = null; }
+  else if (a === 'check') { sbCheck(); }
+  else if (a === 'reveal') { const u = Z.units[Z.i]; Z.res[Z.i] = { tries: c.tries, rev: true }; c.show = true; c.st = 'ok'; c.placed = c.expect.map(x => ({ id: x.id, form: x.k === 'f' ? x.txt : undefined })); c.bad = []; c.msg = ''; }
+  else if (a === 'next') { if (Z.i < Z.units.length - 1) { Z.i++; Z.cur = sbUnit(Z.units[Z.i]); keep = false; } else { Z.done = true; sbFinish(); keep = false; } }
+  else if (a === 'again') { const cfg = Z.cfg; WR.sb = null; sbOpen(cfg); keep = false; }
+  else if (a === 'quit') { WR.sb = null; keep = false; }
+  wrRender(keep);
+});
+function sbFinish() {
+  const Z = WR.sb, R = Z.res; Z.cfg.done && Z.cfg.done(R);
+  P.wr = P.wr || { es: {} }; P.wr.sblog = P.wr.sblog || []; P.wr.sblog.push({ ts: Date.now(), src: Z.cfg.title, ok: R.filter(r => !r.tries).length, n: R.length, tries: R.reduce((a, r) => a + r.tries, 0) }); if (P.wr.sblog.length > 200) P.wr.sblog.shift(); saveP();
+}
+/* 把段落（句子陣列）攤平成 units */
+function sbUnits(paras, labels, zhs, kinds) {
+  const out = []; let k = 0;
+  paras.forEach((p, pi) => p.forEach((t, si) => { out.push({ t, zh: zhs[k] || '', para: pi, label: labels[pi] || '', kind: (kinds && kinds[k]) || 'sent' }); k++; }));
+  return out;
+}
+const sbSplit = p => p.match(/[^.?!]+[.?!]+(?:[”"])?/g).map(x => x.trim());
+(function () { const st = document.createElement('style'); st.textContent = `.sbline{min-height:3em;padding:10px;border:2px dashed #b8c4d0;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;background:#fbfdff}.sbpool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sbt{padding:8px 12px;border:2px solid #c9d4de;border-radius:10px;background:#fff;font-family:var(--f-read);font-size:1.05em;cursor:pointer}.sbt.sbf{border-color:#e0a030;background:#fff7e6}.sbt.sbp{min-width:2.2em;font-weight:800;background:#eef3f7}.sbt.bad{border-color:#e05a5a;background:#fde4e4}.sbt.ok{border-color:#4caf7a;background:#e3f6e9}.sbopts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sbbuilt{font-family:var(--f-read);line-height:1.8;text-indent:2em}.gvfb small{opacity:.8}`; document.head.appendChild(st); })();
+
+/* ---- SB 與各功能串接 ---- */
+const LT_SUPZH = { best: '最好看的', funniest: '最好笑的', cutest: '最可愛的', 'most exciting': '最刺激的' };
+function ltUnits(s) {
+  const L = ltBuild(s), rs = s.r.map(k => LT_R.find(x => x.k === k));
+  const zh1 = ['你聽說過《過馬路：另一邊》這部電影嗎？', '這是一部關於小雞的電影。', '我覺得你應該跟我一起來看。', `我相信這是給小朋友${LT_SUPZH[s.sup]}電影。`];
+  const zh2 = []; rs.forEach((r, i) => { const [a, b] = r.zh.split('／'); zh2.push((i === 0 ? '第一，' : '還有，') + a + '。'); zh2.push(b + '。'); });
+  const zh3 = ['請你跟我一起來看。', '我知道你會愛上它。', '這個週末我們一起去吧！'];
+  const paras = [[L.greet], ...L.ps, [L.close]];
+  return sbUnits(paras, ['稱呼', '第一段', '第二段', '第三段', '結尾'], ['稱呼：Dear ＋人名（大寫）＋逗號。', ...zh1, ...zh2, ...zh3, '結尾：只有第一個字大寫，後面加逗號。'], paras.flatMap((p, i) => p.map(() => (i === 0 || i === 4) ? 'line' : 'sent')));
+}
+function dsUnits(D, s) {
+  const L = dsEssay(D, s), zn = D.zn, food = D.foods[s.food], sight = D.sights[s.sight], pl = D.pls[s.pl], fun = D.fun[s.fun];
+  const ps = L.ps.map(sbSplit);
+  const zh = [`你去過${zn}嗎？`, '我沒去過，但是我想去。', `有好多${s.a1}的東西可以看。`,
+    `在${zn}，我想試試 ${food.w}。`, `它看起來好${s.a2}。`, `${food.w} 很有名。`, `在${zn}，還有好多 ${pl}。`, `${sight} 是一個有名的地方。`, `你知道那裡也有一個 ${fun.n} 嗎？`, `它看起來${s.a3}。`, `那裡也有好多 ${fun.th[s.th]}。`,
+    `${zn}很有趣。`, '我真的很想去那裡。'];
+  return sbUnits(ps, ['第一段', '第二段', '第三段'], zh);
+}
+function essUnits(E, st) {
+  const ps = wrEssay(E, st).ps.map(sbSplit), zs = WR_S.filter(x => x.p <= 3).map(x => '口訣「' + x.cue + '」：' + x.zh.replace(/____/g, '…'));
+  return sbUnits(ps, ['第一段', '第二段', '第三段'], zs);
+}
+function sbStartSrc(src) {
+  if (src === 'letter') { const s = ltSt(); sbOpen({ title: '說服書信', units: ltUnits(s), done: () => { s.sbn = (s.sbn || 0) + 1; saveP(); } }); }
+  else if (src === 'desc') { const s = dsSt(), D = DPL[s.pl]; sbOpen({ title: '描述文：' + D.n, units: dsUnits(D, s.s), done: () => { s.sbn = (s.sbn || 0) + 1; saveP(); } }); }
+  else if (src.indexOf('ess:') === 0) { const E = wrE(src.slice(4)), st = wrSt(E.id); sbOpen({ title: '說服作文 題目 ' + E.n, units: essUnits(E, st), done: () => { st.sbn = (st.sbn || 0) + 1; saveP(); } }); }
+}
+const sbGate = (src, what, n, k) => `<div class="gvc"><h3>🧩 先一句一句把它「組」出來</h3><p>${what}已經規劃好了，共 <b>${n}</b> 句。我們不直接給你看全文，要<b>自己把每一句組出來</b>：</p><ul><li>字塊會打亂，要排成正確的句子。</li><li>有 🔧 的動詞和名詞只給<b>原形</b>，要自己判斷：三單要加 s？過去式？複數？</li><li>標點（逗號、句號、問號、驚嘆號）也要自己選。</li></ul><p>組完整份，作文才會出現，再用手抄。${k ? `已經組過 <b>${k}</b> 次。` : ''}<small>重複練習越多次，句子就越熟。</small></p><div class="tctl"><button class="btn pri" data-sb="start" data-src="${src}">🧩 開始組句</button></div></div>`;
+
 function wrRender(keep) {
   const el = $('#gv'); if (!el || S.view !== 'wr') return; const top = el.scrollTop;
   let body;
   if (WR.tab === 'dessay') WR.tab = 'desc'; if (WR.tab === 'dmem' && WR.pi < 4) WR.pi = 4; if (WR.tab === 'mem' && WR.pi > 3) WR.pi = 1;
-  if (WR.tab === 'mem' || WR.tab === 'dmem') body = wrMem(); else if (WR.tab === 'vocab') body = wrVocab(); else if (WR.tab === 'plan') body = wrPlanTab(); else if (WR.tab === 'desc') body = wrDesc(); else if (WR.tab === 'fo') body = wrFo(); else if (WR.tab === 'letter') body = wrLetter();
+  if (WR.sb && WR.sb.tab === WR.tab) body = sbView(); else if (WR.tab === 'mem' || WR.tab === 'dmem') body = wrMem(); else if (WR.tab === 'vocab') body = wrVocab(); else if (WR.tab === 'plan') body = wrPlanTab(); else if (WR.tab === 'desc') body = wrDesc(); else if (WR.tab === 'fo') body = wrFo(); else if (WR.tab === 'letter') body = wrLetter();
   else { const E = WR.ei && wrE(WR.ei); body = !E ? wrEssayList() : WR.ev ? wrView(E) : wrPlan(E); }
-  el.innerHTML = `<div class="shelf-in gvin"><h1>✍️ 寫作訓練</h1><p>描述文（M2）和說服文（M3）：背句型、組作文、用手抄寫。 <button class="btn sm" data-y="zy">注音：${VC_ZY ? '開' : '關'}</button></p>${WR.mq ? '' : wrTabs()}${body}</div>`;
+  el.innerHTML = `<div class="shelf-in gvin"><h1>✍️ 寫作訓練</h1><p>描述文（M2）和說服文（M3）：背句型、組作文、用手抄寫。 <button class="btn sm" data-y="zy">注音：${VC_ZY ? '開' : '關'}</button></p>${WR.mq || (WR.sb && WR.sb.tab === WR.tab) ? '' : wrTabs()}${body}</div>`;
   el.scrollTop = keep ? top : 0; el.classList.toggle('zyon', VC_ZY); if (VC_ZY) zyNode(el);
 }
 function openWr(tab, pi) {
-  stopAll(); S.view = 'wr'; S.bookId = null; countable = WR_COUNT; WR.tab = tab || 'mem'; if (pi) WR.pi = pi; WR.mq = null; WR.ei = null; WR.ev = false; WR.act = null;
+  stopAll(); S.view = 'wr'; S.bookId = null; countable = WR_COUNT; WR.tab = tab || 'mem'; if (pi) WR.pi = pi; WR.mq = null; WR.sb = null; WR.ei = null; WR.ev = false; WR.act = null;
   $('#shelf').hidden = true; $('#book').hidden = true; document.querySelector('.pager').hidden = true; $('#gv').hidden = false; $('#starCount').hidden = false;
   $('#brandTitle').textContent = '寫作訓練'; $('#brandSub').textContent = 'Persuasive Essay'; $('#bShelf').setAttribute('aria-pressed', 'false');
   document.documentElement.style.setProperty('--fs', S.fs); updStars(); wrRender(); saveP();
