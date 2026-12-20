@@ -7026,7 +7026,7 @@ function wrMakeQs(pi) {
 }
 function wrTileNext(q) { while (q.pos < q.toks.length && q.toks[q.pos].slot) q.pos++; }
 /* ---------- 畫面 ---------- */
-function wrTabs() { return `<div class="gvtabs">${[['plan', '📅 期末計畫'], ['mem', '🧠 說服句型'], ['essay', '✍️ 說服作文'], ['dmem', '🧠 描述句型'], ['letter', '💌 說服書信'], ['desc', '🏙️ 描述作文'], ['fo', '🔎 事實與意見'], ['vocab', '🔤 作文單字']].map(([k, l]) => `<button data-y="tab" data-v="${k}" class="${WR.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+function wrTabs() { return `<div class="gvtabs">${[['plan', '📅 期末計畫'], ['mem', '🧠 說服句型'], ['essay', '✍️ 說服作文'], ['dmem', '🧠 描述句型'], ['letter', '💌 說服書信'], ['desc', '🏙️ 描述作文'], ['fo', '🔎 事實與意見'], ['cq', '📚 考前題重組'], ['vocab', '🔤 作文單字']].map(([k, l]) => `<button data-y="tab" data-v="${k}" class="${WR.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
 function wrKbHtml() {
   const k = l => [...l].map(c => `<button class="kk" data-y="kk" data-k="${c}">${WR.shift ? c.toUpperCase() : c}</button>`).join('');
   return `<div class="kb vkb wrkbd"><div class="kr">${k('qwertyuiop')}</div><div class="kr">${k('asdfghjkl')}</div><div class="kr"><button class="kk wide ${WR.shift ? 'on' : ''}" data-y="kk" data-k="SHIFT">⇧</button>${k('zxcvbnm')}<button class="kk wide" data-y="kk" data-k="BACK" aria-label="倒退">⌫</button></div><div class="kr"><button class="kk" data-y="kk" data-k="LEFT" aria-label="游標左移">◀</button><button class="kk" data-y="kk" data-k="RIGHT" aria-label="游標右移">▶</button>${[',', '.', '?', '!', "'", '-'].map(c => `<button class="kk" data-y="kk" data-k="${c}">${c}</button>`).join('')}<button class="kk wide" style="flex:2" data-y="kk" data-k=" ">空白</button>${WR.mq ? '<button class="kk go" data-y="kk" data-k="GO">檢查</button>' : ''}</div></div>`;
@@ -7369,12 +7369,12 @@ document.addEventListener('click', e => {
 const SB_V = {}, SB_N = {};
 const sbReg = b => ({ s: /([sxz]|ch|sh|o)$/.test(b) ? b + 'es' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ies' : b + 's', d: /e$/.test(b) ? b + 'd' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ied' : b + 'ed', g: /ee$|[^e]e$/.test(b) && !/ee$/.test(b) ? b.slice(0, -1) + 'ing' : b + 'ing' });
 (function () {
-  const irr = 'be|am,is,are,was,were,been,being;have|has,had,having;do|does,did,done,doing;go|goes,went,gone,going;make|makes,made,making;bring|brings,brought,bringing;see|sees,saw,seen,seeing;hear|hears,heard,hearing;give|gives,gave,given,giving;come|comes,came,coming;run|runs,ran,running;take|takes,took,taken,taking;keep|keeps,kept,keeping;feel|feels,felt,feeling;think|thinks,thought,thinking;know|knows,knew,known,knowing;teach|teaches,taught,teaching;get|gets,got,getting;sing|sings,sang,sung,singing;sleep|sleeps,slept,sleeping;read|reads,reading;eat|eats,ate,eaten,eating;fly|flies,flew,flying;swim|swims,swam,swimming;meet|meets,met,meeting;build|builds,built,building;hold|holds,held,holding;say|says,said,saying;pop|pops,popped,popping;stop|stops,stopped,stopping;rise|rises,rose,rising;grow|grows,grew,grown,growing;try|tries,tried,trying;stay|stays,stayed,staying;let|lets,letting;put|puts,putting;win|wins,won,winning'.split(';');
+  const irr = 'be|am,is,are,was,were,been,being;have|has,had,having;do|does,did,done,doing;go|goes,went,gone,going;make|makes,made,making;bring|brings,brought,bringing;see|sees,saw,seen,seeing;hear|hears,heard,hearing;give|gives,gave,given,giving;come|comes,came,coming;run|runs,ran,running;take|takes,took,taken,taking;keep|keeps,kept,keeping;feel|feels,felt,feeling;think|thinks,thought,thinking;know|knows,knew,known,knowing;teach|teaches,taught,teaching;get|gets,got,getting;sing|sings,sang,sung,singing;sleep|sleeps,slept,sleeping;read|reads,reading;eat|eats,ate,eaten,eating;fly|flies,flew,flying;swim|swims,swam,swimming;meet|meets,met,meeting;build|builds,built,building;hold|holds,held,holding;say|says,said,saying;pop|pops,popped,popping;stop|stops,stopped,stopping;rise|rises,rose,rising;grow|grows,grew,grown,growing;try|tries,tried,trying;stay|stays,stayed,staying;let|lets,letting;put|puts,putting;win|wins,won,winning;tell|tells,told,telling;find|finds,found,finding;fight|fights,fought,fighting;lose|loses,lost,losing;hit|hits,hitting;hurt|hurts,hurting;catch|catches,caught,catching;begin|begins,began,begun,beginning;understand|understands,understood,understanding;stand|stands,stood,standing;write|writes,wrote,written,writing;speak|speaks,spoke,spoken,speaking;hide|hides,hid,hidden,hiding;wear|wears,wore,worn,wearing;buy|buys,bought,buying;leave|leaves,left,leaving;tie|ties,tied,tying;bind|binds,bound,binding'.split(';');
   irr.forEach(r => { const [b, f] = r.split('|'); const forms = [b, ...f.split(',')]; add(b, forms); });
-  'look help love like want need play watch jump walk talk laugh smile share invite practice wander scurry whiz weave strut learn work believe explain persuade agree belong protect save enjoy join listen cross climb bake disappear start finish call ask fill show laugh clean feed wash visit'.split(' ').forEach(b => { if (!SB_V[b]) { const r = sbReg(b); add(b, [b, r.s, r.d, r.g]); } });
+  'look help love like want need play watch jump walk talk laugh smile share invite practice wander scurry whiz weave strut learn work believe explain persuade agree belong protect save enjoy join listen cross climb bake disappear start finish call ask fill show clean feed wash visit solve use push yell scream hope decide hire follow switch turn open move happen attack threaten warn apologize include identify relate remember retell judge mow march promise reward entertain inform live chew close reach conclude compromise calm disagree holler shout wait lead'.split(' ').forEach(b => { if (!SB_V[b]) { const r = sbReg(b); add(b, [b, r.s, r.d, r.g]); } });
   function add(b, forms) { const u = [...new Set(forms)]; u.forEach(f => { if (!SB_V[f]) SB_V[f] = { b, forms: u, t: 'v' }; }); }
   const nreg = w => /([sxz]|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
-  'chick friend kid cookie cupcake pancake muffin lollipop game race rabbit hamster bird dog cat firefighter teacher doctor player fan rule skill eye ear tail wing voice movie story road thing place park mall building beach museum drawing planet bone shark treat team sport pet hero croissant baguette boat bridge duck statue painting hall wave surfer seagull lion monkey alligator car light crowd koala kangaroo parrot'.split(' ').forEach(w => { const pl = nreg(w), f = [w, pl]; if (!SB_V[w]) SB_N[w] = { b: w, forms: f, t: 'n', sg: true }; if (!SB_V[pl]) SB_N[pl] = { b: w, forms: f, t: 'n', sg: false }; });
+  'baker problem conflict author reader word step soldier enemy army king princess fable tip letter door girl shoe pebble dream rope family hand tissue symbol number street citizen colony neighbor animal sister event picture photograph heading feeling villager lesson idea character crow chick friend kid cookie cupcake pancake muffin lollipop game race rabbit hamster bird dog cat firefighter teacher doctor player fan rule skill eye ear tail wing voice movie story road thing place park mall building beach museum drawing planet bone shark treat team sport pet hero croissant baguette boat bridge duck statue painting hall wave surfer seagull lion monkey alligator car light crowd koala kangaroo parrot'.split(' ').forEach(w => { const pl = nreg(w), f = [w, pl]; if (!SB_V[w]) SB_N[w] = { b: w, forms: f, t: 'n', sg: true }; if (!SB_V[pl]) SB_N[pl] = { b: w, forms: f, t: 'n', sg: false }; });
   [['person', 'people'], ['child', 'children'], ['man', 'men'], ['woman', 'women'], ['mouse', 'mice']].forEach(([a, b]) => { SB_N[a] = { b: a, forms: [a, b], t: 'n', sg: true }; SB_N[b] = { b: a, forms: [a, b], t: 'n', sg: false }; });
 })();
 const sbCap = w => w.charAt(0).toUpperCase() + w.slice(1);
@@ -7386,6 +7386,7 @@ function sbTokens(text) {
     const core = w.replace(/^[“"]|[”"]$/g, ''), low = core.toLowerCase(); let ent = null;
     if (!inQ && !/^(I|I’m|I'm)$/.test(core) && !(i > 0 && /^[A-Z]/.test(core))) ent = SB_V[low] || SB_N[low] || null;
     if (core === 'I') ent = null;
+    if (ent && ent.t === 'n' && ent.sg && !/^(a|an|one|each|every|this|that|another|my|your|his|her|our|their)$/i.test(i ? (raw[i - 1] || '') : '')) ent = null;
     if (close) inQ = false;
     if (ent) { const cap = /^[A-Z]/.test(core) && i === 0; const f = ent.forms.map(x => cap ? sbCap(x) : x); out.push({ txt: core, k: 'f', base: f[0], forms: f, ent, low }); }
     else out.push({ txt: w, k: 'w' });
@@ -7430,7 +7431,7 @@ function sbView() {
   const acts = c.st === 'ok' ? '' : `<div class="tctl"><button class="btn pri" data-sb="check" ${c.placed.length ? '' : 'disabled'}>✅ 檢查</button><button class="btn" data-sb="reset">↩ 重排</button>${c.tries >= 3 ? '<button class="btn sm" data-sb="reveal">看答案並繼續</button>' : ''}</div>`;
   return `<div class="tctl"><button class="btn sm" data-sb="quit">← 離開</button><span class="gvprog">${esc(Z.cfg.title)}・${esc(u.label)}・第 ${Z.i + 1} / ${N} 句</span></div><div class="gvbar"><i style="width:${Z.i / N * 100}%"></i></div>
   ${built ? `<div class="gvc"><p><small>這一段目前寫好的：</small></p><p class="sbbuilt">${esc(built)}</p></div>` : ''}
-  <div class="gvc"><p class="wrcue2">${esc(u.zh)}</p>
+  <div class="gvc">${u.q ? `<p class="sbq">❓ ${esc(u.q)}<br><small>${esc(u.qzh)}</small></p>` : ''}<p class="wrcue2">${esc(u.zh)}</p>
   <p><small>① 照順序點字塊排成句子　② 有 🔧 的字是<b>原形</b>，要自己判斷變成哪一個（三單、過去式、複數…）　③ 句尾和中間的標點也要自己選</small></p>
   <div class="sbline">${line || '<span class="wph">點下面的字塊，排在這裡</span>'}</div>${chooser}${msg}${acts}
   ${c.st === 'ok' ? '' : `<div class="sbpool">${pool}</div>`}</div>`;
@@ -7479,8 +7480,8 @@ function sbUnits(paras, labels, zhs, kinds) {
   paras.forEach((p, pi) => p.forEach((t, si) => { out.push({ t, zh: zhs[k] || '', para: pi, label: labels[pi] || '', kind: (kinds && kinds[k]) || 'sent' }); k++; }));
   return out;
 }
-const sbSplit = p => p.match(/[^.?!]+[.?!]+(?:[”"])?/g).map(x => x.trim());
-(function () { const st = document.createElement('style'); st.textContent = `.sbline{min-height:3em;padding:10px;border:2px dashed #b8c4d0;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;background:#fbfdff}.sbpool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sbt{padding:8px 12px;border:2px solid #c9d4de;border-radius:10px;background:#fff;font-family:var(--f-read);font-size:1.05em;cursor:pointer}.sbt.sbf{border-color:#e0a030;background:#fff7e6}.sbt.sbp{min-width:2.2em;font-weight:800;background:#eef3f7}.sbt.bad{border-color:#e05a5a;background:#fde4e4}.sbt.ok{border-color:#4caf7a;background:#e3f6e9}.sbopts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sbbuilt{font-family:var(--f-read);line-height:1.8;text-indent:2em}.gvfb small{opacity:.8}`; document.head.appendChild(st); })();
+const sbSplit = p => p.replace(/\b(Mr|Mrs|Ms|Dr)\./g, '$1\u0001').match(/[^.?!]+[.?!]+(?:[”"])?/g).map(x => x.trim().replace(/\u0001/g, '.'));
+(function () { const st = document.createElement('style'); st.textContent = `.sbline{min-height:3em;padding:10px;border:2px dashed #b8c4d0;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;background:#fbfdff}.sbpool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sbt{padding:8px 12px;border:2px solid #c9d4de;border-radius:10px;background:#fff;font-family:var(--f-read);font-size:1.05em;cursor:pointer}.sbt.sbf{border-color:#e0a030;background:#fff7e6}.sbt.sbp{min-width:2.2em;font-weight:800;background:#eef3f7}.sbt.bad{border-color:#e05a5a;background:#fde4e4}.sbt.ok{border-color:#4caf7a;background:#e3f6e9}.sbopts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sbq{background:#eef6ff;border-radius:10px;padding:8px 12px;font-weight:700}.sbbuilt{font-family:var(--f-read);line-height:1.8;text-indent:2em}.gvfb small{opacity:.8}`; document.head.appendChild(st); })();
 
 /* ---- SB 與各功能串接 ---- */
 const LT_SUPZH = { best: '最好看的', funniest: '最好笑的', cutest: '最可愛的', 'most exciting': '最刺激的' };
@@ -7511,11 +7512,46 @@ function sbStartSrc(src) {
 }
 const sbGate = (src, what, n, k) => `<div class="gvc"><h3>🧩 先一句一句把它「組」出來</h3><p>${what}已經規劃好了，共 <b>${n}</b> 句。我們不直接給你看全文，要<b>自己把每一句組出來</b>：</p><ul><li>字塊會打亂，要排成正確的句子。</li><li>有 🔧 的動詞和名詞只給<b>原形</b>，要自己判斷：三單要加 s？過去式？複數？</li><li>標點（逗號、句號、問號、驚嘆號）也要自己選。</li></ul><p>組完整份，作文才會出現，再用手抄。${k ? `已經組過 <b>${k}</b> 次。` : ''}<small>重複練習越多次，句子就越熟。</small></p><div class="tctl"><button class="btn pri" data-sb="start" data-src="${src}">🧩 開始組句</button></div></div>`;
 
+/* ============ 考前題（每本書的 11 題 ＋ RCQT）句子重組 ============ */
+WR_COUNT.push(...['lol', 'wwo', 'gb', 'pb', 'hr', 'm4a', 'm4b', 'm4c', 'm4d', 'm4e', 'm4f', 'm4g', 'm4r'].map(id => ({ pid: 'wr.cq_' + id })));
+const cqSt = (bid, no) => { P.wr = P.wr || { es: {} }; P.wr.cq = P.wr.cq || {}; const k = bid + ':' + no; return P.wr.cq[k] || (P.wr.cq[k] = { n: 0, clean: 0 }); };
+const cqBookDone = bk => bk.qs.every(q => cqSt(bk.id, q.no).clean > 0);
+function cqUnits(bk, qs) {
+  const out = [];
+  qs.forEach((q, qi) => {
+    const sents = sbSplit(q.full.replace(/\n/g, ' ')), zhs = (q.azh || '').match(/[^。！？]+[。！？]?/g) || [], same = zhs.length === sents.length;
+    sents.forEach((t, si) => out.push({ t, zh: same ? zhs[si] : (si === 0 ? q.azh : '（接著上一句）'), para: qi, label: `第 ${q.no} 題・${q.cat}`, kind: 'sent', q: q.q, qzh: q.qzh, qno: q.no }));
+  });
+  return out;
+}
+function cqStart(bid, no) {
+  const bk = BOOKS.find(b => b.id === bid), qs = no ? bk.qs.filter(q => q.no === +no) : bk.qs, units = cqUnits(bk, qs);
+  sbOpen({ title: bk.title + (no ? ' 第 ' + no + ' 題' : '：全部考前題'), units, done: R => {
+    const by = {}; R.forEach((r, i) => { const n = units[i].qno; (by[n] = by[n] || []).push(r); });
+    Object.keys(by).forEach(n => { const st = cqSt(bid, n); st.n++; if (by[n].every(r => !r.tries)) st.clean++; });
+    if (cqBookDone(bk) && !P.done['wr.cq_' + bid]) { P.done['wr.cq_' + bid] = 1; P.reps['wr.cq_' + bid] = 1; logWin('寫作：考前題重組 ' + bk.title, 1); updStars(); setTimeout(() => celebrate('🏆 這一本的考前題都精熟了！', '得到一顆星星！', 40), 300); }
+    saveP();
+  } });
+}
+function wrCq() {
+  const bid = WR.cqb || BOOKS[0].id, bk = BOOKS.find(b => b.id === bid);
+  const tabs = `<div class="gvtabs vwk">${BOOKS.map(b => `<button data-q="cqb" data-v="${b.id}" class="${b.id === bid ? 'on' : ''}">${esc(b.title.length > 16 ? b.title.slice(0, 15) + '…' : b.title)} ${P.done['wr.cq_' + b.id] ? '⭐' : ''}</button>`).join('')}</div>`;
+  const done = bk.qs.filter(q => cqSt(bid, q.no).clean > 0).length;
+  return `<div class="gvc"><h3>📚 考前題重組（每本書的 ${bk.qs.length} 題）</h3><p>每本書後面的考前題，答案都要自己<b>一句一句組出來</b>：字塊打亂、有 🔧 的字是原形（自己判斷三單、時態、複數）、標點自己選。一題「每一句都一次就對」就算精熟；這一本全部精熟，就拿星星。</p></div>${tabs}
+  <div class="gvc"><h3>${esc(bk.title)}　${done} / ${bk.qs.length} 題精熟 ${P.done['wr.cq_' + bid] ? '⭐' : ''}</h3><div class="tctl"><button class="btn pri" data-q="cqgo" data-b="${bid}" data-n="">🧩 這一本全部連續做（${cqUnits(bk, bk.qs).length} 句）</button></div>
+  ${bk.qs.map(q => { const st = cqSt(bid, q.no); return `<div class="wrs"><span class="wrcue">${q.no}</span><div class="wrt"><div class="wren">${esc(q.q)}</div><div class="wrzh">${esc(q.qzh)}　<small>${esc(q.cat)}</small></div></div><span>${st.clean ? '✅' : st.n ? '🌱' : ''} ${st.n ? '×' + st.n : ''}</span><button class="btn sm" data-q="cqgo" data-b="${bid}" data-n="${q.no}">🧩 重組</button></div>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('#gv [data-q]'); if (!t || S.view !== 'wr') return; const a = t.dataset.q;
+  if (a === 'cqb') { WR.cqb = t.dataset.v; wrRender(false); }
+  else if (a === 'cqgo') { cqStart(t.dataset.b, t.dataset.n); wrRender(); }
+});
+
 function wrRender(keep) {
   const el = $('#gv'); if (!el || S.view !== 'wr') return; const top = el.scrollTop;
   let body;
   if (WR.tab === 'dessay') WR.tab = 'desc'; if (WR.tab === 'dmem' && WR.pi < 4) WR.pi = 4; if (WR.tab === 'mem' && WR.pi > 3) WR.pi = 1;
-  if (WR.sb && WR.sb.tab === WR.tab) body = sbView(); else if (WR.tab === 'mem' || WR.tab === 'dmem') body = wrMem(); else if (WR.tab === 'vocab') body = wrVocab(); else if (WR.tab === 'plan') body = wrPlanTab(); else if (WR.tab === 'desc') body = wrDesc(); else if (WR.tab === 'fo') body = wrFo(); else if (WR.tab === 'letter') body = wrLetter();
+  if (WR.sb && WR.sb.tab === WR.tab) body = sbView(); else if (WR.tab === 'mem' || WR.tab === 'dmem') body = wrMem(); else if (WR.tab === 'vocab') body = wrVocab(); else if (WR.tab === 'plan') body = wrPlanTab(); else if (WR.tab === 'desc') body = wrDesc(); else if (WR.tab === 'fo') body = wrFo(); else if (WR.tab === 'letter') body = wrLetter(); else if (WR.tab === 'cq') body = wrCq();
   else { const E = WR.ei && wrE(WR.ei); body = !E ? wrEssayList() : WR.ev ? wrView(E) : wrPlan(E); }
   el.innerHTML = `<div class="shelf-in gvin"><h1>✍️ 寫作訓練</h1><p>描述文（M2）和說服文（M3）：背句型、組作文、用手抄寫。 <button class="btn sm" data-y="zy">注音：${VC_ZY ? '開' : '關'}</button></p>${WR.mq || (WR.sb && WR.sb.tab === WR.tab) ? '' : wrTabs()}${body}</div>`;
   el.scrollTop = keep ? top : 0; el.classList.toggle('zyon', VC_ZY); if (VC_ZY) zyNode(el);
